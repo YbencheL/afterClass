@@ -43,7 +43,7 @@ model User {
   followers     Follow[]       @relation("followers")
   buyers        Conversation[] @relation("buyers")
   sellers       Conversation[] @relation("sellers")
-  senders       Message[]
+  senders       Message[] 
   notifications Notification[]
 }
 

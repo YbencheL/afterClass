@@ -1,5 +1,8 @@
 const dotenv = require('dotenv');
 const express = require('express');
+const { PrismaClient } = require('@prisma/client');
+
+const prisma = new PrismaClient();
 
 dotenv.config( {path: `${__dirname}/../../.env`} );
 
