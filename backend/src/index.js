@@ -1,7 +1,7 @@
 const dotenv = require('dotenv');
 const express = require('express');
 
-dotenv.config( {path: './../.env'} );
+dotenv.config( {path: `${__dirname}/../../.env`} );
 
 const app = express();
 
