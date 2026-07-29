@@ -2,7 +2,7 @@ const dotenv = require('dotenv');
 const express = require('express');
 const cors = require('cors');
 const cookie_parser = require('cookie-parser')
-// const { PrismaClient } = require('@prisma/client');
+const { PrismaClient } = require('@prisma/client');
 
 // requiring routes
 const usersRoute = require('./routes/usersRoute')
@@ -17,7 +17,7 @@ const conversationsRoute = require('./routes/conversationsRoute')
 const messagesRoute = require('./routes/messagesRoute')
 const notificationsRoute = require('./routes/notificationsRoute')
 
-// const prisma = new PrismaClient();
+const prisma = new PrismaClient();
 
 dotenv.config( {path: `${__dirname}/../../.env`} );
 
