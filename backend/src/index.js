@@ -1,8 +1,14 @@
 const dotenv = require('dotenv');
+dotenv.config( {path: `${__dirname}/../../.env`} );
+
 const express = require('express');
 const cors = require('cors');
 const cookie_parser = require('cookie-parser')
 const { PrismaClient } = require('@prisma/client');
+const { PrismaPg } = require('@prisma/adapter-pg');
+
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+const prisma = new PrismaClient({ adapter });
 
 // requiring routes
 const usersRoute = require('./routes/usersRoute')
@@ -17,9 +23,7 @@ const conversationsRoute = require('./routes/conversationsRoute')
 const messagesRoute = require('./routes/messagesRoute')
 const notificationsRoute = require('./routes/notificationsRoute')
 
-const prisma = new PrismaClient();
 
-dotenv.config( {path: `${__dirname}/../../.env`} );
 
 const app = express();
 
@@ -42,5 +46,5 @@ app.use('/api/messages', messagesRoute);
 app.use('/api/notifications', notificationsRoute);
 
 const server = app.listen(process.env.PORT || 3000, () => {
-    console.log(`Server running on port ${process.env.PORT}`);
+    console.log(`Server running on port ${process.env.PORT}...`);
 })
