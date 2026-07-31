@@ -2,6 +2,7 @@ const dotenv = require('dotenv');
 dotenv.config( {path: `${__dirname}/../../.env`} );
 
 const express = require('express');
+const jwt = require('jsonwebtoken');
 const morgan = require('morgan');
 const cors = require('cors');
 const cookie_parser = require('cookie-parser')
@@ -32,6 +33,17 @@ if (process.env.NODE_ENV == "development")
     app.use(morgan('dev'));
 app.use(cookie_parser());
 app.use(cors());
+function authenticateToken(req, res, next) {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1]; // if authheader is avialable then do this
+    if (token == null) return res.sendStatus(401);
+
+    jwt.verify(token, process.env.ACCESS_TOKEN_SECRET, (err, user) => {
+        if (err) return res.sendStatus(401);
+        req.user = user;
+        next();
+    })
+}
 
 // routes
 app.use('/api/users', usersRoute);
@@ -49,3 +61,5 @@ app.use('/api/notifications', notificationsRoute);
 const server = app.listen(process.env.PORT || 3000, () => {
     console.log(`Server running on port ${process.env.PORT}...`);
 })
+
+module.exports = { authenticateToken };
