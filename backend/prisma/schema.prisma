@@ -162,6 +162,7 @@ model Notification {
 
 model RefreshToken {
   user_id    String
-  user       User   @relation(fields: [user_id], references: [id])
-  token_hash String @unique
+  user       User     @relation(fields: [user_id], references: [id])
+  token_hash String   @unique
+  expires_at DateTime
 }

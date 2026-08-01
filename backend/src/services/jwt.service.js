@@ -40,7 +40,7 @@ exports.verifyRefreshToken = (token) => {
     }
 }
 
-exports.setAuthCookies = catchAsync( async (res, userId, tokens) => {
+exports.setAuthCookies = async (res, userId, tokens) => {
     const { accessToken, refreshToken } = tokens;
 
     res.cookie('accessToken', accessToken, {
@@ -58,16 +58,21 @@ exports.setAuthCookies = catchAsync( async (res, userId, tokens) => {
     });
 
     const hashedtoken = crypto.createHash('sha256').update(refreshToken).digest('hex');
-    const newRefreshToken = await prisma.refreshToken.create({
-        data: {
-            user_id: userId,
-            token_hash: hashedtoken,
-            expires_at: new Date(Date.now() + 604800000)
-        },
-    });
-});
 
-exports.clearTokenCookie = catchAsync( async (req, res) => {
+    try {
+        await prisma.refreshToken.create({
+            data: {
+                user_id: userId,
+                token_hash: hashedtoken,
+                expires_at: new Date(Date.now() + 604800000)
+            },
+        });
+    } catch (error) {
+        throw new AppError('failed to store refresh token', 500);
+    }
+};
+
+exports.clearTokenCookie = async (req, res) => {
     res.clearCookie('accessToken');
     res.clearCookie('refreshToken');
 
@@ -75,9 +80,13 @@ exports.clearTokenCookie = catchAsync( async (req, res) => {
         throw new AppError("missing token", 401);
 
     const hashedRefreshToken = crypto.createHash('sha256').update(req.cookies.refreshToken).digest('hex');
-    const newRefreshToken = await prisma.refreshToken.deleteMany({
-        where: {
-            token_hash: hashedRefreshToken 
-        }
-    });
-});
+    try {
+        await prisma.refreshToken.deleteMany({
+            where: {
+                token_hash: hashedRefreshToken 
+            }
+        });
+    } catch (error) {
+        throw new AppError('failed to delete refresh token', 500);
+    }
+};

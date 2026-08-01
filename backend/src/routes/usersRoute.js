@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const authenticateToken = require('./../middleware/auth.middleware');
 const jwtServices = require('./../services/jwt.service');
+const catchAsync = require('./../utils/catchAsync');
 
 const router = express.Router();
 
@@ -12,15 +13,15 @@ router.get('/ping', (req, res) => {
     });
 })
 
-router.post('/login', (req, res) => {
+router.post('/login', catchAsync(async (req, res) => {
     const { accessToken, refreshToken } = jwtServices.generateToken(req.body.userId, req.body.email);
-    jwtServices.setAuthCookies(res, req.body.userId, { accessToken, refreshToken });
+    await jwtServices.setAuthCookies(res, req.body.userId, { accessToken, refreshToken });
 
     res.status(200).json({
         refreshToken: refreshToken,
         accessToken: accessToken
-    })
-});
+    });
+}));
 
 router.get('/me', authenticateToken, (req, res) => {
     res.status(200).json({
