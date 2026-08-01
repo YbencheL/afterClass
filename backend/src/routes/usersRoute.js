@@ -1,9 +1,7 @@
 require('dotenv').config();
 const express = require('express');
-const jwt = require('jsonwebtoken');
-const catchAsync = require('./../utils/catchAsync');
-const AppError = require('./../utils/AppError');
-const {authenticateToken} = require('./../index');
+const authenticateToken = require('./../middleware/auth.middleware');
+const jwtServices = require('./../services/jwt.service');
 
 const router = express.Router();
 
@@ -14,14 +12,21 @@ router.get('/ping', (req, res) => {
     });
 })
 
-router.post('/login', authenticateToken, catchAsync((req, res) => {
-    if (!req.body.username)
-        throw new AppError("Missing username!", 400);
-    const username = req.body.username;
-    const user = { name: username };
-    
-    const accessToken = jwt.sign(user, process.env.ACCESS_TOKEN_SECRET);
-    res.status(200).json({ accessToken: accessToken });
-}));
+router.post('/login', (req, res) => {
+    const { accessToken, refreshToken } = jwtServices.generateToken(req.body.userId, req.body.email);
+    jwtServices.setAuthCookies(res, req.body.userId, { accessToken, refreshToken });
+
+    res.status(200).json({
+        refreshToken: refreshToken,
+        accessToken: accessToken
+    })
+});
+
+router.get('/me', authenticateToken, (req, res) => {
+    res.status(200).json({
+        status: 'success',
+        user: req.user
+    });
+});
 
 module.exports = router;

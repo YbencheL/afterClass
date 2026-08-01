@@ -1,0 +1,83 @@
+const crypto = require('crypto');
+const jwt = require("jsonwebtoken");
+const AppError = require('./../utils/AppError');
+const catchAsync = require('./../utils/catchAsync');
+const prisma = require('./../db.js');
+
+exports.generateToken = (userId, email) => {
+    if (!userId || !email)
+        throw new AppError("missing value", 400);
+    const payload = {
+        userId: userId,
+        email: email,
+    };
+
+    const accessToken = jwt.sign(payload, process.env.ACCESS_TOKEN_SECRET, {expiresIn: '15m' });
+    const refreshToken = jwt.sign(payload, process.env.REFRESH_TOKEN_SECRET, { expiresIn: '7d' });
+
+    return { accessToken, refreshToken }
+}
+
+exports.verifyAccessToken = (token) => {
+    if (!token)
+        throw new AppError("missing token", 401);
+
+    try {
+        return jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+    } catch (error) {
+        throw new AppError("invalid or expired token", 401);
+    }
+}
+
+exports.verifyRefreshToken = (token) => {
+    if (!token)
+        throw new AppError("missing token", 401);
+
+    try {
+        return jwt.verify(token, process.env.REFRESH_TOKEN_SECRET);
+    } catch (error) {
+        throw new AppError("invalid or expired token", 401);
+    }
+}
+
+exports.setAuthCookies = catchAsync( async (res, userId, tokens) => {
+    const { accessToken, refreshToken } = tokens;
+
+    res.cookie('accessToken', accessToken, {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'strict',
+        maxAge: 15 * 60 * 1000
+    });
+    
+    res.cookie('refreshToken', refreshToken, {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'strict',
+        maxAge: 7 * 24 * 60 * 60 * 1000
+    });
+
+    const hashedtoken = crypto.createHash('sha256').update(refreshToken).digest('hex');
+    const newRefreshToken = await prisma.refreshToken.create({
+        data: {
+            user_id: userId,
+            token_hash: hashedtoken,
+            expires_at: new Date(Date.now() + 604800000)
+        },
+    });
+});
+
+exports.clearTokenCookie = catchAsync( async (req, res) => {
+    res.clearCookie('accessToken');
+    res.clearCookie('refreshToken');
+
+    if (!req.cookies.refreshToken)
+        throw new AppError("missing token", 401);
+
+    const hashedRefreshToken = crypto.createHash('sha256').update(req.cookies.refreshToken).digest('hex');
+    const newRefreshToken = await prisma.refreshToken.deleteMany({
+        where: {
+            token_hash: hashedRefreshToken 
+        }
+    });
+});

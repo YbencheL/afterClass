@@ -1,0 +1,9 @@
+POST http://localhost:3000/api/users/login
+Content-Type: application/json
+
+{
+    "userId": "Yassine",
+    "email": "yass@mail.com"
+}
+
+# GET http://localhost:3000/api/users/me
