@@ -1,6 +1,6 @@
 require('dotenv').config();
 const express = require('express');
-const authenticateToken = require('./../middleware/auth.middleware');
+const requireAuth = require('./../middleware/auth.middleware');
 const jwtServices = require('./../services/jwt.service');
 const catchAsync = require('./../utils/catchAsync');
 
@@ -23,7 +23,7 @@ router.post('/login', catchAsync(async (req, res) => {
     });
 }));
 
-router.get('/me', authenticateToken, (req, res) => {
+router.get('/me', requireAuth, (req, res) => {
     res.status(200).json({
         status: 'success',
         user: req.user
