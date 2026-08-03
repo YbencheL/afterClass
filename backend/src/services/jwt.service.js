@@ -19,10 +19,9 @@ exports.generateToken = (userId, email) => {
 }
 
 exports.verifyAccessToken = (token) => {
-    if (!token)
-        throw new AppError("missing token", 401);
-
     try {
+        if (!token)
+            throw new AppError("missing token", 401);
         return jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
     } catch (error) {
         throw new AppError("invalid or expired token", 401);

@@ -1,6 +1,6 @@
 require('dotenv').config();
 const express = require('express');
-const requireAuth = require('./../middleware/auth.middleware');
+const { requireAuth, requireSeller } = require('./../middleware/auth.middleware');
 const jwtServices = require('./../services/jwt.service');
 const catchAsync = require('./../utils/catchAsync');
 
