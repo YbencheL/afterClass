@@ -1,7 +1,6 @@
 const crypto = require('crypto');
 const jwt = require("jsonwebtoken");
 const AppError = require('./../utils/AppError');
-const catchAsync = require('./../utils/catchAsync');
 const prisma = require('./../db.js');
 
 exports.generateToken = (userId, email) => {
