@@ -1,8 +1,8 @@
 const AppError = require('../utils/AppError');
-const jwtServices = require('./../services/jwt.service');
-const catchAsync = require('./../utils/catchAsync');
-const toSafeUser = require('./../services/userService')
-const prisma = require('./../db');
+const jwtServices = require('../services/jwt.service');
+const catchAsync = require('../utils/catchAsync');
+const toSafeUser = require('../services/userService')
+const prisma = require('../db');
 const bcrypt = require('bcrypt');
 const { use } = require('react');
 
@@ -71,4 +71,19 @@ const loginController = catchAsync( async function (req, res) {
     res.status(200).json(toSafeUser(user));
 });
 
-module.exports = { registerController, loginController };
+const meController = function (req, res) {
+    res.status(200).json({
+        status: 'success',
+        user: toSafeUser(req.user)
+    });
+}
+
+const logoutController = catchAsync( async function(req, res) {
+    await jwtServices.clearTokenCookie(req, res);
+    res.status(201).json({
+        status: "success",
+        message: "Logged out successfully."
+    })
+});
+
+module.exports = { registerController, loginController, meController, logoutController };

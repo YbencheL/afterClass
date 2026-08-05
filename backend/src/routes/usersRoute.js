@@ -1,8 +1,11 @@
 require('dotenv').config();
 const express = require('express');
 const { requireAuth, requireSeller, validate } = require('./../middleware/auth.middleware');
-const { registerController, loginController } = require('./../controllers/registerController');
-const toSafeUser = require('../services/userService');
+const { registerController,
+        loginController,
+        meController,
+        logoutController
+ } = require('../controllers/userController');
 const { body } = require('express-validator');
 
 const router = express.Router();
@@ -37,11 +40,8 @@ router.post('/register', registerRules, validate, registerController);
 
 router.post('/login', loginController);
 
-router.get('/me', requireAuth, (req, res) => {
-    res.status(200).json({
-        status: 'success',
-        user: toSafeUser(req.user)
-    });
-});
+router.get('/me', requireAuth, meController);
+
+router.post('/logout', requireAuth, logoutController);
 
 module.exports = router;
