@@ -62,13 +62,13 @@ const loginController = catchAsync( async function (req, res) {
     const isMatch = await bcrypt.compare(req.body.password, user.password_hash);
     if (!isMatch)
         throw new AppError('Bad email or password', 401);
-    else {
-        if (user.two_fa_enabled)
-            res.status(200).json({ two_fa_enabled: true, email: user.email });
-        const { accessToken, refreshToken } = jwtServices.generateToken(user.id, user.email);
-        await jwtServices.setAuthCookies(res, user.id, { accessToken, refreshToken });
-        res.status(200).json(toSafeUser(user));
-    }
+
+    if (user.two_fa_enabled)
+        res.status(200).json({ two_fa_enabled: true, email: user.email });
+
+    const { accessToken, refreshToken } = jwtServices.generateToken(user.id, user.email);
+    await jwtServices.setAuthCookies(res, user.id, { accessToken, refreshToken });
+    res.status(200).json(toSafeUser(user));
 });
 
 module.exports = { registerController, loginController };
