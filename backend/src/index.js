@@ -4,7 +4,11 @@ dotenv.config( {path: `${__dirname}/../../.env`} );
 const express = require('express');
 const morgan = require('morgan');
 const cors = require('cors');
-const cookie_parser = require('cookie-parser')
+const cookie_parser = require('cookie-parser');
+const passport = require('passport');
+const {authGoogle} = require('./controllers/userController');
+var GoogleStrategy = require( 'passport-google-oauth2' ).Strategy;
+
 
 // requiring routes
 const usersRoute = require('./routes/usersRoute');
@@ -27,6 +31,16 @@ if (process.env.NODE_ENV == "development")
     app.use(morgan('dev'));
 app.use(cookie_parser());
 app.use(cors());
+passport.use(new GoogleStrategy({
+    clientID:     process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    callbackURL: "  ",
+    passReqToCallback   : true
+  },
+  function(request, accessToken, refreshToken, profile, done) {
+    authGoogle(request, accessToken, refreshToken, profile, done);
+  }
+));
 
 // routes
 app.use('/api/users', usersRoute);

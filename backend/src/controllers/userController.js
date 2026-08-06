@@ -1,7 +1,8 @@
 const AppError = require('../utils/AppError');
 const jwtServices = require('../services/jwt.service');
 const catchAsync = require('../utils/catchAsync');
-const toSafeUser = require('../services/userService')
+const toSafeUser = require('../services/userService');
+const { generatedUserName } = require('./../utils/generatedUserName');
 const prisma = require('../db');
 const bcrypt = require('bcrypt');
 const { use } = require('react');
@@ -86,4 +87,38 @@ const logoutController = catchAsync( async function(req, res) {
     })
 });
 
-module.exports = { registerController, loginController, meController, logoutController };
+const authGoogle = catchAsync(async function(request, accessToken, refreshToken, profile, done) {
+        const user = await prisma.user.findUnique({
+            where: {
+                email: profile.emails[0].value
+            },
+        });
+
+        if(user)
+            return done(null, user);
+
+        const newuser = await prisma.user.create({
+            data: {
+                username: generatedUserName(),
+                email: profile.emails[0].value,
+                display_name: profile.displayName,
+                created_at: new Date(Date.now())
+            },
+            select: {
+                id: true,
+                username: true,
+                email: true,
+                display_name: true,
+                is_seller: true,
+                created_at: true
+            }
+        });
+        done(null,newuser);
+});
+
+module.exports = { registerController,
+                    loginController,
+                    meController,
+                    logoutController,
+                    authGoogle
+};
