@@ -1,10 +1,9 @@
-const { uniqueNamesGenerator, adjectives, nouns, NumberDictionary } = require('unique-names-generator');
+const { uniqueNamesGenerator, adjectives, names, NumberDictionary } = require('unique-names-generator');
 
 function generatedUserName() {
   const numberSuffix = NumberDictionary.generate({ min: 100, max: 999 });
-
   return uniqueNamesGenerator({
-    dictionaries: [adjectives, nouns, numberSuffix],
+    dictionaries: [adjectives, names, numberSuffix],
     separator: '_',
     style: 'lowerCase'
   });

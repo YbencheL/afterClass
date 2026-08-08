@@ -6,6 +6,8 @@ const { registerController,
         meController,
         logoutController
  } = require('../controllers/userController');
+const jwtServices = require('./../services/jwt.service');
+const toSafeUser = require('./../services/userService');
 const { body } = require('express-validator');
 const catchAsync = require('./../utils/catchAsync');
 const passport = require('passport');
@@ -47,7 +49,7 @@ router.get('/me', requireAuth, meController);
 router.post('/logout', requireAuth, logoutController);
 
 router.get('/auth/google', 
-    passport.authenticate('google', { scope: ['email'] }),
+    passport.authenticate('google', { scope: ['email', 'profile'] }),
     (req, res) => {
         res.status(200).json(toSafeUser(req.user));
     }

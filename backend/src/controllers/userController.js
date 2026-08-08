@@ -88,7 +88,6 @@ const logoutController = catchAsync( async function(req, res) {
 });
 
 const authGoogle = catchAsync(async function(request, accessToken, refreshToken, profile, done) {
-    console.log(JSON.stringify(profile, null, 2));
     const user = await prisma.user.findUnique({
         where: {
             email: profile.emails[0].value

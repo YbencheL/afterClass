@@ -1,7 +1,9 @@
-catchAsync = (fn) => {
-    return (req, res, next) => {
-        fn(req, res, next).catch(next);
-    };
+const catchAsync = (fn) => {
+  return (...args) => {
+    const next = args[args.length - 1];
+    fn(...args).catch(next);
+  };
 };
+
 
 module.exports = catchAsync;
