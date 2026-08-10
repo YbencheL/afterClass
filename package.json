@@ -1,6 +1,0 @@
-{
-  "dependencies": {
-    "passport-google-oauth2": "^0.2.0",
-    "unique-names-generator": "^4.7.1"
-  }
-}
