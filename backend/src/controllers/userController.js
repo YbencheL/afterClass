@@ -3,6 +3,7 @@ const jwtServices = require('../services/jwt.service');
 const catchAsync = require('../utils/catchAsync');
 const toSafeUser = require('../services/userService');
 const { generatedUserName } = require('./../utils/generatedUserName');
+const { generateSecret, generateQRCode, verifyCode } = require('./../services/twoFactorService')
 const prisma = require('../db');
 const bcrypt = require('bcrypt');
 const { use } = require('react');
@@ -116,9 +117,98 @@ const authGoogle = catchAsync(async function(request, accessToken, refreshToken,
     done(null,newuser);
 });
 
+const callbackGoogle = catchAsync(async (req, res) => {
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+
+    const { accessToken, refreshToken } = jwtServices.generateToken(user.id, user.email);
+    await jwtServices.setAuthCookies(res, user.id, { accessToken, refreshToken });
+    res.status(200).json(toSafeUser(user));
+});
+
+const generate2Fa = catchAsync(async (req, res) => {
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    const qrCodeObj = generateSecret(user.id);
+
+    const qrcodeUrl = await generateQRCode(qrCodeObj.otpauthUrl);
+    
+    prisma.user.update({
+        where: { id: user.id },
+        data: { two_fa_secret: qrCodeObj.secretBase32 }
+    });
+
+    res.status(200).json({
+        status: 'success',
+        qrCode: qrcodeUrl
+    })
+});
+
+const verifyQrcode = catchAsync(async (req, res) => {
+    const user = await prisma.user.findUnique({where: { username: req.user.username }});
+    const isValid = verifyCode(user.two_fa_secret, req.body.code);
+    if (isValid)
+    {
+        await prisma.user.update({
+            where: { id: user.id },
+            data: { two_fa_enabled: true }
+        })
+    }else
+        throw new AppError('Wrong 2FA code', 400);
+
+    res.status(200).json({
+        status: 'success',
+        message: "2FA has been set successfully"
+    });
+});
+
+const verify2Fa = catchAsync(async (req, res) => {
+    const user = await prisma.user.findUnique({
+        where: {
+            email: req.body.email
+        },
+    });
+
+    if (!user)
+        throw new AppError("Bad email or password", 401);
+
+    if (!user.two_fa_enabled)
+        throw new AppError("user does not have 2FA enabled");
+
+    const isValid = verifyCode(user.two_fa_secret, req.body.code);
+    if (isValid)
+    {
+        const { accessToken, refreshToken } = jwtServices.generateToken(user.id, user.email);
+        await jwtServices.setAuthCookies(res, user.id, { accessToken, refreshToken });
+        res.status(200).json(toSafeUser(user));
+    } else
+        throw new AppError("Wrong 2FA code", 400);
+});
+
+const disable2Fa = catchAsync(async function(req, res) {
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    const isValid = verifyCode(user.two_fa_secret, body.code);
+
+    if (isValid)
+    {
+        await prisma.user.update({
+            where: { id: user.id },
+            data: { two_fa_enabled: false }
+        });
+        res.status(200).json({
+            status: 'success',
+            message: "2FA disabled"
+        })
+    }else
+        throw new AppError("Wrong 2FA code", 400);
+});
+
 module.exports = { registerController,
                     loginController,
                     meController,
                     logoutController,
-                    authGoogle
+                    authGoogle,
+                    callbackGoogle,
+                    generate2Fa,
+                    verifyQrcode,
+                    verify2Fa,
+                    disable2Fa
 };

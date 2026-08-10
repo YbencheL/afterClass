@@ -4,12 +4,15 @@ const { requireAuth, requireSeller, validate } = require('./../middleware/auth.m
 const { registerController,
         loginController,
         meController,
-        logoutController
- } = require('../controllers/userController');
-const jwtServices = require('./../services/jwt.service');
+        logoutController,
+        callbackGoogle,
+        generate2Fa,
+        verifyQrcode,
+        verify2Fa,
+        disable2Fa
+} = require('../controllers/userController');
 const toSafeUser = require('./../services/userService');
 const { body } = require('express-validator');
-const catchAsync = require('./../utils/catchAsync');
 const passport = require('passport');
 
 const router = express.Router();
@@ -57,11 +60,15 @@ router.get('/auth/google',
 
 router.get('/auth/google/callback',
     passport.authenticate('google', { session: false, failureRedirect: '/login' }),
-    catchAsync(async (req, res) => {
-        const { accessToken, refreshToken } = jwtServices.generateToken(req.user.id, req.user.email);
-        await jwtServices.setAuthCookies(res, req.user.id, { accessToken, refreshToken });
-        res.status(200).json(toSafeUser(req.user));
-    })
+    callbackGoogle
 );
+
+router.get('/2fa/setup', requireAuth, generate2Fa);
+
+router.post('/2fa/verify', requireAuth, verifyQrcode);
+
+router.post('/2fa/validate', verify2Fa);
+
+router.post('/2fa/disable', requireAuth, disable2Fa);
 
 module.exports = router;

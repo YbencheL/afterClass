@@ -9,11 +9,9 @@ const passport = require('passport');
 const {authGoogle} = require('./controllers/userController');
 var GoogleStrategy = require( 'passport-google-oauth2' ).Strategy;
 
-
 // requiring routes
 const usersRoute = require('./routes/usersRoute');
 const productsRoute = require('./routes/productsRoute');
-const usersStatusRoute = require('./routes/usersStatusRoute');
 const productsStatusRoute = require('./routes/productsStatusRoute');
 const purchasesRoute = require('./routes/purchasesRoute');
 const purchasesStatusRoute = require('./routes/purchasesStatusRoute');
@@ -45,7 +43,6 @@ function(request, accessToken, refreshToken, profile, done) {
 // routes
 app.use('/api/users', usersRoute);
 app.use('/api/products', productsRoute);
-app.use('/api/usersStatus', usersStatusRoute);
 app.use('/api/productsStatus', productsStatusRoute);
 app.use('/api/purchases', purchasesRoute);
 app.use('/api/purchasesStatus', purchasesStatusRoute);
