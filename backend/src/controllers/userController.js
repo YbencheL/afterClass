@@ -66,7 +66,7 @@ const loginController = catchAsync( async function (req, res) {
         throw new AppError('Bad email or password', 401);
 
     if (user.two_fa_enabled)
-        res.status(200).json({ two_fa_enabled: true, email: user.email });
+        return res.status(200).json({ two_fa_enabled: true, email: user.email });
 
     const { accessToken, refreshToken } = jwtServices.generateToken(user.id, user.email);
     await jwtServices.setAuthCookies(res, user.id, { accessToken, refreshToken });
@@ -127,11 +127,11 @@ const callbackGoogle = catchAsync(async (req, res) => {
 
 const generate2Fa = catchAsync(async (req, res) => {
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
-    const qrCodeObj = generateSecret(user.id);
+    const qrCodeObj = generateSecret(user.username);
 
     const qrcodeUrl = await generateQRCode(qrCodeObj.otpauthUrl);
     
-    prisma.user.update({
+    await prisma.user.update({
         where: { id: user.id },
         data: { two_fa_secret: qrCodeObj.secretBase32 }
     });
@@ -143,7 +143,7 @@ const generate2Fa = catchAsync(async (req, res) => {
 });
 
 const verifyQrcode = catchAsync(async (req, res) => {
-    const user = await prisma.user.findUnique({where: { username: req.user.username }});
+    const user = await prisma.user.findUnique({where: { id: req.user.id }});
     const isValid = verifyCode(user.two_fa_secret, req.body.code);
     if (isValid)
     {
@@ -171,7 +171,7 @@ const verify2Fa = catchAsync(async (req, res) => {
         throw new AppError("Bad email or password", 401);
 
     if (!user.two_fa_enabled)
-        throw new AppError("user does not have 2FA enabled");
+        throw new AppError("user does not have 2FA enabled", 400);
 
     const isValid = verifyCode(user.two_fa_secret, req.body.code);
     if (isValid)
@@ -185,13 +185,16 @@ const verify2Fa = catchAsync(async (req, res) => {
 
 const disable2Fa = catchAsync(async function(req, res) {
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
-    const isValid = verifyCode(user.two_fa_secret, body.code);
+    const isValid = verifyCode(user.two_fa_secret, req.body.code);
 
     if (isValid)
     {
         await prisma.user.update({
             where: { id: user.id },
-            data: { two_fa_enabled: false }
+            data: { 
+                two_fa_enabled: false,
+                two_fa_secret: null
+             }
         });
         res.status(200).json({
             status: 'success',
