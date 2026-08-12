@@ -6,7 +6,6 @@ const { generatedUserName } = require('./../utils/generatedUserName');
 const { generateSecret, generateQRCode, verifyCode } = require('./../services/twoFactorService')
 const prisma = require('../db');
 const bcrypt = require('bcrypt');
-const { use } = require('react');
 
 const registerController = catchAsync(async function (req, res) {
         const user = await prisma.user.findMany({
@@ -114,7 +113,7 @@ const authGoogle = catchAsync(async function(request, accessToken, refreshToken,
             created_at: true
         }
     });
-    done(null,newuser);
+    done(null, newuser);
 });
 
 const callbackGoogle = catchAsync(async (req, res) => {
