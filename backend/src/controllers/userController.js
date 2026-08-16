@@ -1,7 +1,10 @@
 const AppError = require('../utils/AppError');
 const jwtServices = require('../services/jwt.service');
 const catchAsync = require('../utils/catchAsync');
-const toSafeUser = require('../services/userService');
+const { toSafeUser,
+        toPublicUser,
+        pickAllowedFields
+} = require('../services/userService');
 const { generatedUserName } = require('./../utils/generatedUserName');
 const { generateSecret, generateQRCode, verifyCode } = require('./../services/twoFactorService')
 const prisma = require('../db');
@@ -102,6 +105,8 @@ const authGoogle = catchAsync(async function(request, accessToken, refreshToken,
             username: generatedUserName(),
             email: profile.emails[0].value,
             display_name: profile.displayName,
+            oauth_provider: profile.provider, 
+            oauth_id: profile.id,
             created_at: new Date(Date.now())
         },
         select: {
@@ -110,6 +115,7 @@ const authGoogle = catchAsync(async function(request, accessToken, refreshToken,
             email: true,
             display_name: true,
             is_seller: true,
+            oauth_provider: true,
             created_at: true
         }
     });
@@ -203,6 +209,83 @@ const disable2Fa = catchAsync(async function(req, res) {
         throw new AppError("Wrong 2FA code", 400);
 });
 
+const findingUser = catchAsync(async function(req, res) {
+    const userName = req.params.username;
+
+    const user = await prisma.user.findUnique({
+        where: { username: userName }
+    });
+
+    if (!user)
+        throw new AppError('no such username', 404);
+
+    res.status(200).json({
+        status: 'success',
+        data: toPublicUser(user)
+    })
+});
+
+const meUpdateInfo = catchAsync(async function(req, res) {
+    const ALLOWED_UPDATE_FIELDS = [
+        'username',
+        'display_name',
+        'avatar_url',
+        'bio'
+    ];
+
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (!user)
+        throw new AppError('user not found', 404);
+
+    const newBody = pickAllowedFields(req.body, ALLOWED_UPDATE_FIELDS);
+    
+    if (newBody.username) {
+        const findUserWithName = await prisma.user.findUnique({ where: { username: newBody.username }});
+        if (findUserWithName && findUserWithName.id !== user.id)
+            throw new AppError('username is taken', 409);
+    }
+
+    const updatedUser = await prisma.user.update({
+        where : { id: user.id },
+        data: newBody
+    });
+
+    res.status(200).json({
+        status: 'success',
+        data: toSafeUser(updatedUser)
+    })
+});
+
+const meUpdatePassword = catchAsync(async function(req, res) {
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (!user)
+        throw new AppError('user not found', 404);
+
+    if (!req.body.new_password)
+        throw new AppError('new_password field is empty', 400);
+    
+    const isMatch = await bcrypt.compare(req.body.current_password, user.password_hash);
+    if (!isMatch)
+        throw new AppError('wrong password', 401);
+
+    const newMatch = await bcrypt.compare(req.body.new_password, user.password_hash);
+    if (newMatch)
+        throw new AppError('password already in use', 400);
+    const new_password_hash = await bcrypt.hash(req.body.new_password, 10);
+
+    await prisma.user.update({
+        where: { id: user.id },
+        data: {
+            password_hash: new_password_hash
+        }
+    });
+
+    res.status(200).json({
+        status: 'success',
+        message: 'password changed successfully'
+    })
+});
+
 module.exports = { registerController,
                     loginController,
                     meController,
@@ -212,5 +295,8 @@ module.exports = { registerController,
                     generate2Fa,
                     verifyQrcode,
                     verify2Fa,
-                    disable2Fa
+                    disable2Fa,
+                    findingUser,
+                    meUpdateInfo,
+                    meUpdatePassword
 };

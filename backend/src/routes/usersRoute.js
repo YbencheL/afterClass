@@ -9,9 +9,12 @@ const { registerController,
         generate2Fa,
         verifyQrcode,
         verify2Fa,
-        disable2Fa
+        disable2Fa,
+        findingUser,
+        meUpdateInfo,
+        meUpdatePassword
 } = require('../controllers/userController');
-const toSafeUser = require('./../services/userService');
+const { toSafeUser } = require('./../services/userService');
 const { body } = require('express-validator');
 const passport = require('passport');
 
@@ -49,6 +52,10 @@ router.post('/login', loginController);
 
 router.get('/me', requireAuth, meController);
 
+router.put('/me', requireAuth, meUpdateInfo);
+
+router.put('/me/password', requireAuth, meUpdatePassword);
+
 router.post('/logout', requireAuth, logoutController);
 
 router.get('/auth/google', 
@@ -70,5 +77,7 @@ router.post('/2fa/verify', requireAuth, verifyQrcode);
 router.post('/2fa/validate', verify2Fa);
 
 router.post('/2fa/disable', requireAuth, disable2Fa);
+
+router.get('/:username', findingUser);
 
 module.exports = router;
