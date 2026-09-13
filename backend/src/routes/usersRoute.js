@@ -3,6 +3,7 @@ const express = require('express');
 const { requireAuth, requireSeller, validate } = require('./../middleware/auth.middleware');
 const { registerController,
         loginController,
+        refreshController,
         meController,
         logoutController,
         callbackGoogle,
@@ -19,7 +20,6 @@ const { body } = require('express-validator');
 const passport = require('passport');
 
 const router = express.Router();
-
 
 const registerRules = [
     body('email')
@@ -49,6 +49,8 @@ router.get('/ping', (req, res) => {
 router.post('/register', registerRules, validate, registerController);
 
 router.post('/login', loginController);
+
+router.post('/auth/refresh', refreshController);
 
 router.get('/me', requireAuth, meController);
 

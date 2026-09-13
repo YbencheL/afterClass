@@ -1,4 +1,5 @@
 const AppError = require('../utils/AppError');
+const crypto = require('crypto');
 const jwtServices = require('../services/jwt.service');
 const catchAsync = require('../utils/catchAsync');
 const { toSafeUser,
@@ -9,6 +10,7 @@ const { generatedUserName } = require('./../utils/generatedUserName');
 const { generateSecret, generateQRCode, verifyCode } = require('./../services/twoFactorService')
 const prisma = require('../db');
 const bcrypt = require('bcrypt');
+const { raw } = require('@prisma/client/runtime/client');
 
 const registerController = catchAsync(async function (req, res) {
         const user = await prisma.user.findMany({
@@ -73,6 +75,40 @@ const loginController = catchAsync( async function (req, res) {
     const { accessToken, refreshToken } = jwtServices.generateToken(user.id, user.email);
     await jwtServices.setAuthCookies(res, user.id, { accessToken, refreshToken });
     res.status(200).json(toSafeUser(user));
+});
+
+const refreshController = catchAsync(async function (req, res) {
+    const rawRefreshToken = req.cookies.refreshToken;
+    
+    if (!rawRefreshToken)
+        throw new AppError('no refreshToken found', 401);
+
+    const payload = jwtServices.verifyRefreshToken(rawRefreshToken);
+
+    const hashedToken = crypto.createHash('sha256').update(rawRefreshToken).digest('hex');
+    const storedToken = await prisma.refreshToken.findUnique({
+    where: {
+        token_hash: hashedToken
+    }
+    });
+
+    if (!storedToken)
+        throw new AppError('invalid or expired session', 401);
+
+    req.user = await prisma.user.findUnique({
+        where: {
+            id: payload.userId
+        }
+    });
+
+    if (!req.user)
+        throw new AppError('invalid or expired session', 401);
+
+    jwtServices.clearTokenCookie(req, res);
+
+    const { accessToken, refreshToken } = jwtServices.generateToken(req.user.id, req.user.email);
+    await jwtServices.setAuthCookies(res, req.user.id, { accessToken, refreshToken });
+    res.status(200).json({message: 'token refreshed'});
 });
 
 const meController = function (req, res) {
@@ -288,6 +324,7 @@ const meUpdatePassword = catchAsync(async function(req, res) {
 
 module.exports = { registerController,
                     loginController,
+                    refreshController,
                     meController,
                     logoutController,
                     authGoogle,
