@@ -7,7 +7,8 @@ const cors = require('cors');
 const cookie_parser = require('cookie-parser');
 const passport = require('passport');
 const {authGoogle} = require('./controllers/userController');
-var GoogleStrategy = require( 'passport-google-oauth2' ).Strategy;
+const { PrismaClient } = require('@prisma/client');
+const GoogleStrategy = require( 'passport-google-oauth2' ).Strategy;
 
 // requiring routes
 const usersRoute = require('./routes/usersRoute');
