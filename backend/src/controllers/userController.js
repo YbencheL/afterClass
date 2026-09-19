@@ -2,9 +2,14 @@ const AppError = require('../utils/AppError');
 const crypto = require('crypto');
 const jwtServices = require('../services/jwt.service');
 const catchAsync = require('../utils/catchAsync');
-const { toSafeUser,
-        toPublicUser,
-        pickAllowedFields
+const { SafeUser,
+        PublicUser,
+        pickAllowedFields,
+        gdprProfile,
+        gdprProduct,
+        gdprReviewReceived,
+        gdprReviewGiven,
+        gdprPurchase
 } = require('../services/userService');
 const { generatedUserName } = require('./../utils/generatedUserName');
 const { generateSecret, generateQRCode, verifyCode } = require('./../services/twoFactorService')
@@ -74,7 +79,7 @@ const loginController = catchAsync( async function (req, res) {
 
     const { accessToken, refreshToken } = jwtServices.generateToken(user.id, user.email);
     await jwtServices.setAuthCookies(res, user.id, { accessToken, refreshToken });
-    res.status(200).json(toSafeUser(user));
+    res.status(200).json(SafeUser(user));
 });
 
 const refreshController = catchAsync(async function (req, res) {
@@ -114,7 +119,7 @@ const refreshController = catchAsync(async function (req, res) {
 const meController = function (req, res) {
     res.status(200).json({
         status: 'success',
-        user: toSafeUser(req.user)
+        user: SafeUser(req.user)
     });
 }
 
@@ -163,7 +168,7 @@ const callbackGoogle = catchAsync(async (req, res) => {
 
     const { accessToken, refreshToken } = jwtServices.generateToken(user.id, user.email);
     await jwtServices.setAuthCookies(res, user.id, { accessToken, refreshToken });
-    res.status(200).json(toSafeUser(user));
+    res.status(200).json(SafeUser(user));
 });
 
 const generate2Fa = catchAsync(async (req, res) => {
@@ -219,7 +224,7 @@ const verify2Fa = catchAsync(async (req, res) => {
     {
         const { accessToken, refreshToken } = jwtServices.generateToken(user.id, user.email);
         await jwtServices.setAuthCookies(res, user.id, { accessToken, refreshToken });
-        res.status(200).json(toSafeUser(user));
+        res.status(200).json(SafeUser(user));
     } else
         throw new AppError("Wrong 2FA code", 400);
 });
@@ -257,7 +262,7 @@ const findingUser = catchAsync(async function(req, res) {
 
     res.status(200).json({
         status: 'success',
-        data: toPublicUser(user)
+        data: PublicUser(user)
     })
 });
 
@@ -288,7 +293,7 @@ const meUpdateInfo = catchAsync(async function(req, res) {
 
     res.status(200).json({
         status: 'success',
-        data: toSafeUser(updatedUser)
+        data: SafeUser(updatedUser)
     })
 });
 
@@ -322,6 +327,61 @@ const meUpdatePassword = catchAsync(async function(req, res) {
     })
 });
 
+const exportController = catchAsync(async function(req, res) {
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (!user)
+        throw new AppError('user not found', 404);
+
+    let userInfo = gdprProfile(user);
+    let productInfo;
+
+    if (user.is_seller)
+    {
+        const product = await prisma.product.findMany(
+            { where: { seller_id: user.id } },
+        )
+        productInfo = product.map(gdprProduct);
+    }
+
+    const reviewsGiven = await prisma.review.findMany({
+        where: { purchase: { buyer_id: user.id } },
+        include: {
+            purchase: {
+                include: {
+                    product: { include: { seller: true } },
+                    buyer: true
+                }
+            }
+        }
+    });
+
+    const reviewsGivenInfo = reviewsGiven.map(gdprReviewGiven);
+
+    const reviewsReceived = await prisma.review.findMany({
+        where: { purchase: { product: { seller_id: user.id } } },
+        include: {
+            purchase: {
+                include: {
+                    product: { include: { seller: true } },
+                    buyer: true
+                }
+            }
+        }
+    });
+
+    const reviewsReceivedInfo = reviewsReceived.map(gdprReviewReceived);
+
+    const purchases = await prisma.purchase.findMany({
+        where: { buyer_id: user.id },
+        include: {
+            product: true
+        }
+    });
+
+    const purchasesInfo = purchases.map(gdprPurchase);
+
+});
+
 module.exports = { registerController,
                     loginController,
                     refreshController,
@@ -335,5 +395,6 @@ module.exports = { registerController,
                     disable2Fa,
                     findingUser,
                     meUpdateInfo,
-                    meUpdatePassword
+                    meUpdatePassword,
+                    exportController
 };

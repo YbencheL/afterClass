@@ -1,6 +1,6 @@
 require('dotenv').config();
 const express = require('express');
-const { requireAuth, requireSeller, validate } = require('./../middleware/auth.middleware');
+const { requireAuth, validate } = require('./../middleware/auth.middleware');
 const { registerController,
         loginController,
         refreshController,
@@ -13,9 +13,10 @@ const { registerController,
         disable2Fa,
         findingUser,
         meUpdateInfo,
-        meUpdatePassword
+        meUpdatePassword,
+        exportController
 } = require('../controllers/userController');
-const { toSafeUser } = require('./../services/userService');
+const { SafeUser } = require('./../services/userService');
 const { body } = require('express-validator');
 const passport = require('passport');
 
@@ -63,7 +64,7 @@ router.post('/logout', requireAuth, logoutController);
 router.get('/auth/google', 
     passport.authenticate('google', { scope: ['email', 'profile'] }),
     (req, res) => {
-        res.status(200).json(toSafeUser(req.user));
+        res.status(200).json(SafeUser(req.user));
     }
 );
 
@@ -81,5 +82,7 @@ router.post('/2fa/validate', verify2Fa);
 router.post('/2fa/disable', requireAuth, disable2Fa);
 
 router.get('/:username', findingUser);
+
+router.get('/export', requireAuth, exportController);
 
 module.exports = router;

@@ -29,7 +29,7 @@ async function requireAuth(req, res, next) {
 
 function requireSeller(req, res, next) {
     try {
-        if (req.user.is_seller)
+        if (req.user.is_seller) 
             next();
         else
             throw new AppError('You dont have permissions for this action', 403);
