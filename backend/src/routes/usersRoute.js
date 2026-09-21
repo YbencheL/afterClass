@@ -14,7 +14,8 @@ const { registerController,
         findingUser,
         meUpdateInfo,
         meUpdatePassword,
-        exportController
+        exportController,
+        deleteController
 } = require('../controllers/userController');
 const { SafeUser } = require('./../services/userService');
 const { body } = require('express-validator');
@@ -82,6 +83,8 @@ router.post('/2fa/validate', verify2Fa);
 router.post('/2fa/disable', requireAuth, disable2Fa);
 
 router.get('/export', requireAuth, exportController);
+
+router.delete('/delete', requireAuth, deleteController);
 
 router.get('/:username', findingUser);
 

@@ -14,7 +14,9 @@ const { SafeUser,
         gdprFollowing,
         gdprNotification
 } = require('../services/userService');
-const { generatedUserName } = require('./../utils/generatedUserName');
+const { generatedUserName,
+        generatedNumbers
+} = require('./../utils/generatedUserName');
 const { generateSecret, generateQRCode, verifyCode } = require('./../services/twoFactorService')
 const prisma = require('../db');
 const bcrypt = require('bcrypt');
@@ -423,6 +425,55 @@ const exportController = catchAsync(async function(req, res) {
 
 });
 
+const deleteController = catchAsync(async function(req, res) {
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (!user)
+        throw new AppError('user not found', 404);
+
+    const deletedUsername = "deleted_user_" + generatedNumbers();
+    const deletedEmail = "deleted_email_" + generatedNumbers();
+    await prisma.$transaction([
+        prisma.user.update({
+            where: {id: user.id },
+            data: {
+                username: deletedUsername,
+                email: deletedEmail,
+                password_hash: null,
+                display_name: deletedUsername,
+                avatar_url: null,
+                bio: null,
+                is_seller: false,
+                oauth_provider: null,
+                oauth_id: null,
+                two_fa_secret: null,
+                two_fa_enabled: false,
+                deletion_requested_at: new Date(Date.now()),
+                status: 'deleted'
+            }
+        }),
+
+        prisma.follow.deleteMany({
+            where: {
+                OR: [
+                    { follower_id: user.id },
+                    { seller_id: user.id }
+                ]
+            }
+        }),
+
+        prisma.notification.deleteMany({
+            where: { user_id: user.id }
+        })
+    ]);
+
+    jwtServices.clearTokenCookie(req, res);
+    
+    res.status(202).json({
+        status: "success",
+        message: "Account has been deleted successfully"
+    });
+});
+
 module.exports = { registerController,
                     loginController,
                     refreshController,
@@ -437,5 +488,6 @@ module.exports = { registerController,
                     findingUser,
                     meUpdateInfo,
                     meUpdatePassword,
-                    exportController
+                    exportController,
+                    deleteController
 };

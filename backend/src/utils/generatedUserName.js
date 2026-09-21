@@ -9,4 +9,12 @@ function generatedUserName() {
   });
 }
 
-module.exports = { generatedUserName };
+function generatedNumbers() {
+  const numberSuffix = NumberDictionary.generate({ length: 8 });
+  return uniqueNamesGenerator({
+    dictionaries: [numberSuffix],
+    length: 1
+  });
+}
+
+module.exports = { generatedUserName, generatedNumbers };
