@@ -1,3 +1,4 @@
+const { create } = require("qrcode");
 const AppError = require("../utils/AppError");
 
 function SafeUser(user) {
@@ -91,6 +92,28 @@ function gdprReviewReceived(review) {
     }
 }
 
+function gdprFollowing(follow) {
+    return {
+        seller_username: follow.seller.username
+    }
+}
+
+function gdprFollowers(follow) {
+    return {
+        follower_username: follow.follower.username
+    }
+}
+
+function gdprNotification(notification) {
+    return {
+        username: notification.user.username,
+        notification_type: notification.type,
+        notification_message: notification.message,
+        read_at: notification.read_at,
+        created_at: notification.created_at
+    }
+}
+
 function pickAllowedFields(body, fields) {
     if (!body)
         throw new AppError('body is empty', 404);
@@ -112,5 +135,8 @@ module.exports = {  SafeUser,
                     gdprProduct,
                     gdprPurchase,
                     gdprReviewGiven,
-                    gdprReviewReceived
+                    gdprReviewReceived,
+                    gdprFollowing,
+                    gdprFollowers,
+                    gdprNotification
 };

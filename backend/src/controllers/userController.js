@@ -9,7 +9,10 @@ const { SafeUser,
         gdprProduct,
         gdprReviewReceived,
         gdprReviewGiven,
-        gdprPurchase
+        gdprPurchase,
+        gdprFollowers,
+        gdprFollowing,
+        gdprNotification
 } = require('../services/userService');
 const { generatedUserName } = require('./../utils/generatedUserName');
 const { generateSecret, generateQRCode, verifyCode } = require('./../services/twoFactorService')
@@ -333,7 +336,7 @@ const exportController = catchAsync(async function(req, res) {
         throw new AppError('user not found', 404);
 
     let userInfo = gdprProfile(user);
-    let productInfo;
+    let productInfo = [];
 
     if (user.is_seller)
     {
@@ -376,9 +379,47 @@ const exportController = catchAsync(async function(req, res) {
         include: {
             product: true
         }
-    });
+    }); 
 
     const purchasesInfo = purchases.map(gdprPurchase);
+
+    const following = await prisma.follow.findMany({
+        where: {follower_id: user.id },
+        include: {
+            seller: true
+        }
+    });
+
+    const followingInfo = following.map(gdprFollowing);
+
+    const follower = await prisma.follow.findMany({
+        where: {seller_id: user.id },
+        include: {
+            follower: true
+        }
+    });
+
+    const followerInfo = follower.map(gdprFollowers);
+
+    const notification = await prisma.notification.findMany({
+        where: { user_id: user.id },
+        include: {
+            user: true
+        }
+    });
+
+    const notificationInfo = notification.map(gdprNotification);
+
+    res.status(200).json({
+        userInfo,
+        productInfo,
+        reviewsGivenInfo,
+        reviewsReceivedInfo,
+        purchasesInfo,
+        followerInfo,
+        followingInfo,
+        notificationInfo
+    });
 
 });
 

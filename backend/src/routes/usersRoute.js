@@ -81,8 +81,9 @@ router.post('/2fa/validate', verify2Fa);
 
 router.post('/2fa/disable', requireAuth, disable2Fa);
 
+router.get('/export', requireAuth, exportController);
+
 router.get('/:username', findingUser);
 
-router.get('/export', requireAuth, exportController);
 
 module.exports = router;
