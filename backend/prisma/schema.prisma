@@ -115,6 +115,9 @@ model Event {
   notifications Notification[]
   ratings       Rating[]
 
+  @@index([status, starts_at], map: "idx_events_status_starts")
+  @@index([category, starts_at], map: "idx_events_category_starts")
+  @@index([creator_id], map: "idx_events_creator")
   @@map("events")
 }
 
@@ -131,6 +134,7 @@ model Application {
   applicant User  @relation(fields: [applicant_id], references: [id])
 
   @@unique([event_id, applicant_id])
+  @@index([applicant_id, status], map: "idx_applications_applicant_status")
   @@map("applications")
 }
 
@@ -156,6 +160,7 @@ model Message {
   room   Room  @relation(fields: [room_id], references: [id])
   sender User? @relation(fields: [sender_id], references: [id])
 
+  @@index([room_id, id], map: "idx_messages_room_id")
   @@map("messages")
 }
 
@@ -182,6 +187,7 @@ model Notification {
   user  User  @relation(fields: [user_id], references: [id])
   event Event @relation(fields: [event_id], references: [id])
 
+  @@index([user_id, is_read], map: "idx_notifications_user_read")
   @@map("notifications")
 }
 

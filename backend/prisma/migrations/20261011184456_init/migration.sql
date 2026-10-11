@@ -1,17 +1,3 @@
-/*
-  Warnings:
-
-  - You are about to drop the `Conversation` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `Follow` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `Message` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `Notification` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `Product` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `Purchase` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `RefreshToken` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `Review` table. If the table is not empty, all the data it contains will be lost.
-  - You are about to drop the `User` table. If the table is not empty, all the data it contains will be lost.
-
-*/
 -- CreateEnum
 CREATE TYPE "EventStatus" AS ENUM ('open', 'locked', 'cancelled');
 
@@ -23,78 +9,6 @@ CREATE TYPE "MessageType" AS ENUM ('user', 'system');
 
 -- CreateEnum
 CREATE TYPE "NotificationType" AS ENUM ('applied', 'withdrawn', 'accepted', 'rejected', 'locked', 'cancelled', 'edited', 'kicked');
-
--- DropForeignKey
-ALTER TABLE "Conversation" DROP CONSTRAINT "Conversation_buyer_id_fkey";
-
--- DropForeignKey
-ALTER TABLE "Conversation" DROP CONSTRAINT "Conversation_seller_id_fkey";
-
--- DropForeignKey
-ALTER TABLE "Follow" DROP CONSTRAINT "Follow_follower_id_fkey";
-
--- DropForeignKey
-ALTER TABLE "Follow" DROP CONSTRAINT "Follow_seller_id_fkey";
-
--- DropForeignKey
-ALTER TABLE "Message" DROP CONSTRAINT "Message_conversation_id_fkey";
-
--- DropForeignKey
-ALTER TABLE "Message" DROP CONSTRAINT "Message_sender_id_fkey";
-
--- DropForeignKey
-ALTER TABLE "Notification" DROP CONSTRAINT "Notification_user_id_fkey";
-
--- DropForeignKey
-ALTER TABLE "Product" DROP CONSTRAINT "Product_seller_id_fkey";
-
--- DropForeignKey
-ALTER TABLE "Purchase" DROP CONSTRAINT "Purchase_buyer_id_fkey";
-
--- DropForeignKey
-ALTER TABLE "Purchase" DROP CONSTRAINT "Purchase_product_id_fkey";
-
--- DropForeignKey
-ALTER TABLE "RefreshToken" DROP CONSTRAINT "RefreshToken_user_id_fkey";
-
--- DropForeignKey
-ALTER TABLE "Review" DROP CONSTRAINT "Review_purchase_id_fkey";
-
--- DropTable
-DROP TABLE "Conversation";
-
--- DropTable
-DROP TABLE "Follow";
-
--- DropTable
-DROP TABLE "Message";
-
--- DropTable
-DROP TABLE "Notification";
-
--- DropTable
-DROP TABLE "Product";
-
--- DropTable
-DROP TABLE "Purchase";
-
--- DropTable
-DROP TABLE "RefreshToken";
-
--- DropTable
-DROP TABLE "Review";
-
--- DropTable
-DROP TABLE "User";
-
--- DropEnum
-DROP TYPE "productStatus";
-
--- DropEnum
-DROP TYPE "purchaseStatus";
-
--- DropEnum
-DROP TYPE "userStatus";
 
 -- CreateTable
 CREATE TABLE "users" (
@@ -238,10 +152,28 @@ CREATE INDEX "refresh_tokens_user_id_idx" ON "refresh_tokens"("user_id");
 CREATE INDEX "refresh_tokens_expires_at_idx" ON "refresh_tokens"("expires_at");
 
 -- CreateIndex
+CREATE INDEX "idx_events_status_starts" ON "events"("status", "starts_at");
+
+-- CreateIndex
+CREATE INDEX "idx_events_category_starts" ON "events"("category", "starts_at");
+
+-- CreateIndex
+CREATE INDEX "idx_events_creator" ON "events"("creator_id");
+
+-- CreateIndex
+CREATE INDEX "idx_applications_applicant_status" ON "applications"("applicant_id", "status");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "applications_event_id_applicant_id_key" ON "applications"("event_id", "applicant_id");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "rooms_event_id_key" ON "rooms"("event_id");
+
+-- CreateIndex
+CREATE INDEX "idx_messages_room_id" ON "messages"("room_id", "id");
+
+-- CreateIndex
+CREATE INDEX "idx_notifications_user_read" ON "notifications"("user_id", "is_read");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "ratings_event_id_rater_id_key" ON "ratings"("event_id", "rater_id");
