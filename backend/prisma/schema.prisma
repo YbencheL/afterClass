@@ -11,158 +11,191 @@ datasource db {
   provider = "postgresql"
 }
 
+enum EventStatus {
+  open
+  locked
+  cancelled
+}
+
+enum ApplicationStatus {
+  pending
+  accepted
+  rejected
+  withdrawn
+}
+
+enum MessageType {
+  user
+  system
+}
+
+enum NotificationType {
+  applied
+  withdrawn
+  accepted
+  rejected
+  locked
+  cancelled
+  edited
+  kicked
+}
+
 model User {
-  id            String  @id @default(uuid())
-  username      String  @unique @db.VarChar(30)
-  email         String  @unique @db.VarChar(255)
-  password_hash String? @db.VarChar(255)
-  display_name  String  @db.VarChar(100)
-  avatar_url    String? @db.VarChar(500)
-  bio           String?
-  is_seller     Boolean @default(false)
+  id             String    @id @default(uuid()) @db.Uuid
+  username       String    @unique @db.VarChar(30)
+  email          String    @unique @db.VarChar(255)
+  password_hash  String?   @db.VarChar(255)
+  display_name   String    @db.VarChar(100)
+  avatar_url     String?   @db.VarChar(500)
+  bio            String?   @db.VarChar(500)
+  oauth_provider String?   @db.VarChar(30)
+  oauth_id       String?   @db.VarChar(255)
+  two_fa_secret  String?   @db.VarChar(255)
+  two_fa_enabled Boolean   @default(false)
+  deleted_at     DateTime? @db.Timestamptz(6)
+  created_at     DateTime  @default(now()) @db.Timestamptz(6)
 
-  // OAuth
-  oauth_provider String? @db.VarChar(30)
-  oauth_id       String? @db.VarChar(255)
+  events          Event[]
+  applications    Application[]
+  refresh_tokens  RefreshToken[]
+  friendships     Friendship[]    @relation("FriendshipOwner")
+  friend_of       Friendship[]    @relation("FriendshipTarget")
+  messages        Message[]
+  read_states     RoomReadState[]
+  notifications   Notification[]
+  ratings         Rating[]
 
-  // 2FA
-  two_fa_secret  String? @db.VarChar(255)
-  two_fa_enabled Boolean @default(false)
-
-  // GDRP
-  deletion_requested_at DateTime?
-
-  status     userStatus @default(active)
-  created_at DateTime
-
-  // relations
-  products      Product[]
-  purchases     Purchase[]
-  following     Follow[]       @relation("following")
-  followers     Follow[]       @relation("followers")
-  buyers        Conversation[] @relation("buyers")
-  sellers       Conversation[] @relation("sellers")
-  senders       Message[]
-  notifications Notification[]
-  refreshtokens RefreshToken[]
-}
-
-enum userStatus {
-  active
-  suspended
-  deleted
-}
-
-model Product {
-  id              String        @id @default(uuid())
-  seller_id       String
-  seller          User          @relation(fields: [seller_id], references: [id])
-  title           String        @db.VarChar(200)
-  description     String        @db.VarChar(200)
-  price_cents     Int
-  category        String        @db.VarChar(50)
-  tags            String[]
-  cover_image_url String?       @db.VarChar(500)
-  file_key        String        @db.VarChar(500)
-  status          productStatus @default(draft)
-
-  // statistics counters
-
-  view_count     Int     @default(0)
-  purchase_count Int     @default(0)
-  avg_rating     Decimal @default(0)
-  review_count   Int     @default(0)
-
-  created_at DateTime
-
-  // relations
-  purchases Purchase[]
-}
-
-enum productStatus {
-  draft
-  published
-  archived
-}
-
-model Purchase {
-  id                String         @id @default(uuid())
-  buyer_id          String
-  buyer             User           @relation(fields: [buyer_id], references: [id])
-  product_id        String
-  product           Product        @relation(fields: [product_id], references: [id])
-  price_paid_cents  Int
-  purchase_provider String         @db.VarChar(50)
-  payment_ref       String         @db.VarChar(255)
-  status            purchaseStatus
-  created_at        DateTime
-
-  // relations
-  reviews Review[]
-}
-
-enum purchaseStatus {
-  paid
-  refunded
-}
-
-model Review {
-  id           String   @id @default(uuid())
-  purchase_id  String   @unique
-  purchase     Purchase @relation(fields: [purchase_id], references: [id])
-  comment      String?
-  rating       Int
-  seller_reply String?
-  created_at   DateTime
-}
-
-model Follow {
-  follower_id String
-  seller_id   String
-  follower    User   @relation("following", fields: [follower_id], references: [id])
-  seller      User   @relation("followers", fields: [seller_id], references: [id])
-
-  @@id([follower_id, seller_id])
-}
-
-model Conversation {
-  id         String   @id @default(uuid())
-  buyer_id   String
-  seller_id  String
-  buyer      User     @relation("buyers", fields: [buyer_id], references: [id])
-  seller     User     @relation("sellers", fields: [seller_id], references: [id])
-  updated_at DateTime
-
-  // relations
-  conversations Message[]
-
-  @@unique([buyer_id, seller_id])
-}
-
-model Message {
-  id              String       @id @default(uuid())
-  conversation_id String
-  sender_id       String
-  conversation    Conversation @relation(fields: [conversation_id], references: [id])
-  sender          User         @relation(fields: [sender_id], references: [id])
-  body            String
-  read_at         DateTime
-  created_at      DateTime
-}
-
-model Notification {
-  id         String   @id @default(uuid())
-  user_id    String
-  user       User     @relation(fields: [user_id], references: [id])
-  type       String   @db.VarChar(30)
-  message    String
-  read_at    DateTime
-  created_at DateTime
+  @@unique([oauth_provider, oauth_id])
+  @@map("users")
 }
 
 model RefreshToken {
-  user_id    String
-  user       User     @relation(fields: [user_id], references: [id])
-  token_hash String   @unique
-  expires_at DateTime
+  id         String   @id @default(uuid()) @db.Uuid
+  user_id    String   @db.Uuid
+  token_hash String   @unique @db.VarChar(255)
+  expires_at DateTime @db.Timestamptz(6)
+
+  user User @relation(fields: [user_id], references: [id])
+
+  @@index([user_id])
+  @@index([expires_at])
+  @@map("refresh_tokens")
+}
+
+model Friendship {
+  user_id    String   @db.Uuid
+  friend_id  String   @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  user   User @relation("FriendshipOwner", fields: [user_id], references: [id])
+  friend User @relation("FriendshipTarget", fields: [friend_id], references: [id])
+
+  @@id([user_id, friend_id])
+  @@map("friendships")
+}
+
+model Event {
+  id              String      @id @default(uuid()) @db.Uuid
+  creator_id      String      @db.Uuid
+  title           String      @db.VarChar(100)
+  category        String      @db.VarChar(50)
+  place           String      @db.VarChar(200)
+  needed_people   Int
+  cover_image_url String?     @db.VarChar(500)
+  description     String      @db.VarChar(2000)
+  status          EventStatus @default(open)
+  starts_at       DateTime    @db.Timestamptz(6)
+  ends_at         DateTime    @db.Timestamptz(6)
+  created_at      DateTime    @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime    @default(now()) @db.Timestamptz(6)
+
+  creator       User           @relation(fields: [creator_id], references: [id])
+  applications  Application[]
+  room          Room?
+  notifications Notification[]
+  ratings       Rating[]
+
+  @@map("events")
+}
+
+model Application {
+  id           String            @id @default(uuid()) @db.Uuid
+  event_id     String            @db.Uuid
+  applicant_id String            @db.Uuid
+  status       ApplicationStatus @default(pending)
+  note         String?           @db.VarChar(300)
+  created_at   DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime          @default(now()) @db.Timestamptz(6)
+
+  event     Event @relation(fields: [event_id], references: [id])
+  applicant User  @relation(fields: [applicant_id], references: [id])
+
+  @@unique([event_id, applicant_id])
+  @@map("applications")
+}
+
+model Room {
+  id       String @id @default(uuid()) @db.Uuid
+  event_id String @unique @db.Uuid
+
+  event       Event           @relation(fields: [event_id], references: [id])
+  messages    Message[]
+  read_states RoomReadState[]
+
+  @@map("rooms")
+}
+
+model Message {
+  id         Int         @id @default(autoincrement())
+  room_id    String      @db.Uuid
+  sender_id  String?     @db.Uuid
+  type       MessageType
+  content    String
+  created_at DateTime    @default(now()) @db.Timestamptz(6)
+
+  room   Room  @relation(fields: [room_id], references: [id])
+  sender User? @relation(fields: [sender_id], references: [id])
+
+  @@map("messages")
+}
+
+model RoomReadState {
+  room_id              String @db.Uuid
+  user_id              String @db.Uuid
+  last_read_message_id Int?
+
+  room Room @relation(fields: [room_id], references: [id])
+  user User @relation(fields: [user_id], references: [id])
+
+  @@id([room_id, user_id])
+  @@map("room_read_states")
+}
+
+model Notification {
+  id         String           @id @default(uuid()) @db.Uuid
+  user_id    String           @db.Uuid
+  event_id   String           @db.Uuid
+  type       NotificationType
+  is_read    Boolean          @default(false)
+  created_at DateTime         @default(now()) @db.Timestamptz(6)
+
+  user  User  @relation(fields: [user_id], references: [id])
+  event Event @relation(fields: [event_id], references: [id])
+
+  @@map("notifications")
+}
+
+model Rating {
+  id         String   @id @default(uuid()) @db.Uuid
+  event_id   String   @db.Uuid
+  rater_id   String   @db.Uuid
+  score      Int
+  comment    String?  @db.VarChar(500)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  event Event @relation(fields: [event_id], references: [id])
+  rater User  @relation(fields: [rater_id], references: [id])
+
+  @@unique([event_id, rater_id])
+  @@map("ratings")
 }
