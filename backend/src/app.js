@@ -7,7 +7,6 @@ const passport = require('passport');
 const GoogleStrategy = require('passport-google-oauth2').Strategy;
 
 // const { authGoogle } = require('./controllers/userController');
-// const { defaultLimiter } = require('./middleware/rateLimit.middleware');
 const { notFoundMiddleware, errorMiddleware } = require('./middleware/error.middleware');
 
 // const usersRoute = require('./routes/usersRoute');

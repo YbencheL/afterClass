@@ -1,6 +1,6 @@
 require('dotenv').config();
 const express = require('express');
-const { requireAuth, validate } = require('./../middleware/auth.middleware');
+const { requireAuth } = require('./../middleware/auth.middleware');
 const { registerController,
         loginController,
         refreshController,

@@ -1,4 +1,3 @@
-const { create } = require("qrcode");
 const AppError = require("../utils/AppError");
 
 function SafeUser(user) {
