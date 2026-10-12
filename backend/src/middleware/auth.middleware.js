@@ -27,17 +27,6 @@ async function requireAuth(req, res, next) {
     }
 }
 
-function requireSeller(req, res, next) {
-    try {
-        if (req.user.is_seller) 
-            next();
-        else
-            throw new AppError('You dont have permissions for this action', 403);
-    } catch (error) {
-        next(error);
-    }
-}
-
 function validate(req, res, next) {
     try {
         const errors = validationResult(req);
