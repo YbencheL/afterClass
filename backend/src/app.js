@@ -6,7 +6,7 @@ const cookieParser = require('cookie-parser');
 const passport = require('passport');
 const GoogleStrategy = require('passport-google-oauth2').Strategy;
 
-// const { authGoogle } = require('./controllers/userController');
+const { authGoogle } = require('./controllers/userController');
 const { notFoundMiddleware, errorMiddleware } = require('./middleware/error.middleware');
 
 // const usersRoute = require('./routes/usersRoute');

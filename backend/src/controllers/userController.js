@@ -349,5 +349,4 @@ module.exports = { registerController,
                     meUpdateInfo,
                     meUpdatePassword,
                     exportController,
-                    deleteController
 };

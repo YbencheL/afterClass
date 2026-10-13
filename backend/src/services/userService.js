@@ -42,12 +42,4 @@ function pickAllowedFields(body, fields) {
 module.exports = {  SafeUser, 
                     PublicUser, 
                     pickAllowedFields, 
-                    gdprProfile,
-                    gdprProduct,
-                    gdprPurchase,
-                    gdprReviewGiven,
-                    gdprReviewReceived,
-                    gdprFollowing,
-                    gdprFollowers,
-                    gdprNotification
 };
