@@ -1,6 +1,7 @@
 const jwtServices = require('./../services/jwt.service');
 const AppError = require('./../utils/AppError');
 const prisma = require('./../db');
+const codes = require('./../utils/errorCodes')
 
 async function requireAuth(req, res, next) {
     try {
@@ -16,14 +17,14 @@ async function requireAuth(req, res, next) {
                 id: payload.userId
             }
         });
-
+        if (req.user.deleted_at)
+            throw new AppError('user has been deleted', 401, codes.UNAUTHORIZED)
         if (!req.user)
-            throw new AppError('user is banned/deleted', 401);
-
+            throw new AppError('user is banned', 401, codes.UNAUTHORIZED);
         next();
     } catch (error) {
         next(error);
     }
 }
 
-module.exports = { requireAuth, requireSeller, validate };
+module.exports = { requireAuth };

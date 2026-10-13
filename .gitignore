@@ -3,3 +3,4 @@ MODULES.md
 .agents
 /infra/secrets/*
 /generated/prisma
+.env

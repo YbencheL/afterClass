@@ -15,7 +15,7 @@ const app = express();
 
 // 1. parsers
 app.use(express.json());
-app.use(cookieParser());
+app.use(cookieParser(process.env.COOKIE_SECRET));
 
 // 2. logging and security
 if (process.env.NODE_ENV === 'development')
