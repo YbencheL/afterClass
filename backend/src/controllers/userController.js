@@ -321,8 +321,146 @@ const meUpdatePassword = catchAsync(async function(req, res) {
     })
 });
 
+const deleteController = catchAsync(async function(req, res) {
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (!user)
+        throw new AppError('user not found', 404);
+
+    const deletedUsername = "deleted_user_" + generatedNumbers();
+    const deletedEmail = "deleted_email_" + generatedNumbers();
+    await prisma.$transaction([
+        prisma.user.update({
+            where: {id: user.id },
+            data: {
+                username: deletedUsername,
+                email: deletedEmail,
+                password_hash: null,
+                display_name: deletedUsername,
+                avatar_url: null,
+                bio: null,
+                is_seller: false,
+                oauth_provider: null,
+                oauth_id: null,
+                two_fa_secret: null,
+                two_fa_enabled: false,
+                deletion_requested_at: new Date(Date.now()),
+                status: 'deleted'
+            }
+        }),
+
+        prisma.follow.deleteMany({
+            where: {
+                OR: [
+                    { follower_id: user.id },
+                    { seller_id: user.id }
+                ]
+            }
+        }),
+
+        prisma.notification.deleteMany({
+            where: { user_id: user.id }
+        })
+    ]);
+
+    jwtServices.clearTokenCookie(req, res);
+    
+    res.status(202).json({
+        status: "success",
+        message: "Account has been deleted successfully"
+    });
+});
+
 const exportController = catchAsync(async function(req, res) {
-  
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (!user)
+        throw new AppError('user not found', 404);
+
+    let userInfo = gdprProfile(user);
+    let productInfo = [];
+
+    if (user.is_seller)
+    {
+        const product = await prisma.product.findMany(
+            { where: { seller_id: user.id } },
+        )
+        productInfo = product.map(gdprProduct);
+    }
+
+    const reviewsGiven = await prisma.review.findMany({
+        where: { purchase: { buyer_id: user.id } },
+        include: {
+            purchase: {
+                include: {
+                    product: { include: { seller: true } },
+                    buyer: true
+                }
+            }
+        }
+    });
+
+    const reviewsGivenInfo = reviewsGiven.map(gdprReviewGiven);
+
+    const reviewsReceived = await prisma.review.findMany({
+        where: { purchase: { product: { seller_id: user.id } } },
+        include: {
+            purchase: {
+                include: {
+                    product: { include: { seller: true } },
+                    buyer: true
+                }
+            }
+        }
+    });
+
+    const reviewsReceivedInfo = reviewsReceived.map(gdprReviewReceived);
+
+    const purchases = await prisma.purchase.findMany({
+        where: { buyer_id: user.id },
+        include: {
+            product: true
+        }
+    }); 
+
+    const purchasesInfo = purchases.map(gdprPurchase);
+
+    const following = await prisma.follow.findMany({
+        where: {follower_id: user.id },
+        include: {
+            seller: true
+        }
+    });
+
+    const followingInfo = following.map(gdprFollowing);
+
+    const follower = await prisma.follow.findMany({
+        where: {seller_id: user.id },
+        include: {
+            follower: true
+        }
+    });
+
+    const followerInfo = follower.map(gdprFollowers);
+
+    const notification = await prisma.notification.findMany({
+        where: { user_id: user.id },
+        include: {
+            user: true
+        }
+    });
+
+    const notificationInfo = notification.map(gdprNotification);
+
+    res.status(200).json({
+        userInfo,
+        productInfo,
+        reviewsGivenInfo,
+        reviewsReceivedInfo,
+        purchasesInfo,
+        followerInfo,
+        followingInfo,
+        notificationInfo
+    });
+
 });
 
 module.exports = { registerController,
