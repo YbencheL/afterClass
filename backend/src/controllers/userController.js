@@ -5,14 +5,6 @@ const catchAsync = require('../utils/catchAsync');
 const { SafeUser,
         PublicUser,
         pickAllowedFields,
-        gdprProfile,
-        gdprProduct,
-        gdprReviewReceived,
-        gdprReviewGiven,
-        gdprPurchase,
-        gdprFollowers,
-        gdprFollowing,
-        gdprNotification
 } = require('../services/userService');
 const { generatedUserName,
         generatedNumbers
@@ -20,7 +12,7 @@ const { generatedUserName,
 const { generateSecret, generateQRCode, verifyCode } = require('./../services/twoFactorService')
 const prisma = require('../db');
 const bcrypt = require('bcrypt');
-const { raw } = require('@prisma/client/runtime/client');
+// const { raw } = require('@prisma/client/runtime/client');
 
 const registerController = catchAsync(async function (req, res) {
         const user = await prisma.user.findMany({

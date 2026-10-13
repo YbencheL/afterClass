@@ -9,7 +9,7 @@ const GoogleStrategy = require('passport-google-oauth2').Strategy;
 const { authGoogle } = require('./controllers/userController');
 const { notFoundMiddleware, errorMiddleware } = require('./middleware/error.middleware');
 
-// const usersRoute = require('./routes/usersRoute');
+const usersRoute = require('./routes/usersRoute');
 
 const app = express();
 
@@ -36,7 +36,7 @@ function (request, accessToken, refreshToken, profile, done) {
 }));
 
 // 4. routes (all mounts go here, above the not-found handler)
-// app.use('/api/users', usersRoute);
+app.use('/api/users', usersRoute);
 
 // 5. not found, then errors last
 app.use(notFoundMiddleware);
