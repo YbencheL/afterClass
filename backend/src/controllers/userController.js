@@ -12,7 +12,6 @@ const { generatedUserName,
 const { generateSecret, generateQRCode, verifyCode } = require('./../services/twoFactorService')
 const prisma = require('../db');
 const bcrypt = require('bcrypt');
-// const { raw } = require('@prisma/client/runtime/client');
 
 const registerController = catchAsync(async function (req, res) {
         const user = await prisma.user.findMany({
