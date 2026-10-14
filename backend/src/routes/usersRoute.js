@@ -13,6 +13,8 @@ const { registerController,
         findingUser,
         meUpdateInfo,
         meUpdatePassword,
+        deleteController,
+        exportController
 } = require('../controllers/userController');
 const validate = require('./../middleware/validate.middleware')
 const { SafeUser } = require('./../services/userService');
@@ -80,9 +82,9 @@ router.post('/2fa/validate', verify2Fa);
 
 router.post('/2fa/disable', requireAuth, disable2Fa);
 
-// router.get('/export', requireAuth, exportController);
+router.get('/export', requireAuth, exportController);
 
-// router.delete('/delete', requireAuth, deleteController);
+router.delete('/delete', requireAuth, deleteController);
 
 router.get('/:username', findingUser);
 

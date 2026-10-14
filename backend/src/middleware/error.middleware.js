@@ -3,6 +3,7 @@ const AppError = require('./../utils/AppError')
 
 const errorMiddleware = function(err, req, res, next) {
 
+    console.error(err);
     if (res.headersSent)
         return next(err);
 

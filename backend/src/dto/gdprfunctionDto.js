@@ -82,7 +82,7 @@ function GdprNotification(notification) {
 function GdprExport(data) {
     return {
         exported_at: new Date().toISOString(),
-        profile: GdprProfile(data.user),
+        profile: GdprProfile(data),
         events: data.events.map(GdprEvent),
         applications: data.applications.map(GdprApplication),
         messages: data.messages.map(GdprMessage),
@@ -92,9 +92,6 @@ function GdprExport(data) {
     };
 }
 
-// Builds the `data` object for prisma.user.update when anonymizing.
-// suffix: a random string, e.g. crypto.randomUUID().slice(0, 12)
-// username is VarChar(30), so "deleted_" (8) + suffix must stay <= 30.
 function GdprDeletedUserData(suffix, now) {
     return {
         username: 'deleted_' + suffix,

@@ -1,3 +1,5 @@
+const prisma = require('../db');
+
 const runTransaction = async function(fn) {
     return await prisma.$transaction(async (tx) => {
         return await fn(tx);
