@@ -8,7 +8,7 @@ const { SafeUser,
 } = require('../services/userService');
 const { generatedUserName,
         generatedNumbers
-} = require('./../utils/generatedUserName');
+} = require('../utils/generatedNameNum');
 const { generateSecret, generateQRCode, verifyCode } = require('./../services/twoFactorService')
 const prisma = require('../db');
 const bcrypt = require('bcrypt');
@@ -90,7 +90,7 @@ const refreshController = catchAsync(async function (req, res) {
         throw new AppError('no refreshToken found', 401);
 
     const payload = jwtServices.verifyRefreshToken(rawRefreshToken);
-
+ 
     const hashedToken = crypto.createHash('sha256').update(rawRefreshToken).digest('hex');
     const storedToken = await prisma.refreshToken.findUnique({
     where: {
@@ -352,6 +352,16 @@ const deleteController = catchAsync(async function(req, res) {
 
         await tx.refreshToken.deleteMany({ where: { user_id: user.id } });
 
+        await tx.event.updateMany({ 
+            where: {
+                creator_id: user.id,
+                status: 'open'
+            },
+            data: {
+                status: 'cancelled'
+            }
+        });
+
     });
 
     jwtServices.clearTokenCookie(req, res);
@@ -371,7 +381,7 @@ const exportController = catchAsync(async function(req, res) {
             messages: true,
             ratings: true,
             friendships: true,
-            notifications: true 
+            notifications: { include: {event: { select: { title: true } } } }
         }
     });
     if (!data)

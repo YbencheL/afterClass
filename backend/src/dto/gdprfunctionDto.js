@@ -73,6 +73,7 @@ function GdprNotification(notification) {
         id: notification.id,
         event_id: notification.event_id,
         type: notification.type,
+        title: notification.event.title,
         is_read: notification.is_read,
         created_at: notification.created_at
     };

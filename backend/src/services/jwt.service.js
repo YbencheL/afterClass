@@ -41,17 +41,19 @@ exports.verifyRefreshToken = (token) => {
 exports.setAuthCookies = async (res, userId, tokens) => {
     const { accessToken, refreshToken } = tokens;
 
+    const isProd = process.env.NODE_ENV === 'production';
+
     res.cookie('accessToken', accessToken, {
         httpOnly: true,
-        secure: true,
-        sameSite: 'strict',
+        secure: isProd,
+        sameSite: 'lax',
         maxAge: 15 * 60 * 1000
     });
     
     res.cookie('refreshToken', refreshToken, {
         httpOnly: true,
-        secure: true,
-        sameSite: 'strict',
+        secure: isProd,
+        sameSite: 'lax',
         maxAge: 7 * 24 * 60 * 60 * 1000
     });
 

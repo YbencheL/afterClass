@@ -22,6 +22,7 @@ app.use(cookieParser(process.env.COOKIE_SECRET));
 if (process.env.NODE_ENV === 'development')
     app.use(morgan('dev'));
 app.use(helmet());
+// later to add the froentend credentials
 app.use(cors());
 
 // 3. passport (temporary, Section 6 moves this to googleStrategy.js)

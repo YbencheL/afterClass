@@ -25,10 +25,10 @@ class AppError extends Error {
                     code = codes.CONFLICT
                     break;
                 default:
-                    code = code.INTERNAL;
+                    code = codes.INTERNAL;
             }
         } else if (!Object.hasOwn(codes, code))
-            throw new Error("Code is not regocnized!!!");
+            throw new Error("Code is not regconized!!!");
         this.code = code;
         Error.captureStackTrace(this, this.constructor)
     }

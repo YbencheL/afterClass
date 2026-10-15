@@ -8,7 +8,7 @@ async function requireAuth(req, res, next) {
         const accessToken = req.cookies.accessToken;
 
         if (!accessToken)
-            throw new AppError('no accesToken found', 401);
+            throw new AppError('no token found', 401);
         
         const payload = jwtServices.verifyAccessToken(accessToken);
 
@@ -17,10 +17,10 @@ async function requireAuth(req, res, next) {
                 id: payload.userId
             }
         });
+        if (!req.user)
+            throw new AppError('user not found', 401, codes.UNAUTHORIZED);
         if (req.user.deleted_at)
             throw new AppError('user has been deleted', 401, codes.UNAUTHORIZED)
-        if (!req.user)
-            throw new AppError('user is banned', 401, codes.UNAUTHORIZED);
         next();
     } catch (error) {
         next(error);
