@@ -4,7 +4,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const passport = require('passport');
-const GoogleStrategy = require('passport-google-oauth2').Strategy;
+const GoogleStrategy = require('passport-google-oauth20').Strategy;
 
 const { authGoogle } = require('./controllers/userController');
 const { notFoundMiddleware, errorMiddleware } = require('./middleware/error.middleware');
