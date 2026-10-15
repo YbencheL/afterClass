@@ -45,6 +45,7 @@ exports.setAuthCookies = async (res, userId, tokens) => {
 
     res.cookie('accessToken', accessToken, {
         httpOnly: true,
+        signed: true,
         secure: isProd,
         sameSite: 'lax',
         maxAge: 15 * 60 * 1000
@@ -52,6 +53,7 @@ exports.setAuthCookies = async (res, userId, tokens) => {
     
     res.cookie('refreshToken', refreshToken, {
         httpOnly: true,
+        signed: true,
         secure: isProd,
         sameSite: 'lax',
         maxAge: 7 * 24 * 60 * 60 * 1000
@@ -76,10 +78,10 @@ exports.clearTokenCookie = async (req, res) => {
     res.clearCookie('accessToken');
     res.clearCookie('refreshToken');
 
-    if (!req.cookies.refreshToken)
+    if (!req.signedCookies.refreshToken)
         throw new AppError("missing token", 401);
 
-    const hashedRefreshToken = crypto.createHash('sha256').update(req.cookies.refreshToken).digest('hex');
+    const hashedRefreshToken = crypto.createHash('sha256').update(req.signedCookies.refreshToken).digest('hex');
     try {
         await prisma.refreshToken.deleteMany({
             where: {

@@ -84,7 +84,7 @@ const loginController = catchAsync( async function (req, res) {
 });
 
 const refreshController = catchAsync(async function (req, res) {
-    const rawRefreshToken = req.cookies.refreshToken;
+    const rawRefreshToken = req.signedCookies.refreshToken;
     
     if (!rawRefreshToken)
         throw new AppError('no refreshToken found', 401);

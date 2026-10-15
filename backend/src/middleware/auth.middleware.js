@@ -1,30 +1,35 @@
+const cookieParser = require('cookie-parser');
+const cookie = require('cookie');
 const jwtServices = require('./../services/jwt.service');
 const AppError = require('./../utils/AppError');
 const prisma = require('./../db');
-const codes = require('./../utils/errorCodes')
+const codes = require('./../utils/errorCodes');
+
+async function getUserFromToken(accessToken) {
+    if (!accessToken)
+        throw new AppError('no accessToken found', 401, codes.UNAUTHORIZED);
+
+    const payload = jwtServices.verifyAccessToken(accessToken);
+    const user = await prisma.user.findUnique({ where: { id: payload.userId } });
+
+    if (!user || user.deleted_at)
+        throw new AppError('invalid session', 401, codes.UNAUTHORIZED);
+    return user;
+}
 
 async function requireAuth(req, res, next) {
     try {
-        const accessToken = req.cookies.accessToken;
-
-        if (!accessToken)
-            throw new AppError('no token found', 401);
-        
-        const payload = jwtServices.verifyAccessToken(accessToken);
-
-        req.user = await prisma.user.findUnique({
-            where: {
-                id: payload.userId
-            }
-        });
-        if (!req.user)
-            throw new AppError('user not found', 401, codes.UNAUTHORIZED);
-        if (req.user.deleted_at)
-            throw new AppError('user has been deleted', 401, codes.UNAUTHORIZED)
+        req.user = await getUserFromToken(req.signedCookies.accessToken);
         next();
     } catch (error) {
         next(error);
     }
 }
 
-module.exports = requireAuth;
+async function getUserFromCookieHeader(rawCookieHeader) {
+    const cookies = cookie.parse(rawCookieHeader || '');
+    const accessToken = cookieParser.signedCookie(cookies.accessToken, process.env.COOKIE_SECRET);
+    return getUserFromToken(accessToken);
+}
+
+module.exports = { requireAuth, getUserFromCookieHeader };
