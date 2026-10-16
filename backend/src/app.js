@@ -10,6 +10,7 @@ const { authGoogle } = require('./controllers/userController');
 const { notFoundMiddleware, errorMiddleware } = require('./middleware/error.middleware');
 
 const usersRoute = require('./routes/usersRoute');
+const authRoute = require('./../src/routes/authRoute')
 const notificationRoute = require('./routes/notificationRoute');
 
 const app = express();
@@ -39,6 +40,7 @@ function (request, accessToken, refreshToken, profile, done) {
 
 // 4. routes (all mounts go here, above the not-found handler)
 app.use('/api/users', usersRoute);
+app.use('/api/auth', authRoute);
 app.use('/api/notifications', notificationRoute);
 
 // 5. not found, then errors last

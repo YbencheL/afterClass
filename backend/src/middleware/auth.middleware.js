@@ -1,6 +1,6 @@
 const cookieParser = require('cookie-parser');
 const cookie = require('cookie');
-const jwtServices = require('./../services/jwt.service');
+const jwtServices = require('../services/jwtService');
 const AppError = require('./../utils/AppError');
 const prisma = require('./../db');
 const codes = require('./../utils/errorCodes');

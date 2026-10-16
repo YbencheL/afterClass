@@ -1,6 +1,6 @@
 const AppError = require('../utils/AppError');
-const crypto = require('crypto');
-const jwtServices = require('../services/jwt.service');
+const {authService} = require('./../services/authService.js');
+const jwtServices = require('../services/jwtService.js');
 const catchAsync = require('../utils/catchAsync');
 const { SafeUser,
         PublicUser,
@@ -91,7 +91,7 @@ const refreshController = catchAsync(async function (req, res) {
 
     const payload = jwtServices.verifyRefreshToken(rawRefreshToken);
  
-    const hashedToken = crypto.createHash('sha256').update(rawRefreshToken).digest('hex');
+    const hashedToken = hashToken(rawRefreshToken);
     const storedToken = await prisma.refreshToken.findUnique({
     where: {
         token_hash: hashedToken
