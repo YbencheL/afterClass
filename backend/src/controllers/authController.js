@@ -1,10 +1,10 @@
 const AppError = require('../utils/AppError');
-const {authService} = require('./../services/authService.js');
 const jwtServices = require('../services/jwtService.js');
 const catchAsync = require('../utils/catchAsync');
 const { SafeUser,
         pickAllowedFields,
 } = require('../services/userService');
+const { refreshTokenRow, deleteRefreshTokenRow } = require('./../services/authService.js');
 const prisma = require('../db');
 const bcrypt = require('bcrypt');
 const now = require('./../utils/clock')
@@ -69,7 +69,8 @@ const loginController = catchAsync( async function (req, res) {
         return res.status(200).json({ two_fa_enabled: true, email: user.email });
 
     const { accessToken, refreshToken } = jwtServices.generateToken(user.id, user.email);
-    await jwtServices.setAuthCookies(res, user.id, { accessToken, refreshToken });
+    await jwtServices.setAuthCookies(res, { accessToken, refreshToken });
+    await refreshTokenRow(refreshToken, user.id);
     res.status(200).json(SafeUser(user));
 });
 
@@ -101,9 +102,11 @@ const refreshController = catchAsync(async function (req, res) {
         throw new AppError('invalid or expired session', 401);
 
     jwtServices.clearTokenCookie(req, res);
+    await deleteRefreshTokenRow(req.signedCookies.refreshToken);
 
     const { accessToken, refreshToken } = jwtServices.generateToken(req.user.id, req.user.email);
-    await jwtServices.setAuthCookies(res, req.user.id, { accessToken, refreshToken });
+    await jwtServices.setAuthCookies(res, { accessToken, refreshToken });
+    await refreshTokenRow(refreshToken, req.user.id);
     res.status(200).json({message: 'token refreshed'});
 });
 
@@ -116,6 +119,7 @@ const meController = function (req, res) {
 
 const logoutController = catchAsync( async function(req, res) {
     await jwtServices.clearTokenCookie(req, res);
+    await deleteRefreshTokenRow(req.signedCookies.refreshToken);
     res.status(201).json({
         status: "success",
         message: "Logged out successfully."

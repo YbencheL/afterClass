@@ -1,5 +1,4 @@
 const speakeasy = require('speakeasy');
-const catchAsync = require('./../utils/catchAsync');
 const qrcode = require('qrcode');
 
 const generateSecret = function(username) {

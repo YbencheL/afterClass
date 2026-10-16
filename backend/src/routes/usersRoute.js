@@ -7,8 +7,6 @@ const {
         verify2Fa,
         disable2Fa,
         findingUser,
-        deleteController,
-        exportController
 } = require('../controllers/userController');
 const { SafeUser } = require('./../services/userService');
 const passport = require('passport');
@@ -41,10 +39,6 @@ router.post('/2fa/verify', requireAuth, verifyQrcode);
 router.post('/2fa/validate', verify2Fa);
 
 router.post('/2fa/disable', requireAuth, disable2Fa);
-
-router.get('/export', requireAuth, exportController);
-
-router.delete('/delete', requireAuth, deleteController);
 
 router.get('/:username', findingUser);
 
