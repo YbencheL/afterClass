@@ -6,7 +6,7 @@ exports.generateToken = (userId, email) => {
         throw new AppError("missing value", 400);
     const payload = {
         userId: userId,
-        email: email,
+        jti: crypto.randomUUID(),
     };
 
     const accessToken = jwt.sign(payload, process.env.ACCESS_TOKEN_SECRET, {expiresIn: '15m' });
@@ -36,7 +36,7 @@ exports.verifyRefreshToken = (token) => {
     }
 }
 
-exports.setAuthCookies = async (res, tokens) => {
+exports.setAuthCookies = (res, tokens) => {
     const { accessToken, refreshToken } = tokens;
 
     const isProd = process.env.NODE_ENV === 'production';

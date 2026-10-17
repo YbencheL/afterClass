@@ -9,6 +9,7 @@ const prisma = require('../db');
 const bcrypt = require('bcrypt');
 const clock = require('./../utils/clock');
 const {hashToken} = require('./../services/authService.js');
+const {runTransaction, lockRow} = require('./../utils/transaction');
 
 const registerController = catchAsync(async function (req, res) {
         const user = await prisma.user.findMany({
@@ -70,8 +71,8 @@ const loginController = catchAsync( async function (req, res) {
         return res.status(200).json({ two_fa_enabled: true, email: user.email });
 
     const { accessToken, refreshToken } = jwtServices.generateToken(user.id, user.email);
-    await jwtServices.setAuthCookies(res, { accessToken, refreshToken });
-    await refreshTokenRow(refreshToken, user.id);
+    jwtServices.setAuthCookies(res, { accessToken, refreshToken });
+    await refreshTokenRow(refreshToken, user.id, prisma);
     res.status(200).json(SafeUser(user));
 });
 
@@ -103,11 +104,13 @@ const refreshController = catchAsync(async function (req, res) {
         throw new AppError('invalid or expired session', 401);
 
     jwtServices.clearTokenCookie(req, res);
-    await deleteRefreshTokenRow(req.signedCookies.refreshToken);
-
     const { accessToken, refreshToken } = jwtServices.generateToken(req.user.id, req.user.email);
-    await jwtServices.setAuthCookies(res, { accessToken, refreshToken });
-    await refreshTokenRow(refreshToken, req.user.id);
+    jwtServices.setAuthCookies(res, { accessToken, refreshToken });
+
+    runTransaction(async (tx) => {
+        await deleteRefreshTokenRow(req.signedCookies.refreshToken, tx);
+        await refreshTokenRow(refreshToken, req.user.id, tx);
+    })
     res.status(200).json({message: 'token refreshed'});
 });
 
@@ -120,7 +123,7 @@ const meController = function (req, res) {
 
 const logoutController = catchAsync( async function(req, res) {
     jwtServices.clearTokenCookie(req, res);
-    await deleteRefreshTokenRow(req.signedCookies.refreshToken);
+    await deleteRefreshTokenRow(req.signedCookies.refreshToken, prisma);
     res.status(201).json({
         status: "success",
         message: "Logged out successfully."
@@ -162,6 +165,8 @@ const meUpdatePassword = catchAsync(async function(req, res) {
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
     if (!user)
         throw new AppError('user not found', 404);
+    if(!user.password_hash)
+        throw new AppError('user doesn\'t have a password', 400)
 
     if (!req.body.new_password)
         throw new AppError('new_password field is empty', 400);
@@ -173,6 +178,7 @@ const meUpdatePassword = catchAsync(async function(req, res) {
     const newMatch = await bcrypt.compare(req.body.new_password, user.password_hash);
     if (newMatch)
         throw new AppError('password already in use', 400);
+
     const new_password_hash = await bcrypt.hash(req.body.new_password, 10);
 
     await prisma.user.update({
@@ -182,9 +188,25 @@ const meUpdatePassword = catchAsync(async function(req, res) {
         }
     });
 
+    const hashedToken = hashToken(req.signedCookies.refreshToken);
+    const refreshToken = await prisma.refreshToken.findUnique({
+        where: {
+            token_hash: hashedToken
+        }
+    });
+
+    await prisma.refreshToken.deleteMany({
+        where: { 
+            user_id: user.id,
+            id: {
+                not: refreshToken.id
+            }
+        }
+    })
+
     res.status(200).json({
         status: 'success',
-        message: 'password changed successfully'
+        message: 'password changed successfully (all other devices are now signedout)'
     })
 });
 

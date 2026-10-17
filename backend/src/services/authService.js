@@ -1,16 +1,17 @@
 const crypto = require('crypto');
 const prisma = require('../db.js');
 const AppError = require('../utils/AppError.js');
+const clock = require('../utils/clock.js');
 
 const hashToken = function(Token) {
     return crypto.createHash('sha256').update(Token).digest('hex');
 }
 
-const refreshTokenRow = async function(refreshToken, userId) {
+const refreshTokenRow = async function(refreshToken, userId, tx) {
     const hashedtoken = hashToken(refreshToken);
 
     try {
-        await prisma.refreshToken.create({
+        await tx.refreshToken.create({
             data: {
                 user_id: userId,
                 token_hash: hashedtoken,
@@ -22,12 +23,12 @@ const refreshTokenRow = async function(refreshToken, userId) {
     }
 }
 
-const deleteRefreshTokenRow = async function(refreshToken) {
+const deleteRefreshTokenRow = async function(refreshToken, tx) {
     if (!refreshToken)
         return ;
     const hashedRefreshToken = hashToken(refreshToken);
     try {
-        await prisma.refreshToken.deleteMany({
+        await tx.refreshToken.deleteMany({
             where: {
                 token_hash: hashedRefreshToken 
             }
@@ -37,8 +38,19 @@ const deleteRefreshTokenRow = async function(refreshToken) {
     }
 }
 
+const deleteExpiredTokens = async function() {
+    await prisma.refreshToken.deleteMany({
+        where: {
+            expires_at: {
+                lt: clock()
+            }
+        }
+    });
+}
+
 module.exports = {
     hashToken,
     refreshTokenRow,
-    deleteRefreshTokenRow
+    deleteRefreshTokenRow,
+    deleteExpiredTokens
 }

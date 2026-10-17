@@ -1,5 +1,5 @@
 const clock = function() {
-    return new Date.now();
+    return new Date;
 }
 
 module.exports = clock;

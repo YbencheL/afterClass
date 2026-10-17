@@ -45,11 +45,10 @@ const deleteController = catchAsync(async function(req, res) {
                 status: 'cancelled'
             }
         });
-
     });
 
     jwtServices.clearTokenCookie(req, res);
-    await deleteRefreshTokenRow(req.signedCookies.refreshToken);
+    await deleteRefreshTokenRow(req.signedCookies.refreshToken, prisma);
     
     res.status(202).json({
         status: "success",

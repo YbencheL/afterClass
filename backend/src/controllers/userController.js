@@ -45,8 +45,8 @@ const callbackGoogle = catchAsync(async (req, res) => {
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
 
     const { accessToken, refreshToken } = jwtServices.generateToken(user.id, user.email);
-    await jwtServices.setAuthCookies(res, { accessToken, refreshToken });
-    await refreshTokenRow(refreshToken, user.id);
+    jwtServices.setAuthCookies(res, { accessToken, refreshToken });
+    await refreshTokenRow(refreshToken, user.id, prisma);
     res.status(200).json(SafeUser(user));
 });
 
@@ -102,8 +102,8 @@ const verify2Fa = catchAsync(async (req, res) => {
     if (isValid)
     {
         const { accessToken, refreshToken } = jwtServices.generateToken(user.id, user.email);
-        await jwtServices.setAuthCookies(res, { accessToken, refreshToken });
-        await refreshTokenRow(refreshToken, user.id);
+        jwtServices.setAuthCookies(res, { accessToken, refreshToken });
+        await refreshTokenRow(refreshToken, user.id, prisma);
         res.status(200).json(SafeUser(user));
     } else
         throw new AppError("Wrong 2FA code", 400);
