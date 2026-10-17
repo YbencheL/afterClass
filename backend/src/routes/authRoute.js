@@ -32,9 +32,18 @@ const registerRules = [
         .trim()
 ];
 
+const loginRules = [
+    body('email')
+        .isEmail().withMessage('Must be a valid email address')
+        .normalizeEmail(),
+
+    body('password')
+        .notEmpty().withMessage('missing password'),
+];
+
 router.post('/register', registerRules, validate, registerController);
 
-router.post('/login', loginController);
+router.post('/login', loginRules, validate, loginController);
 
 router.post('/refresh', refreshController);
 
@@ -44,6 +53,6 @@ router.put('/me', requireAuth, meUpdateInfo);
 
 router.put('/me/password', requireAuth, meUpdatePassword);
 
-router.post('/logout', requireAuth, logoutController);
+router.post('/logout', logoutController);
 
 module.exports = router;

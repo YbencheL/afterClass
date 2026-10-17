@@ -9,7 +9,7 @@ const {
     GdprDeletedUserData
 } = require('./../dto/gdprfunctionDto')
 const {runTransaction, lockRow} = require('./../utils/transaction');
-const now = require('./../utils/clock')
+const clock = require('./../utils/clock')
 
 const deleteController = catchAsync(async function(req, res) {
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
@@ -20,7 +20,7 @@ const deleteController = catchAsync(async function(req, res) {
         await lockRow(tx, 'users', user.id)
         await tx.user.update({
             where: {id: user.id },
-            data: GdprDeletedUserData(generatedNumbers(), now())
+            data: GdprDeletedUserData(generatedNumbers(), clock())
         });
 
         await tx.friendship.deleteMany({

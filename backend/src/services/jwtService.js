@@ -58,7 +58,7 @@ exports.setAuthCookies = async (res, tokens) => {
     });
 };
 
-exports.clearTokenCookie = async (req, res) => {
+exports.clearTokenCookie = (req, res) => {
     res.clearCookie('accessToken');
     res.clearCookie('refreshToken');
 };

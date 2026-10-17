@@ -7,7 +7,8 @@ const { SafeUser,
 const { refreshTokenRow, deleteRefreshTokenRow } = require('./../services/authService.js');
 const prisma = require('../db');
 const bcrypt = require('bcrypt');
-const now = require('./../utils/clock')
+const clock = require('./../utils/clock');
+const {hashToken} = require('./../services/authService.js');
 
 const registerController = catchAsync(async function (req, res) {
         const user = await prisma.user.findMany({
@@ -20,7 +21,7 @@ const registerController = catchAsync(async function (req, res) {
         });
 
         if(user.length !== 0)
-            throw new AppError('user already exists', 409);
+            throw new AppError('username or password already exists', 409);
 
         const hashedPassword = await bcrypt.hash(req.body.password, 10);
 
@@ -30,7 +31,7 @@ const registerController = catchAsync(async function (req, res) {
                 email: req.body.email,
                 password_hash: hashedPassword,
                 display_name: req.body.display_name,
-                created_at: now()
+                created_at: clock()
             },
             select: {
                 id: true,
@@ -84,9 +85,9 @@ const refreshController = catchAsync(async function (req, res) {
  
     const hashedToken = hashToken(rawRefreshToken);
     const storedToken = await prisma.refreshToken.findUnique({
-    where: {
-        token_hash: hashedToken
-    }
+        where: {
+            token_hash: hashedToken
+        }
     });
 
     if (!storedToken)
@@ -118,7 +119,7 @@ const meController = function (req, res) {
 }
 
 const logoutController = catchAsync( async function(req, res) {
-    await jwtServices.clearTokenCookie(req, res);
+    jwtServices.clearTokenCookie(req, res);
     await deleteRefreshTokenRow(req.signedCookies.refreshToken);
     res.status(201).json({
         status: "success",

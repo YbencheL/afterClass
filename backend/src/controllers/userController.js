@@ -8,6 +8,7 @@ const { SafeUser,
 const { generatedUserName } = require('../utils/generatedNameNum');
 const { generateSecret, generateQRCode, verifyCode } = require('./../services/twoFactorService')
 const prisma = require('../db');
+const clock = require('./../utils/clock.js');
 
 const authGoogle = catchAsync(async function(request, accessToken, refreshToken, profile, done) {
     const user = await prisma.user.findUnique({
@@ -26,7 +27,7 @@ const authGoogle = catchAsync(async function(request, accessToken, refreshToken,
             display_name: profile.displayName,
             oauth_provider: profile.provider, 
             oauth_id: profile.id,
-            created_at: clock.now()
+            created_at: clock()
         },
         select: {
             id: true,
