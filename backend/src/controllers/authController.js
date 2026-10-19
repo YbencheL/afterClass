@@ -16,6 +16,7 @@ import bcrypt from 'bcrypt';
 import clock from './../utils/clock.js';
 import {hashToken} from './../services/authService.js';
 import {runTransaction} from './../utils/transaction.js';
+import {generatedUserName} from './../utils/generatedNameNum.js';
 
 const registerController = catchAsync(async function (req, res) {
         const user = await prisma.user.findMany({
@@ -220,6 +221,46 @@ const meUpdatePassword = catchAsync(async function(req, res) {
     })
 });
 
+const authGoogle = catchAsync(async function(request, accessToken, refreshToken, profile, done) {
+    const user = await prisma.user.findUnique({
+        where: {
+            email: profile.emails[0].value
+        },
+    });
+
+    if(user)
+        return done(null, user);
+
+    const newuser = await prisma.user.create({
+        data: {
+            username: generatedUserName(),
+            email: profile.emails[0].value,
+            display_name: profile.displayName,
+            oauth_provider: profile.provider, 
+            oauth_id: profile.id,
+            created_at: clock()
+        },
+        select: {
+            id: true,
+            username: true,
+            email: true,
+            display_name: true,
+            oauth_provider: true,
+            created_at: true
+        }
+    });
+    done(null, newuser);
+});
+
+const callbackGoogle = catchAsync(async (req, res) => {
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+
+    const { accessToken, refreshToken } = generateToken(user.id, user.email);
+    setAuthCookies(res, { accessToken, refreshToken });
+    await refreshTokenRow(refreshToken, user.id, prisma);
+    res.status(200).json(SafeUser(user));
+});
+
 export { 
     registerController,
     loginController,
@@ -227,5 +268,7 @@ export {
     meController,
     logoutController,
     meUpdateInfo,
-    meUpdatePassword
+    meUpdatePassword,
+    callbackGoogle,
+    authGoogle
 };

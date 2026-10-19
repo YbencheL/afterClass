@@ -6,7 +6,7 @@ import cookieParser from 'cookie-parser';
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 
-import { authGoogle } from './controllers/userController.js';
+import { authGoogle } from './controllers/authController.js';
 import { notFoundMiddleware, errorMiddleware } from './middleware/error.middleware.js';
 
 import usersRoute from './routes/usersRoute.js';
@@ -32,7 +32,7 @@ app.use(passport.initialize());
 passport.use(new GoogleStrategy({
     clientID: process.env.GOOGLE_CLIENT_ID,
     clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    callbackURL: "http://localhost:3000/api/users/auth/google/callback",
+    callbackURL: "http://localhost:3000/api/auth/google/callback",
     passReqToCallback: true
 },
 function (request, accessToken, refreshToken, profile, done) {

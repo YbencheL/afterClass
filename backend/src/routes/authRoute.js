@@ -1,16 +1,19 @@
 import express from 'express';
 import {
-        registerController,
-        loginController,
-        refreshController,
-        meController,
-        logoutController,
-        meUpdateInfo,
-        meUpdatePassword,
+    registerController,
+    loginController,
+    refreshController,
+    meController,
+    logoutController,
+    meUpdateInfo,
+    meUpdatePassword,
+    callbackGoogle,
 } from './../controllers/authController.js';
 import {requireAuth} from './../middleware/auth.middleware.js';
 import validate from './../middleware/validate.middleware.js';
 import { body } from 'express-validator';
+import { SafeUser } from './../services/userService.js';
+import passport from 'passport';
 
 const router = express.Router();
 
@@ -40,6 +43,18 @@ const loginRules = [
     body('password')
         .notEmpty().withMessage('missing password'),
 ];
+
+router.get('/google', 
+    passport.authenticate('google', { scope: ['email', 'profile'] }),
+    (req, res) => {
+        res.status(200).json(SafeUser(req.user));
+    }
+);
+
+router.get('/google/callback',
+    passport.authenticate('google', { session: false, failureRedirect: '/api/auth/login' }),
+    callbackGoogle
+);
 
 router.post('/register', registerRules, validate, registerController);
 
