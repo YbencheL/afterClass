@@ -228,8 +228,11 @@ const authGoogle = catchAsync(async function(request, accessToken, refreshToken,
         },
     });
 
-    if(user)
+    if (user) {
+        if (user.deleted_at) return done(null, false);              
+        if (!profile.emails[0].verified) return done(null, false); 
         return done(null, user);
+    }
 
     const newuser = await prisma.user.create({
         data: {
@@ -238,7 +241,7 @@ const authGoogle = catchAsync(async function(request, accessToken, refreshToken,
             display_name: profile.displayName,
             oauth_provider: profile.provider, 
             oauth_id: profile.id,
-            created_at: clock()
+            created_at: clock()       
         },
         select: {
             id: true,
@@ -255,10 +258,15 @@ const authGoogle = catchAsync(async function(request, accessToken, refreshToken,
 const callbackGoogle = catchAsync(async (req, res) => {
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
 
+    if (user.two_fa_enabled) {
+        const token = generatePendingToken(user.id);
+        return res.redirect(`${process.env.FRONTEND_URL}/api/users/2fa/validate?token=${token}`);
+    }
+
     const { accessToken, refreshToken } = generateToken(user.id, user.email);
     setAuthCookies(res, { accessToken, refreshToken });
     await refreshTokenRow(refreshToken, user.id, prisma);
-    res.status(200).json(SafeUser(user));
+    res.redirect(process.env.FRONTEND_URL);
 });
 
 export { 

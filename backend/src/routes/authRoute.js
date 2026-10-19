@@ -45,14 +45,14 @@ const loginRules = [
 ];
 
 router.get('/google', 
-    passport.authenticate('google', { scope: ['email', 'profile'] }),
-    (req, res) => {
-        res.status(200).json(SafeUser(req.user));
-    }
+    passport.authenticate('google', { scope: ['email', 'profile'] })
 );
 
 router.get('/google/callback',
-    passport.authenticate('google', { session: false, failureRedirect: '/api/auth/login' }),
+    passport.authenticate('google', {
+        session: false,
+        failureRedirect: `${process.env.FRONTEND_URL}/login?error=oauth_failed`
+    }),
     callbackGoogle
 );
 
