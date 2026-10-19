@@ -3,7 +3,8 @@ import {
     generateToken,
     verifyRefreshToken,
     setAuthCookies,
-    clearTokenCookie
+    clearTokenCookie,   
+    generatePendingToken
 } from '../services/jwtService.js';
 import catchAsync from '../utils/catchAsync.js';
 import { SafeUser,
@@ -72,8 +73,12 @@ const loginController = catchAsync( async function (req, res) {
     if (!isMatch)
         throw new AppError('Bad email or password', 401);
 
+    
     if (user.two_fa_enabled)
-        return res.status(200).json({ two_fa_enabled: true, email: user.email });
+    {
+        const pendToken = generatePendingToken(user.id);
+        return res.status(200).json({ two_fa_enabled: true, pendingToken: pendToken });
+    }
 
     const { accessToken, refreshToken } = generateToken(user.id, user.email);
     setAuthCookies(res, { accessToken, refreshToken });

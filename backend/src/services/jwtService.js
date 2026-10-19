@@ -1,16 +1,23 @@
 import jwt from "jsonwebtoken";
 import AppError from '../utils/AppError.js';
+import crypto from "crypto";
 
-const generateToken = (userId, email) => {
-    if (!userId || !email)
+const ALGORITHM = 'HS256';
+
+const generateToken = (userId) => {
+    if (!userId)
         throw new AppError("missing value", 400);
     const payload = {
         userId: userId,
         jti: crypto.randomUUID(),
     };
 
-    const accessToken = jwt.sign(payload, process.env.ACCESS_TOKEN_SECRET, {expiresIn: '15m' });
-    const refreshToken = jwt.sign(payload, process.env.REFRESH_TOKEN_SECRET, { expiresIn: '7d' });
+    const accessToken = jwt.sign(payload, process.env.ACCESS_TOKEN_SECRET, {
+        algorithm: ALGORITHM,
+        expiresIn: '15m' });
+    const refreshToken = jwt.sign(payload, process.env.REFRESH_TOKEN_SECRET, {
+        algorithm: ALGORITHM,
+        expiresIn: '7d' });
 
     return { accessToken, refreshToken }
 }
@@ -19,7 +26,7 @@ const verifyAccessToken = (token) => {
     try {
         if (!token)
             throw new AppError("missing token", 401);
-        return jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+        return jwt.verify(token, process.env.ACCESS_TOKEN_SECRET, { algorithms: [ALGORITHM] });
     } catch (error) {
         throw new AppError("invalid or expired token", 401);
     }
@@ -30,7 +37,7 @@ const verifyRefreshToken = (token) => {
         throw new AppError("missing token", 401);
 
     try {
-        return jwt.verify(token, process.env.REFRESH_TOKEN_SECRET);
+        return jwt.verify(token, process.env.REFRESH_TOKEN_SECRET, { algorithms: [ALGORITHM] });
     } catch (error) {
         throw new AppError("invalid or expired token", 401);
     }
@@ -63,10 +70,44 @@ const clearTokenCookie = (req, res) => {
     res.clearCookie('refreshToken');
 };
 
+const generatePendingToken = (userId) => {
+    if (!userId)
+        throw new AppError("missing value", 400);
+    const payload = {
+        userId: userId,
+        purpose: '2fa',
+        jti: crypto.randomUUID(),
+    };
+
+    const pendingToken = jwt.sign(payload, process.env.PENDING_TOKEN_SECRET, {
+        algorithm: ALGORITHM,
+        expiresIn: '5m'
+    });
+    
+    return pendingToken;
+}
+
+
+const verifyPendingToken = (token) => {
+    try {
+        if (!token)
+            throw new AppError("missing token", 401);
+        const payload = jwt.verify(token, process.env.PENDING_TOKEN_SECRET, { algorithms: [ALGORITHM] });
+        if (payload.purpose != '2fa' || typeof payload.userId !== 'string'
+            || !payload.userId)
+            throw new AppError('invalid token', 401);
+        return payload.userId;
+    } catch (error) {
+        throw new AppError("invalid or expired token", 401);
+    }
+}
+
 export {
     generateToken,
     verifyAccessToken,
     verifyRefreshToken,
     setAuthCookies,
-    clearTokenCookie
+    clearTokenCookie,
+    verifyPendingToken,
+    generatePendingToken
 };
