@@ -1,15 +1,15 @@
-const express = require('express');
-const { requireAuth } = require('./../middleware/auth.middleware');
-const {
+import express from 'express';
+import { requireAuth } from './../middleware/auth.middleware.js';
+import {
         callbackGoogle,
         generate2Fa,
         verifyQrcode,
         verify2Fa,
         disable2Fa,
         findingUser,
-} = require('../controllers/userController');
-const { SafeUser } = require('./../services/userService');
-const passport = require('passport');
+} from '../controllers/userController.js';
+import { SafeUser } from './../services/userService.js';
+import passport from 'passport';
 
 const router = express.Router();
 
@@ -42,5 +42,4 @@ router.post('/2fa/disable', requireAuth, disable2Fa);
 
 router.get('/:username', findingUser);
 
-
-module.exports = router;
+export default router;

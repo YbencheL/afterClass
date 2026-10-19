@@ -1,14 +1,18 @@
-const AppError = require('../utils/AppError');
-const { refreshTokenRow } = require('./../services/authService.js');
-const jwtServices = require('../services/jwtService.js');
-const catchAsync = require('../utils/catchAsync');
-const { SafeUser,
-        PublicUser
-} = require('../services/userService');
-const { generatedUserName } = require('../utils/generatedNameNum');
-const { generateSecret, generateQRCode, verifyCode } = require('./../services/twoFactorService')
-const prisma = require('../db');
-const clock = require('./../utils/clock.js');
+import AppError from '../utils/AppError.js';
+import { refreshTokenRow } from './../services/authService.js';
+import { 
+    generateToken,
+    setAuthCookies
+} from '../services/jwtService.js';
+import catchAsync from '../utils/catchAsync.js';
+import { 
+    SafeUser,
+    PublicUser
+} from '../services/userService.js';
+import { generatedUserName } from '../utils/generatedNameNum.js';
+import { generateSecret, generateQRCode, verifyCode } from './../services/twoFactorService.js';
+import prisma from '../db.js';
+import clock from './../utils/clock.js';
 
 const authGoogle = catchAsync(async function(request, accessToken, refreshToken, profile, done) {
     const user = await prisma.user.findUnique({
@@ -44,8 +48,8 @@ const authGoogle = catchAsync(async function(request, accessToken, refreshToken,
 const callbackGoogle = catchAsync(async (req, res) => {
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
 
-    const { accessToken, refreshToken } = jwtServices.generateToken(user.id, user.email);
-    jwtServices.setAuthCookies(res, { accessToken, refreshToken });
+    const { accessToken, refreshToken } = generateToken(user.id, user.email);
+    setAuthCookies(res, { accessToken, refreshToken });
     await refreshTokenRow(refreshToken, user.id, prisma);
     res.status(200).json(SafeUser(user));
 });
@@ -101,8 +105,8 @@ const verify2Fa = catchAsync(async (req, res) => {
     const isValid = verifyCode(user.two_fa_secret, req.body.code);
     if (isValid)
     {
-        const { accessToken, refreshToken } = jwtServices.generateToken(user.id, user.email);
-        jwtServices.setAuthCookies(res, { accessToken, refreshToken });
+        const { accessToken, refreshToken } = generateToken(user.id, user.email);
+        setAuthCookies(res, { accessToken, refreshToken });
         await refreshTokenRow(refreshToken, user.id, prisma);
         res.status(200).json(SafeUser(user));
     } else
@@ -146,7 +150,7 @@ const findingUser = catchAsync(async function(req, res) {
     })
 });
 
-module.exports = { 
+export { 
     authGoogle,
     callbackGoogle,
     generate2Fa,

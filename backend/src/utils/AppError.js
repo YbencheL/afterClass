@@ -1,4 +1,4 @@
-const codes = require('./errorCodes');
+import codes from './errorCodes.js';
 
 class AppError extends Error {
     constructor(message, statusCode, code) {
@@ -34,4 +34,4 @@ class AppError extends Error {
     }
 }
 
-module.exports = AppError;
+export default AppError;

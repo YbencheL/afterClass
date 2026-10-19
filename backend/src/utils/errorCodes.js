@@ -21,4 +21,4 @@ const codes = Object.freeze({
     INTERNAL: "INTERNAL"
 });
 
-module.exports = codes;
+export default codes;

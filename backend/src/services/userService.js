@@ -1,6 +1,6 @@
-const AppError = require("../utils/AppError");
+import AppError from "../utils/AppError.js";
 
-function SafeUser(user) {
+export const SafeUser = function(user) {
     return {
         id: user.id,
         username: user.username,
@@ -14,7 +14,7 @@ function SafeUser(user) {
     };
 }
 
-function PublicUser(user) {
+export const PublicUser = function(user) {
     return {
         id: user.id,
         username: user.username,
@@ -25,7 +25,7 @@ function PublicUser(user) {
     };
 }
 
-function pickAllowedFields(body, fields) {
+export const pickAllowedFields = function(body, fields) {
     if (!body)
         throw new AppError('body is empty', 404);
 
@@ -38,8 +38,3 @@ function pickAllowedFields(body, fields) {
 
     return allowedObj;
 }
-
-module.exports = {  SafeUser, 
-                    PublicUser, 
-                    pickAllowedFields, 
-};

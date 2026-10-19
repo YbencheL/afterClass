@@ -1,7 +1,7 @@
-const jwt = require("jsonwebtoken");
-const AppError = require('../utils/AppError.js');
+import jwt from "jsonwebtoken";
+import AppError from '../utils/AppError.js';
 
-exports.generateToken = (userId, email) => {
+const generateToken = (userId, email) => {
     if (!userId || !email)
         throw new AppError("missing value", 400);
     const payload = {
@@ -15,7 +15,7 @@ exports.generateToken = (userId, email) => {
     return { accessToken, refreshToken }
 }
 
-exports.verifyAccessToken = (token) => {
+const verifyAccessToken = (token) => {
     try {
         if (!token)
             throw new AppError("missing token", 401);
@@ -25,7 +25,7 @@ exports.verifyAccessToken = (token) => {
     }
 }
 
-exports.verifyRefreshToken = (token) => {
+const verifyRefreshToken = (token) => {
     if (!token)
         throw new AppError("missing token", 401);
 
@@ -36,7 +36,7 @@ exports.verifyRefreshToken = (token) => {
     }
 }
 
-exports.setAuthCookies = (res, tokens) => {
+const setAuthCookies = (res, tokens) => {
     const { accessToken, refreshToken } = tokens;
 
     const isProd = process.env.NODE_ENV === 'production';
@@ -58,7 +58,15 @@ exports.setAuthCookies = (res, tokens) => {
     });
 };
 
-exports.clearTokenCookie = (req, res) => {
+const clearTokenCookie = (req, res) => {
     res.clearCookie('accessToken');
     res.clearCookie('refreshToken');
+};
+
+export {
+    generateToken,
+    verifyAccessToken,
+    verifyRefreshToken,
+    setAuthCookies,
+    clearTokenCookie
 };

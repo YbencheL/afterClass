@@ -1,8 +1,8 @@
-const prisma = require('../db');
-const catchAsync = require('../utils/catchAsync');
-const codes = require('../utils/errorCodes');
-const AppError = require('./../utils/AppError')
-const {GdprNotification} = require('./../dto/gdprfunctionDto')
+import prisma from '../db.js';
+import catchAsync from '../utils/catchAsync.js';
+import codes from '../utils/errorCodes.js';
+import AppError from './../utils/AppError.js';
+import {GdprNotification} from './../dto/gdprfunctionDto.js'
 
 const notificationsController = catchAsync(async (req, res) => {
     const notifications = await prisma.notification.findMany({
@@ -79,7 +79,7 @@ const notifReadAllController = catchAsync(async (req, res) => {
 
 });
 
-module.exports = {
+export {
     notificationsController,
     unreadNotifController,
     notifReadController,

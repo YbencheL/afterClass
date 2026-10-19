@@ -1,5 +1,5 @@
-const express = require('express');
-const {
+import express from 'express';
+import {
         registerController,
         loginController,
         refreshController,
@@ -7,10 +7,10 @@ const {
         logoutController,
         meUpdateInfo,
         meUpdatePassword,
-} = require('./../controllers/authController');
-const {requireAuth} = require('./../middleware/auth.middleware');
-const validate = require('./../middleware/validate.middleware');
-const { body } = require('express-validator');
+} from './../controllers/authController.js';
+import {requireAuth} from './../middleware/auth.middleware.js';
+import validate from './../middleware/validate.middleware.js';
+import { body } from 'express-validator';
 
 const router = express.Router();
 
@@ -55,4 +55,4 @@ router.put('/me/password', requireAuth, meUpdatePassword);
 
 router.post('/logout', logoutController);
 
-module.exports = router;
+export default router;

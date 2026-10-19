@@ -1,4 +1,4 @@
-const { uniqueNamesGenerator, adjectives, names, NumberDictionary } = require('unique-names-generator');
+import { uniqueNamesGenerator, adjectives, names, NumberDictionary } from 'unique-names-generator';
 
 function generatedUserName() {
   const numberSuffix = NumberDictionary.generate({ min: 100, max: 999 });
@@ -17,4 +17,4 @@ function generatedNumbers() {
   });
 }
 
-module.exports = { generatedUserName, generatedNumbers };
+export { generatedUserName, generatedNumbers };

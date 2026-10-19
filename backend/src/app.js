@@ -1,18 +1,18 @@
-const express = require('express');
-const morgan = require('morgan');
-const cors = require('cors');
-const helmet = require('helmet');
-const cookieParser = require('cookie-parser');
-const passport = require('passport');
-const GoogleStrategy = require('passport-google-oauth20').Strategy;
+import express from 'express';
+import morgan from 'morgan';
+import cors from 'cors';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import passport from 'passport';
+import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 
-const { authGoogle } = require('./controllers/userController');
-const { notFoundMiddleware, errorMiddleware } = require('./middleware/error.middleware');
+import { authGoogle } from './controllers/userController.js';
+import { notFoundMiddleware, errorMiddleware } from './middleware/error.middleware.js';
 
-const usersRoute = require('./routes/usersRoute');
-const authRoute = require('./../src/routes/authRoute');
-const gdprRoute = require('./../src/routes/gdprRoute')
-const notificationRoute = require('./routes/notificationRoute');
+import usersRoute from './routes/usersRoute.js';
+import authRoute from './../src/routes/authRoute.js';
+import gdprRoute from './../src/routes/gdprRoute.js';
+import notificationRoute from './routes/notificationRoute.js';
 
 const app = express();
 
@@ -49,4 +49,4 @@ app.use('/api/gdpr', gdprRoute);
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
 
-module.exports = app;
+export default app;

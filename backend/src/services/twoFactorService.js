@@ -1,5 +1,5 @@
-const speakeasy = require('speakeasy');
-const qrcode = require('qrcode');
+import speakeasy from 'speakeasy';
+import qrcode from 'qrcode';
 
 const generateSecret = function(username) {
     const secret = speakeasy.generateSecret({ length: 20 });
@@ -36,4 +36,4 @@ const verifyCode = function(secret, code) {
         return false;
 }
 
-module.exports = {generateSecret, generateQRCode, verifyCode};
+export {generateSecret, generateQRCode, verifyCode};

@@ -1,9 +1,7 @@
-const path = require('path');
-require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
-const {deleteExpiredTokens} = require('./services/authService');
-
-const app = require('./app');
-const prisma = require('./db');
+import './loadEnv.js';
+import app from './app.js';
+import prisma from './db.js';
+import { deleteExpiredTokens } from './services/authService.js';
 
 const PORT = process.env.PORT || 3000;
 

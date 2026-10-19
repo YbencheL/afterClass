@@ -1,4 +1,4 @@
-const prisma = require('../db');
+import prisma from '../db.js';
 
 const runTransaction = async function(fn) {
     return await prisma.$transaction(async (tx) => {
@@ -19,4 +19,4 @@ const lockRow = async function(tx, table, id) {
     );
 }
 
-module.exports = {runTransaction, lockRow}
+export {runTransaction, lockRow}

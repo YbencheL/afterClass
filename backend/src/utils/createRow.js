@@ -1,4 +1,4 @@
-const GdprNotification = require('../dto/gdprfunctionDto');
+import GdprNotification from '../dto/gdprfunctionDto.js';
 
 const createNotification = async function(tx, type, eventId, userId) {
     const row = await tx.notification.create({
@@ -12,4 +12,4 @@ const createNotification = async function(tx, type, eventId, userId) {
     return GdprNotification(row);
 };
 
-module.exports = createNotification;
+export default createNotification;

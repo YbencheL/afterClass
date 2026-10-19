@@ -1,6 +1,6 @@
-const { validationResult } = require('express-validator');
-const codes = require('./../utils/errorCodes');
-const AppError = require('./../utils/AppError')
+import { validationResult } from 'express-validator';
+import codes from './../utils/errorCodes.js';
+import AppError from './../utils/AppError.js';
 
 function validate(req, res, next) {
     try {
@@ -14,4 +14,4 @@ function validate(req, res, next) {
     }
 }
 
-module.exports = validate;
+export default validate;

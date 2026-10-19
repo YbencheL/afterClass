@@ -1,7 +1,7 @@
-const crypto = require('crypto');
-const prisma = require('../db.js');
-const AppError = require('../utils/AppError.js');
-const clock = require('../utils/clock.js');
+import crypto from'crypto';
+import prisma from'../db.js';
+import AppError from'../utils/AppError.js';
+import clock from'../utils/clock.js';
 
 const hashToken = function(Token) {
     return crypto.createHash('sha256').update(Token).digest('hex');
@@ -48,7 +48,7 @@ const deleteExpiredTokens = async function() {
     });
 }
 
-module.exports = {
+export {
     hashToken,
     refreshTokenRow,
     deleteRefreshTokenRow,

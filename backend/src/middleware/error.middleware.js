@@ -1,5 +1,5 @@
-const codes = require('./../utils/errorCodes');
-const AppError = require('./../utils/AppError')
+import codes from './../utils/errorCodes.js';
+import AppError from './../utils/AppError.js';
 
 const errorMiddleware = function(err, req, res, next) {
 
@@ -43,4 +43,4 @@ function notFoundMiddleware(req, res, next) {
     next(new AppError('Route not found', 404, codes.NOT_FOUND));
 }
 
-module.exports = {errorMiddleware, notFoundMiddleware};
+export {errorMiddleware, notFoundMiddleware};

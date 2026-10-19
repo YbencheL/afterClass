@@ -109,7 +109,7 @@ function GdprDeletedUserData(suffix, now) {
     };
 }
 
-module.exports = {
+export {
     GdprProfile,
     GdprEvent,
     GdprApplication,

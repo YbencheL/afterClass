@@ -1,11 +1,11 @@
-const express = require('express');
-const {
+import express from 'express';
+import {
     notificationsController,
     unreadNotifController,
     notifReadController,
     notifReadAllController
-} = require('./../controllers/notificationController');
-const {requireAuth} = require('./../middleware/auth.middleware');
+} from './../controllers/notificationController.js';
+import {requireAuth} from './../middleware/auth.middleware.js';
 
 const router = express.Router();
 
@@ -17,4 +17,4 @@ router.patch('/:id/read', requireAuth, notifReadController);
 
 router.patch('/read-all', requireAuth, notifReadAllController);
 
-module.exports = router;
+export default router;

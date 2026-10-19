@@ -1,15 +1,17 @@
-const AppError = require('../utils/AppError');
-const { deleteRefreshTokenRow } = require('./../services/authService.js');
-const jwtServices = require('../services/jwtService.js');
-const catchAsync = require('../utils/catchAsync');
-const { generatedNumbers } = require('../utils/generatedNameNum');
-const prisma = require('../db');
-const {
+import AppError from '../utils/AppError.js';
+import { deleteRefreshTokenRow } from './../services/authService.js';
+import {
+    clearTokenCookie
+} from '../services/jwtService.js';
+import catchAsync from '../utils/catchAsync.js';
+import { generatedNumbers } from '../utils/generatedNameNum.js';
+import prisma from '../db.js';
+import {
     GdprExport,
     GdprDeletedUserData
-} = require('./../dto/gdprfunctionDto')
-const {runTransaction, lockRow} = require('./../utils/transaction');
-const clock = require('./../utils/clock')
+} from './../dto/gdprfunctionDto.js';
+import {runTransaction, lockRow} from './../utils/transaction.js';
+import clock from './../utils/clock.js';
 
 const deleteController = catchAsync(async function(req, res) {
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
@@ -47,7 +49,7 @@ const deleteController = catchAsync(async function(req, res) {
         });
     });
 
-    jwtServices.clearTokenCookie(req, res);
+    clearTokenCookie(req, res);
     await deleteRefreshTokenRow(req.signedCookies.refreshToken, prisma);
     
     res.status(202).json({
@@ -77,7 +79,7 @@ const exportController = catchAsync(async function(req, res) {
 
 });
 
-module.exports = {
+export {
     exportController,
     deleteController
 };

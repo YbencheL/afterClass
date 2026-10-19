@@ -1,15 +1,20 @@
-const AppError = require('../utils/AppError');
-const jwtServices = require('../services/jwtService.js');
-const catchAsync = require('../utils/catchAsync');
-const { SafeUser,
+import AppError from '../utils/AppError.js';
+import {
+    generateToken,
+    verifyRefreshToken,
+    setAuthCookies,
+    clearTokenCookie
+} from '../services/jwtService.js';
+import catchAsync from '../utils/catchAsync.js';
+import { SafeUser,
         pickAllowedFields,
-} = require('../services/userService');
-const { refreshTokenRow, deleteRefreshTokenRow } = require('./../services/authService.js');
-const prisma = require('../db');
-const bcrypt = require('bcrypt');
-const clock = require('./../utils/clock');
-const {hashToken} = require('./../services/authService.js');
-const {runTransaction, lockRow} = require('./../utils/transaction');
+} from '../services/userService.js';
+import { refreshTokenRow, deleteRefreshTokenRow } from './../services/authService.js';
+import prisma from '../db.js';
+import bcrypt from 'bcrypt';
+import clock from './../utils/clock.js';
+import {hashToken} from './../services/authService.js';
+import {runTransaction} from './../utils/transaction.js';
 
 const registerController = catchAsync(async function (req, res) {
         const user = await prisma.user.findMany({
@@ -70,8 +75,8 @@ const loginController = catchAsync( async function (req, res) {
     if (user.two_fa_enabled)
         return res.status(200).json({ two_fa_enabled: true, email: user.email });
 
-    const { accessToken, refreshToken } = jwtServices.generateToken(user.id, user.email);
-    jwtServices.setAuthCookies(res, { accessToken, refreshToken });
+    const { accessToken, refreshToken } = generateToken(user.id, user.email);
+    setAuthCookies(res, { accessToken, refreshToken });
     await refreshTokenRow(refreshToken, user.id, prisma);
     res.status(200).json(SafeUser(user));
 });
@@ -82,7 +87,7 @@ const refreshController = catchAsync(async function (req, res) {
     if (!rawRefreshToken)
         throw new AppError('no refreshToken found', 401);
 
-    const payload = jwtServices.verifyRefreshToken(rawRefreshToken);
+    const payload = verifyRefreshToken(rawRefreshToken);
  
     const hashedToken = hashToken(rawRefreshToken);
     const storedToken = await prisma.refreshToken.findUnique({
@@ -103,9 +108,9 @@ const refreshController = catchAsync(async function (req, res) {
     if (!req.user)
         throw new AppError('invalid or expired session', 401);
 
-    jwtServices.clearTokenCookie(req, res);
-    const { accessToken, refreshToken } = jwtServices.generateToken(req.user.id, req.user.email);
-    jwtServices.setAuthCookies(res, { accessToken, refreshToken });
+    clearTokenCookie(req, res);
+    const { accessToken, refreshToken } = generateToken(req.user.id, req.user.email);
+    setAuthCookies(res, { accessToken, refreshToken });
 
     runTransaction(async (tx) => {
         await deleteRefreshTokenRow(req.signedCookies.refreshToken, tx);
@@ -122,7 +127,7 @@ const meController = function (req, res) {
 }
 
 const logoutController = catchAsync( async function(req, res) {
-    jwtServices.clearTokenCookie(req, res);
+    clearTokenCookie(req, res);
     await deleteRefreshTokenRow(req.signedCookies.refreshToken, prisma);
     res.status(201).json({
         status: "success",
@@ -210,11 +215,12 @@ const meUpdatePassword = catchAsync(async function(req, res) {
     })
 });
 
-module.exports = { registerController,
-                    loginController,
-                    refreshController,
-                    meController,
-                    logoutController,
-                    meUpdateInfo,
-                    meUpdatePassword
+export { 
+    registerController,
+    loginController,
+    refreshController,
+    meController,
+    logoutController,
+    meUpdateInfo,
+    meUpdatePassword
 };

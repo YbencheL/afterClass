@@ -1,15 +1,17 @@
-const cookieParser = require('cookie-parser');
-const cookie = require('cookie');
-const jwtServices = require('../services/jwtService');
-const AppError = require('./../utils/AppError');
-const prisma = require('./../db');
-const codes = require('./../utils/errorCodes');
+import cookieParser from 'cookie-parser';
+import cookie from 'cookie';
+import {
+    verifyAccessToken,
+} from '../services/jwtService.js';
+import AppError from './../utils/AppError.js';
+import prisma from './../db.js';
+import codes from './../utils/errorCodes.js';
 
 async function getUserFromToken(accessToken) {
     if (!accessToken)
         throw new AppError('no accessToken found', 401, codes.UNAUTHORIZED);
 
-    const payload = jwtServices.verifyAccessToken(accessToken);
+    const payload = verifyAccessToken(accessToken);
     const user = await prisma.user.findUnique({ where: { id: payload.userId } });
 
     if (!user || user.deleted_at)
@@ -32,4 +34,4 @@ async function getUserFromCookieHeader(rawCookieHeader) {
     return getUserFromToken(accessToken);
 }
 
-module.exports = { requireAuth, getUserFromCookieHeader };
+export { requireAuth, getUserFromCookieHeader };
