@@ -12,7 +12,6 @@ import {
 import {requireAuth} from './../middleware/auth.middleware.js';
 import validate from './../middleware/validate.middleware.js';
 import { body } from 'express-validator';
-import { SafeUser } from './../services/userService.js';
 import passport from 'passport';
 
 const router = express.Router();

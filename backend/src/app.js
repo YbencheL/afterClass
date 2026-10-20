@@ -16,18 +16,14 @@ import notificationRoute from './routes/notificationRoute.js';
 
 const app = express();
 
-// 1. parsers
 app.use(express.json());
 app.use(cookieParser(process.env.COOKIE_SECRET));
 
-// 2. logging and security
 if (process.env.NODE_ENV === 'development')
     app.use(morgan('dev'));
 app.use(helmet());
-// later to add the froentend credentials
-app.use(cors());
+app.use(cors({ origin: process.env.FRONTEND_URL, credentials: true }));
 
-// 3. passport (temporary, Section 6 moves this to googleStrategy.js)
 app.use(passport.initialize());
 passport.use(new GoogleStrategy({
     clientID: process.env.GOOGLE_CLIENT_ID,
@@ -39,13 +35,11 @@ function (request, accessToken, refreshToken, profile, done) {
     authGoogle(request, accessToken, refreshToken, profile, done);
 }));
 
-// 4. routes (all mounts go here, above the not-found handler)
 app.use('/api/users', usersRoute);
 app.use('/api/auth', authRoute);
 app.use('/api/notifications', notificationRoute);
 app.use('/api/gdpr', gdprRoute);
 
-// 5. not found, then errors last
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
 
