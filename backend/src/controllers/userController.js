@@ -9,7 +9,6 @@ import {
     SafeUser,
     PublicUser
 } from '../services/userService.js';
-import { generatedUserName } from '../utils/generatedNameNum.js';
 import { generateSecret, generateQRCode, verifyCode } from './../services/twoFactorService.js';
 import prisma from '../db.js';
 import {verifyPendingToken} from './../services/jwtService.js';

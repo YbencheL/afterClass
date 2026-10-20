@@ -67,7 +67,7 @@ const loginController = catchAsync( async function (req, res) {
         },
     });
     
-    if (!user)
+    if (!user || user.deleted_at || !user.password_hash)
         throw new AppError('Bad email or password', 401);
 
     const isMatch = await bcrypt.compare(req.body.password, user.password_hash);
@@ -111,17 +111,17 @@ const refreshController = catchAsync(async function (req, res) {
         }
     });
 
-    if (!req.user)
+    if (!req.user || req.user.deleted_at)
         throw new AppError('invalid or expired session', 401);
 
     clearTokenCookie(req, res);
     const { accessToken, refreshToken } = generateToken(req.user.id, req.user.email);
-    setAuthCookies(res, { accessToken, refreshToken });
-
-    runTransaction(async (tx) => {
+    
+    await runTransaction(async (tx) => {
         await deleteRefreshTokenRow(req.signedCookies.refreshToken, tx);
         await refreshTokenRow(refreshToken, req.user.id, tx);
     })
+    setAuthCookies(res, { accessToken, refreshToken });
     res.status(200).json({message: 'token refreshed'});
 });
 
@@ -260,7 +260,7 @@ const callbackGoogle = catchAsync(async (req, res) => {
 
     if (user.two_fa_enabled) {
         const token = generatePendingToken(user.id);
-        return res.redirect(`${process.env.FRONTEND_URL}/api/users/2fa/validate?token=${token}`);
+        return res.redirect(`${process.env.FRONTEND_URL}/api/users/2fa/validate?pendingToken=${token}`);
     }
 
     const { accessToken, refreshToken } = generateToken(user.id, user.email);

@@ -41,7 +41,14 @@ const loginRules = [
         .normalizeEmail(),
 
     body('password')
-        .notEmpty().withMessage('missing password'),
+        .notEmpty().withMessage('missing password')
+];
+
+const passwordRules = [
+    body('new_password')
+        .isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
+    body('current_password')
+        .notEmpty().withMessage('missing current password')
 ];
 
 router.get('/google', 
@@ -66,7 +73,7 @@ router.get('/me', requireAuth, meController);
 
 router.put('/me', requireAuth, meUpdateInfo);
 
-router.put('/me/password', requireAuth, meUpdatePassword);
+router.put('/me/password', requireAuth, passwordRules, validate, meUpdatePassword);
 
 router.post('/logout', logoutController);
 
