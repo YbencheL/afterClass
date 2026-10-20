@@ -9,7 +9,7 @@ import {
 import catchAsync from '../utils/catchAsync.js';
 import { SafeUser,
         pickAllowedFields,
-} from '../../../userService.js';
+} from '../services/userService.js';
 import { refreshTokenRow, deleteRefreshTokenRow } from './../services/authService.js';
 import prisma from '../db.js';
 import bcrypt from 'bcrypt';

@@ -8,7 +8,7 @@ import catchAsync from '../utils/catchAsync.js';
 import { 
     SafeUser,
     PublicUser
-} from '../../../userService.js';
+} from '../services/userService.js';
 import { generateSecret, generateQRCode, verifyCode } from './../services/twoFactorService.js';
 import prisma from '../db.js';
 import {verifyPendingToken} from './../services/jwtService.js';
