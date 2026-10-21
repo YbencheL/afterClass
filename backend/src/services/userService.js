@@ -1,4 +1,4 @@
-const prisma = require('../db');
+import prisma from '../db.js';
 
 export const SafeUser = function(user) {
     return {
