@@ -50,6 +50,23 @@ const passwordRules = [
         .notEmpty().withMessage('missing current password')
 ];
 
+const infoRules = [
+    body('username')
+        .isLength({ min: 3, max: 30 }).withMessage('Username must be 3-30 characters')
+        .trim()
+        .optional(),
+
+    body('display_name')
+        .notEmpty().withMessage('Display name is required')
+        .isLength({ min: 2, max: 100 }).withMessage('Display name must be 2-100 charachters')
+        .trim()
+        .optional(),
+
+    body('bio')
+        .isLength({ max: 500 }).withMessage('bio can not exceed 500 charachters')
+        .optional()
+];
+
 router.get('/google', 
     passport.authenticate('google', { scope: ['email', 'profile'] })
 );
@@ -70,7 +87,7 @@ router.post('/refresh', refreshController);
 
 router.get('/me', requireAuth, meController);
 
-router.put('/me', requireAuth, meUpdateInfo);
+router.put('/me', requireAuth, infoRules, validate, meUpdateInfo);
 
 router.put('/me/password', requireAuth, passwordRules, validate, meUpdatePassword);
 

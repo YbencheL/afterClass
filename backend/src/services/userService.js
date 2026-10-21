@@ -1,4 +1,4 @@
-import AppError from "../utils/AppError.js";
+const prisma = require('../db');
 
 export const SafeUser = function(user) {
     return {
@@ -25,16 +25,13 @@ export const PublicUser = function(user) {
     };
 }
 
-export const pickAllowedFields = function(body, fields) {
-    if (!body)
-        throw new AppError('body is empty', 404);
-
-    let allowedObj = {};
-
-    for (const field of fields) {
-        if (field in body)
-            allowedObj[field] = body[field];
-    }
-
-    return allowedObj;
+export const setAvatarUrl = async function(userId, url) {
+        await prisma.user.update({
+        where: {
+            id: userId
+        },
+        data: {
+            avatar_url: url
+        }
+    });
 }

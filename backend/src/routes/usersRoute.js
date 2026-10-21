@@ -25,6 +25,6 @@ router.post('/2fa/validate', verify2Fa);
 
 router.post('/2fa/disable', requireAuth, disable2Fa);
 
-router.get('/:username', findingUser);
+router.get('/:username', requireAuth, findingUser);
 
 export default router;

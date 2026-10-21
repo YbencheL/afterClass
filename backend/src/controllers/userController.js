@@ -100,7 +100,7 @@ const findingUser = catchAsync(async function(req, res) {
         where: { username: userName }
     });
 
-    if (!user)
+    if (!user || user.deleted_at)
         throw new AppError('no such username', 404);
 
     res.status(200).json({

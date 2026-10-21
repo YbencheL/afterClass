@@ -8,7 +8,6 @@ import {
 } from '../services/jwtService.js';
 import catchAsync from '../utils/catchAsync.js';
 import { SafeUser,
-        pickAllowedFields,
 } from '../services/userService.js';
 import { refreshTokenRow, deleteRefreshTokenRow } from './../services/authService.js';
 import prisma from '../db.js';
@@ -17,60 +16,62 @@ import clock from './../utils/clock.js';
 import {hashToken} from './../services/authService.js';
 import {runTransaction} from './../utils/transaction.js';
 import {generatedUserName} from './../utils/generatedNameNum.js';
+import { matchedData } from 'express-validator';
 
 const registerController = catchAsync(async function (req, res) {
-        const user = await prisma.user.findMany({
-            where: {
-                OR: [
-                    { username: req.body.username },
-                    { email: req.body.email },
-                ],
-            },
-        });
+    const Data = matchedData(req);
+    const user = await prisma.user.findMany({
+        where: {
+            OR: [
+                { username: Data.username },
+                { email: Data.email },
+            ],
+        },
+    });
 
-        if(user.length !== 0)
-            throw new AppError('username or password already exists', 409);
+    if(user.length !== 0)
+        throw new AppError('username or password already exists', 409);
 
-        const hashedPassword = await bcrypt.hash(req.body.password, 10);
+    const hashedPassword = await bcrypt.hash(Data.password, 10);
 
-        const newuser = await prisma.user.create({
-            data: {
-                username: req.body.username,
-                email: req.body.email,
-                password_hash: hashedPassword,
-                display_name: req.body.display_name,
-                created_at: clock()
-            },
-            select: {
-                id: true,
-                username: true,
-                email: true,
-                display_name: true,
-                created_at: true
-            }
-        });
+    const newuser = await prisma.user.create({
+        data: {
+            username: Data.username,
+            email: Data.email,
+            password_hash: hashedPassword,
+            display_name: Data.display_name,
+            created_at: clock()
+        },
+        select: {
+            id: true,
+            username: true,
+            email: true,
+            display_name: true,
+            created_at: true
+        }
+    });
 
-        res.status(201).json({
-            status: "success",
-            message: "user has been created successfully",
-            data: {
-                user: newuser 
-            }
-        });
+    res.status(201).json({
+        status: "success",
+        message: "user has been created successfully",
+        data: {
+            user: newuser 
+        }
+    });
 });
 
 const loginController = catchAsync( async function (req, res) {
-
+    const Data = matchedData(req);
     const user = await prisma.user.findUnique({
         where: {
-            email: req.body.email
+            email: Data.email
         },
     });
     
     if (!user || user.deleted_at || !user.password_hash)
         throw new AppError('Bad email or password', 401);
 
-    const isMatch = await bcrypt.compare(req.body.password, user.password_hash);
+    const isMatch = await bcrypt.compare(Data.password, user.password_hash);
     if (!isMatch)
         throw new AppError('Bad email or password', 401);
 
@@ -142,20 +143,13 @@ const logoutController = catchAsync( async function(req, res) {
 });
 
 const meUpdateInfo = catchAsync(async function(req, res) {
-    const ALLOWED_UPDATE_FIELDS = [
-        'username',
-        'display_name',
-        'avatar_url',
-        'bio'
-    ];
+    const Data = matchedData(req);
 
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
     if (!user)
         throw new AppError('user not found', 404);
 
-    const newBody = pickAllowedFields(req.body, ALLOWED_UPDATE_FIELDS);
-    
-    if (newBody.username) {
+    if (Data.username) {
         const findUserWithName = await prisma.user.findUnique({ where: { username: newBody.username }});
         if (findUserWithName && findUserWithName.id !== user.id)
             throw new AppError('username is taken', 409);
@@ -163,7 +157,7 @@ const meUpdateInfo = catchAsync(async function(req, res) {
 
     const updatedUser = await prisma.user.update({
         where : { id: user.id },
-        data: newBody
+        data: Data
     });
 
     res.status(200).json({
@@ -173,24 +167,25 @@ const meUpdateInfo = catchAsync(async function(req, res) {
 });
 
 const meUpdatePassword = catchAsync(async function(req, res) {
+    const Data = matchedData(req);
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
     if (!user)
         throw new AppError('user not found', 404);
     if(!user.password_hash)
         throw new AppError('user doesn\'t have a password', 400)
 
-    if (!req.body.new_password)
+    if (!Data.new_password)
         throw new AppError('new_password field is empty', 400);
     
-    const isMatch = await bcrypt.compare(req.body.current_password, user.password_hash);
+    const isMatch = await bcrypt.compare(Data.current_password, user.password_hash);
     if (!isMatch)
         throw new AppError('wrong password', 401);
 
-    const newMatch = await bcrypt.compare(req.body.new_password, user.password_hash);
+    const newMatch = await bcrypt.compare(Data.new_password, user.password_hash);
     if (newMatch)
         throw new AppError('password already in use', 400);
 
-    const new_password_hash = await bcrypt.hash(req.body.new_password, 10);
+    const new_password_hash = await bcrypt.hash(Data.new_password, 10);
 
     await prisma.user.update({
         where: { id: user.id },
