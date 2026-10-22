@@ -4,13 +4,20 @@ import clock from '../utils/clock.js';
 import prisma from './../db.js';
 
 const friendsController = catchAsync(async function(req, res) {
-    if (req.user.id === req.params.id)
+    const friend = await prisma.user.findUnique({
+        where: {
+            id: req.params.id
+        }
+    })
+    if (friend.deleted_at)
+        throw new AppError('user not found', 404);
+    if (req.user.id === friend.id)
         throw new AppError('cant be a friend with your self', 400);
 
     await prisma.friendship.create({
         data: {
             user_id: req.user.id,
-            friend_id: req.params.id,
+            friend_id: friend.id,
             created_at: clock()
         }
     })
