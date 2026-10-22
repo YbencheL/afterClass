@@ -1,9 +1,9 @@
 import express from "express";
 import { requireAuth  } from "../middleware/auth.middleware.js";
-import {  } from "../controllers/friendsController.js"
+import { friendsController } from "../controllers/friendsController.js"
 
-const route = express.Router();
+const router = express.Router();
 
+router.post('/:id', requireAuth, friendsController);
 
-
-export default route;
+export default router;
