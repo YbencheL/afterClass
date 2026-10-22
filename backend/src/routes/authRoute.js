@@ -27,11 +27,6 @@ const registerRules = [
 
     body('password')
         .isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
-
-    body('display_name')
-        .notEmpty().withMessage('Display name is required')
-        .isLength({ max: 100 }).withMessage('Display name too long')
-        .trim()
 ];
 
 const loginRules = [

@@ -39,7 +39,7 @@ const registerController = catchAsync(async function (req, res) {
             username: Data.username,
             email: Data.email,
             password_hash: hashedPassword,
-            display_name: Data.display_name,
+            display_name: generatedUserName(),
             created_at: clock()
         },
         select: {
@@ -150,7 +150,7 @@ const meUpdateInfo = catchAsync(async function(req, res) {
         throw new AppError('user not found', 404);
 
     if (Data.username) {
-        const findUserWithName = await prisma.user.findUnique({ where: { username: newBody.username }});
+        const findUserWithName = await prisma.user.findUnique({ where: { username: Data.username }});
         if (findUserWithName && findUserWithName.id !== user.id)
             throw new AppError('username is taken', 409);
     }
