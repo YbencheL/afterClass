@@ -13,7 +13,7 @@ const notificationsController = catchAsync(async (req, res) => {
     })
 
     const notifs = notifications.map(notif => GdprNotification(notif));
-
+    
     res.status(200).json({
         status: "success",
         data: {

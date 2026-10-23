@@ -32,4 +32,18 @@ const kicked = async (tx, eventId, userId) => {
     return await createNotification(tx, 'kicked', eventId, userId);
 }
 
-export { applied, withdrawn, accepted, rejected, locked, cancelled, edited, kicked };
+const invited = async (tx, eventId, userId) => {
+    return await createNotification(tx, 'invited', eventId, userId);
+}
+
+export { 
+    applied, 
+    withdrawn, 
+    accepted, 
+    rejected, 
+    locked, 
+    cancelled, 
+    edited, 
+    kicked,
+    invited 
+};

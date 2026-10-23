@@ -20,7 +20,7 @@ import { matchedData } from 'express-validator';
 
 const registerController = catchAsync(async function (req, res) {
     const Data = matchedData(req);
-    const user = await prisma.user.findMany({
+    const user = await prisma.user.findUnique({
         where: {
             OR: [
                 { username: Data.username },
@@ -29,7 +29,7 @@ const registerController = catchAsync(async function (req, res) {
         },
     });
 
-    if(user.length !== 0)
+    if(user)
         throw new AppError('username or password already exists', 409);
 
     const hashedPassword = await bcrypt.hash(Data.password, 10);

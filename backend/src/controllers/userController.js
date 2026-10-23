@@ -83,7 +83,7 @@ const disable2Fa = catchAsync(async function(req, res) {
             data: { 
                 two_fa_enabled: false,
                 two_fa_secret: null
-             }
+            }
         });
         res.status(200).json({
             status: 'success',
