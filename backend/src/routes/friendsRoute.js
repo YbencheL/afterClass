@@ -11,13 +11,13 @@ import { param } from "express-validator";
 const router = express.Router();
 
 const friendsRule = [
-    param('id')
+    param('userId')
         .isUUID().withMessage('The friend id must be written as a UUID')
 ]
 
-router.post('/:id', requireAuth, friendsRule, validate, addFriendController);
+router.post('/:userId', requireAuth, friendsRule, validate, addFriendController);
 
-router.delete('/:id', requireAuth, friendsRule, validate, DeleteFirendController);
+router.delete('/:userId', requireAuth, friendsRule, validate, DeleteFirendController);
 
 router.get('/', requireAuth, friendsController);
 

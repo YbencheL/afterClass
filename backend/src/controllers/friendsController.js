@@ -5,11 +5,11 @@ import prisma from './../db.js';
 import {PublicUser} from './../services/userService.js';
 
 const addFriendController = catchAsync(async function(req, res) {
-    if (req.user.id === req.params.id)
+    if (req.user.id === req.params.userId)
         throw new AppError('cant be a friend with your self', 400);
     const friend = await prisma.user.findUnique({
         where: {
-            id: req.params.id
+            id: req.params.userId
         }
     })
     if (!friend || friend.deleted_at)
@@ -34,7 +34,7 @@ const addFriendController = catchAsync(async function(req, res) {
 });
 
 const DeleteFirendController = catchAsync(async function(req, res) {
-    if (req.user.id === req.params.id)
+    if (req.user.id === req.params.userId)
         throw new AppError('cant be a friend with your self', 400);
 
     try {
@@ -42,7 +42,7 @@ const DeleteFirendController = catchAsync(async function(req, res) {
             where: {
                 user_id_friend_id: {
                     user_id: req.user.id,
-                    friend_id: req.params.id
+                    friend_id: req.params.userId
                 }
             }
         });
@@ -71,7 +71,7 @@ const friendsController = catchAsync(async function(req, res) {
         }
     });
 
-    const myFriends = friends.map(row => PublicUser(row.friend));
+    const myFriends = friends.map(row => ({...PublicUser(row.friend), is_online: false}));
 
     res.status(200).json({
         status: 'success',
