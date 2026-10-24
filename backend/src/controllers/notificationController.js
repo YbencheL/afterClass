@@ -38,15 +38,8 @@ const unreadNotifController = catchAsync(async (req, res) => {
 });
 
 const notifReadController = catchAsync(async (req, res) => {
-    const notif = await prisma.notification.findUnique({
-        where: { id: req.params.id },
-    });
-
-    if (!notif || !req.user.id)
-        throw new AppError("Notification or user not found", 401, codes.NOT_FOUND);
-
-    await prisma.notification.update({
-        where: { 
+    await prisma.notification.updateMany({
+        where: {
             id: req.params.id,
             user_id: req.user.id
         },
@@ -60,11 +53,11 @@ const notifReadController = catchAsync(async (req, res) => {
 });
 
 const notifReadAllController = catchAsync(async (req, res) => {
-    if (!req.user.id)
-        throw new AppError("user not found", 401, codes.NOT_FOUND);
-
     await prisma.notification.updateMany({
-        where: { user_id: req.user.id },
+        where: {
+            user_id: req.user.id,
+            is_read: false
+        },
         data: { is_read: true }
     });
 

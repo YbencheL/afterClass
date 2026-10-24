@@ -17,47 +17,43 @@ import {hashToken} from './../services/authService.js';
 import {runTransaction} from './../utils/transaction.js';
 import {generatedUserName} from './../utils/generatedNameNum.js';
 import { matchedData } from 'express-validator';
+import { empty } from '@prisma/client/runtime/client';
 
 const registerController = catchAsync(async function (req, res) {
     const Data = matchedData(req);
-    const user = await prisma.user.findUnique({
-        where: {
-            OR: [
-                { username: Data.username },
-                { email: Data.email },
-            ],
-        },
-    });
-
-    if(user)
-        throw new AppError('username or password already exists', 409);
 
     const hashedPassword = await bcrypt.hash(Data.password, 10);
 
-    const newuser = await prisma.user.create({
-        data: {
-            username: Data.username,
-            email: Data.email,
-            password_hash: hashedPassword,
-            display_name: generatedUserName(),
-            created_at: clock()
-        },
-        select: {
-            id: true,
-            username: true,
-            email: true,
-            display_name: true,
-            created_at: true
-        }
-    });
-
-    res.status(201).json({
-        status: "success",
-        message: "user has been created successfully",
-        data: {
-            user: newuser 
-        }
-    });
+    try {
+        const newuser = await prisma.user.create({
+            data: {
+                username: Data.username,
+                email: Data.email,
+                password_hash: hashedPassword,
+                display_name: generatedUserName(),
+                created_at: clock()
+            },
+            select: {
+                id: true,
+                username: true,
+                email: true,
+                display_name: true,
+                created_at: true
+            }
+        });
+        res.status(201).json({
+            status: "success",
+            message: "user has been created successfully",
+            data: {
+                user: newuser 
+            }
+        });
+    } catch (error) {
+        if (error.code === 'P2002')
+            throw new AppError('username or password already taken', 409);
+        else
+            throw error;   
+    }
 });
 
 const loginController = catchAsync( async function (req, res) {
@@ -144,26 +140,23 @@ const logoutController = catchAsync( async function(req, res) {
 
 const meUpdateInfo = catchAsync(async function(req, res) {
     const Data = matchedData(req);
-
-    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
-    if (!user)
-        throw new AppError('user not found', 404);
-
-    if (Data.username) {
-        const findUserWithName = await prisma.user.findUnique({ where: { username: Data.username }});
-        if (findUserWithName && findUserWithName.id !== user.id)
-            throw new AppError('username is taken', 409);
+    if (Object.keys(Data).length === 0)
+        throw new AppError('empty body', 400);
+    try {
+        const updatedUser = await prisma.user.update({
+            where : { id: req.user.id },
+            data: Data
+        });
+        res.status(200).json({
+            status: 'success',
+            data: SafeUser(updatedUser)
+        })
+    } catch (error) {
+        if (error.code === 'P2002')
+            throw new AppError('username taken', 409);
+        else
+            throw error;
     }
-
-    const updatedUser = await prisma.user.update({
-        where : { id: user.id },
-        data: Data
-    });
-
-    res.status(200).json({
-        status: 'success',
-        data: SafeUser(updatedUser)
-    })
 });
 
 const meUpdatePassword = catchAsync(async function(req, res) {
@@ -187,28 +180,21 @@ const meUpdatePassword = catchAsync(async function(req, res) {
 
     const new_password_hash = await bcrypt.hash(Data.new_password, 10);
 
-    await prisma.user.update({
-        where: { id: user.id },
-        data: {
-            password_hash: new_password_hash
-        }
-    });
+    const current = req.signedCookies.refreshToken;
+    const currentHash = typeof current === 'string' ? hashToken(current) : null;
 
-    const hashedToken = hashToken(req.signedCookies.refreshToken);
-    const refreshToken = await prisma.refreshToken.findUnique({
-        where: {
-            token_hash: hashedToken
-        }
-    });
+    await runTransaction(async (tx) => {
+        await tx.user.update({
+            where: { id: user.id },
+            data: { password_hash: new_password_hash }
+        });
 
-    await prisma.refreshToken.deleteMany({
-        where: { 
-            user_id: user.id,
-            id: {
-                not: refreshToken.id
-            }
-        }
-    })
+        await tx.refreshToken.deleteMany({
+            where: currentHash
+                ? { user_id: user.id, token_hash: { not: currentHash } }
+                : { user_id: user.id }
+        });
+    });
 
     res.status(200).json({
         status: 'success',
@@ -225,7 +211,7 @@ const authGoogle = catchAsync(async function(request, accessToken, refreshToken,
 
     if (user) {
         if (user.deleted_at) return done(null, false);              
-        if (!profile.emails[0].verified) return done(null, false); 
+        if (!profile.emails[0].verified)return done(null, false); 
         return done(null, user);
     }
 
@@ -274,4 +260,4 @@ export {
     meUpdatePassword,
     callbackGoogle,
     authGoogle
-};
+}

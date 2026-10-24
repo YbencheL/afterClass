@@ -22,9 +22,9 @@ const registerRules = [
         .normalizeEmail(),
 
     body('username')
+        .trim()
         .isLength({ min: 3, max: 30 }).withMessage('Username must be 3-30 characters')
-        .trim(),
-
+        .matches(/^[A-Za-z0-9_]+$/).withMessage('Username can only contain letters, digits and underscore'),
     body('password')
         .isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
 ];
@@ -47,19 +47,20 @@ const passwordRules = [
 
 const infoRules = [
     body('username')
-        .isLength({ min: 3, max: 30 }).withMessage('Username must be 3-30 characters')
         .trim()
+        .isLength({ min: 3, max: 30 }).withMessage('Username must be 3-30 characters')
+        .matches(/^[A-Za-z0-9_]+$/).withMessage('Username can only contain letters, digits and underscore')
         .optional(),
 
     body('display_name')
-        .notEmpty().withMessage('Display name is required')
-        .isLength({ min: 2, max: 100 }).withMessage('Display name must be 2-100 charachters')
         .trim()
+        .isLength({ min: 2, max: 100 }).withMessage('Display name must be 2-100 charachters')
         .optional(),
 
     body('bio')
         .isLength({ max: 500 }).withMessage('bio can not exceed 500 charachters')
-        .optional()
+        .optional(),
+    
 ];
 
 router.get('/google', 
