@@ -23,7 +23,7 @@ const registerRules = [
 
     body('username')
         .trim()
-        .isLength({ min: 3, max: 30 }).withMessage('Username must be 3-30 characters')
+        .isLength({ min: 3, max: 30 }).withMessage('Username must be 3-30 characters').bail()
         .matches(/^[A-Za-z0-9_]+$/).withMessage('Username can only contain letters, digits and underscore'),
     body('password')
         .isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
@@ -48,7 +48,7 @@ const passwordRules = [
 const infoRules = [
     body('username')
         .trim()
-        .isLength({ min: 3, max: 30 }).withMessage('Username must be 3-30 characters')
+        .isLength({ min: 3, max: 30 }).withMessage('Username must be 3-30 characters').bail()
         .matches(/^[A-Za-z0-9_]+$/).withMessage('Username can only contain letters, digits and underscore')
         .optional(),
 

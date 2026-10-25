@@ -22,7 +22,7 @@ const validate2faRules = [
     body('pendingToken')
         .isString().withMessage('pendingToken must be a string').bail()
         .trim()
-        .notEmpty().withMessage('pendingToken is required').bail(),
+        .notEmpty().withMessage('pendingToken is required'),
     body('code')
         .isString().withMessage('code must be a string').bail()
         .trim()
