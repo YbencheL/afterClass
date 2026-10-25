@@ -202,39 +202,57 @@ const meUpdatePassword = catchAsync(async function(req, res) {
     })
 });
 
-const authGoogle = catchAsync(async function(request, accessToken, refreshToken, profile, done) {
-    const user = await prisma.user.findUnique({
-        where: {
-            email: profile.emails[0].value
-        },
-    });
+const authGoogle = async function (request, accessToken, refreshToken, profile, done) {
+    try {
+        const emailEntry = profile.emails && profile.emails[0];
+        if (!emailEntry || !emailEntry.verified) return done(null, false);
 
-    if (user) {
-        if (user.deleted_at) return done(null, false);              
-        if (!profile.emails[0].verified)return done(null, false); 
-        return done(null, user);
-    }
+        const Googlemail = emailEntry.value.trim().toLowerCase();
 
-    const newuser = await prisma.user.create({
-        data: {
-            username: generatedUserName(),
-            email: profile.emails[0].value,
-            display_name: profile.displayName,
-            oauth_provider: profile.provider, 
-            oauth_id: profile.id,
-            created_at: clock()       
-        },
-        select: {
-            id: true,
-            username: true,
-            email: true,
-            display_name: true,
-            oauth_provider: true,
-            created_at: true
+        const googleUser = await prisma.user.findFirst({
+            where: {
+                oauth_provider: profile.provider,
+                oauth_id: profile.id,
+            },
+        });
+
+        if (googleUser) {
+            if (googleUser.deleted_at) return done(null, false);
+            return done(null, googleUser);
         }
-    });
-    done(null, newuser);
-});
+
+        const emailOwner = await prisma.user.findUnique({
+            where: { Googlemail },
+            select: { id: true },
+        });
+        if (emailOwner) return done(null, false);
+
+        const generatedName = generatedUserName();
+        const newUser = await prisma.user.create({
+            data: {
+                username: generatedName,
+                email: Googlemail,
+                display_name: profile.displayName || generatedName,
+                oauth_provider: profile.provider,
+                oauth_id: profile.id,
+                created_at: clock(),
+            },
+            select: {
+                id: true,
+                username: true,
+                email: true,
+                display_name: true,
+                oauth_provider: true,
+                created_at: true,
+            },
+        });
+
+        return done(null, newUser);
+    } catch (err) {
+        if (err.code === 'P2002') return done(null, false);
+        return done(err);
+    }
+};
 
 const callbackGoogle = catchAsync(async (req, res) => {
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });

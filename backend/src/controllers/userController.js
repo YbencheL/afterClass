@@ -15,16 +15,13 @@ import {verifyPendingToken} from './../services/jwtService.js';
 import codes from '../utils/errorCodes.js';
 
 const generate2Fa = catchAsync(async (req, res) => {
-    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
-    if (user.two_fa_enabled)
-        throw new AppError("2FA already enabled", 409, codes.CONFLICT);
 
-    const qrCodeObj = generateSecret(user.username);
+    const qrCodeObj = generateSecret(req.user.username);
 
     const qrcodeUrl = await generateQRCode(qrCodeObj.otpauthUrl);
     
     await prisma.user.update({
-        where: { id: user.id },
+        where: { id: req.user.id },
         data: { two_fa_secret: qrCodeObj.secretBase32 }
     });
 
@@ -35,16 +32,14 @@ const generate2Fa = catchAsync(async (req, res) => {
 });
 
 const verifyQrcode = catchAsync(async (req, res) => {
-    const user = await prisma.user.findUnique({where: { id: req.user.id }});
-    const isValid = verifyCode(user.two_fa_secret, req.body.code);
+    const isValid = verifyCode(req.user.two_fa_secret, req.body.code);
     if (isValid)
     {
         await prisma.user.update({
-            where: { id: user.id },
+            where: { id: req.user.id },
             data: { two_fa_enabled: true }
         })
-    }else
-        throw new AppError('Wrong 2FA code', 400);
+    }
 
     res.status(200).json({
         status: 'success',
@@ -73,13 +68,12 @@ const verify2Fa = catchAsync(async (req, res) => {
 });
 
 const disable2Fa = catchAsync(async function(req, res) {
-    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
-    const isValid = verifyCode(user.two_fa_secret, req.body.code);
+    const isValid = verifyCode(req.user.two_fa_secret, req.body.code);
 
     if (isValid)
     {
         await prisma.user.update({
-            where: { id: user.id },
+            where: { id: req.user.id },
             data: { 
                 two_fa_enabled: false,
                 two_fa_secret: null
@@ -89,8 +83,7 @@ const disable2Fa = catchAsync(async function(req, res) {
             status: 'success',
             message: "2FA disabled"
         })
-    }else
-        throw new AppError("Wrong 2FA code", 400);
+    }
 });
 
 const findingUser = catchAsync(async function(req, res) {
