@@ -7,31 +7,28 @@ import {
         disable2Fa,
         findingUser,
 } from '../controllers/userController.js';
+import validate from './../middleware/validate.middleware.js';
 import { body } from 'express-validator';
 
 const router = express.Router();
 
 const verify2faRules = [
     body('code')
-        .isString().withMessage('code must be a string').bail()
         .trim()
         .matches(/^\d{6}$/).withMessage('code must be exactly 6 digits'),
 ];
 
 const validate2faRules = [
     body('pendingToken')
-        .isString().withMessage('pendingToken must be a string').bail()
         .trim()
         .notEmpty().withMessage('pendingToken is required'),
     body('code')
-        .isString().withMessage('code must be a string').bail()
         .trim()
         .matches(/^\d{6}$/).withMessage('code must be exactly 6 digits'),
 ];
 
 const disable2faRules = [
     body('code')
-        .isString().withMessage('code must be a string').bail()
         .trim()
         .matches(/^\d{6}$/).withMessage('code must be exactly 6 digits'),
 ];

@@ -79,8 +79,8 @@ const loginController = catchAsync( async function (req, res) {
     }
 
     const { accessToken, refreshToken } = generateToken(user.id, user.email);
-    setAuthCookies(res, { accessToken, refreshToken });
     await refreshTokenRow(refreshToken, user.id, prisma);
+    setAuthCookies(res, { accessToken, refreshToken });
     res.status(200).json(SafeUser(user));
 });
 
@@ -263,8 +263,8 @@ const callbackGoogle = catchAsync(async (req, res) => {
     }
 
     const { accessToken, refreshToken } = generateToken(user.id, user.email);
-    setAuthCookies(res, { accessToken, refreshToken });
     await refreshTokenRow(refreshToken, user.id, prisma);
+    setAuthCookies(res, { accessToken, refreshToken });
     res.redirect(process.env.FRONTEND_URL);
 });
 

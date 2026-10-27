@@ -7,12 +7,12 @@ import {
 import catchAsync from '../utils/catchAsync.js';
 import { 
     SafeUser,
-    PublicUser
+    PublicUser,
+    faLimiter
 } from '../services/userService.js';
 import { generateSecret, generateQRCode, verifyCode } from './../services/twoFactorService.js';
 import prisma from '../db.js';
 import {verifyPendingToken} from './../services/jwtService.js';
-import codes from '../utils/errorCodes.js';
 
 const generate2Fa = catchAsync(async (req, res) => {
 
@@ -59,12 +59,20 @@ const verify2Fa = catchAsync(async (req, res) => {
     const isValid = verifyCode(user.two_fa_secret, code);
     if (isValid)
     {
+        await faLimiter.delete(userId);
         const { accessToken, refreshToken } = generateToken(userId);
-        setAuthCookies(res, { accessToken, refreshToken });
         await refreshTokenRow(refreshToken, userId, prisma);
+        setAuthCookies(res, { accessToken, refreshToken });
         res.status(200).json(SafeUser(user));
     } else
+    {
+        try {
+            await faLimiter.consume(userId, 1);
+        } catch (error) {
+            throw new AppError('you\'ve exceeded the limit of 5 retrys go back after 5 mins', 401);
+        }
         throw new AppError("Wrong 2FA code", 401);
+    }
 });
 
 const disable2Fa = catchAsync(async function(req, res) {
@@ -72,6 +80,7 @@ const disable2Fa = catchAsync(async function(req, res) {
 
     if (isValid)
     {
+        await faLimiter.delete(userId);
         await prisma.user.update({
             where: { id: req.user.id },
             data: { 
@@ -83,6 +92,13 @@ const disable2Fa = catchAsync(async function(req, res) {
             status: 'success',
             message: "2FA disabled"
         })
+    }else {
+        try {
+            await faLimiter.consume(userId, 1);
+        } catch (error) {
+            throw new AppError('you\'ve exceeded the limit of 5 retrys go back after 5 mins', 401);
+        }
+        throw new AppError("Wrong 2FA code", 401);
     }
 });
 
