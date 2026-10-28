@@ -7,7 +7,11 @@ const PORT = process.env.PORT || 3000;
 
 // setting a daily interval to delete expired tokens
 const ONE_DAY = 24 * 60 * 60 * 1000;
-setInterval(deleteExpiredTokens, ONE_DAY);
+try {
+    setInterval(deleteExpiredTokens, ONE_DAY);
+} catch (error) {
+    throw error;
+}
 
 const server = app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}...`);

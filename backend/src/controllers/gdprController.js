@@ -66,7 +66,12 @@ const exportController = catchAsync(async function(req, res) {
             applications: true,
             messages: true,
             ratings: true,
-            friendships: true,
+            friendships: { include: {friend: { select:
+            { 
+                id: true,
+                username: true,
+                display_name: true
+            }}}},
             notifications: { include: {event: { select: { title: true } } } }
         }
     });

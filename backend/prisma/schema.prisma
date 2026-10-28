@@ -128,7 +128,6 @@ model Application {
   applicant_id String            @db.Uuid
   status       ApplicationStatus @default(pending)
   created_at   DateTime          @default(now()) @db.Timestamptz(6)
-  updated_at   DateTime          @default(now()) @db.Timestamptz(6)
 
   event     Event @relation(fields: [event_id], references: [id])
   applicant User  @relation(fields: [applicant_id], references: [id])

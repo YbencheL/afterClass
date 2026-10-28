@@ -25,7 +25,6 @@ function GdprEvent(event) {
         starts_at: event.starts_at,
         ends_at: event.ends_at,
         created_at: event.created_at,
-        updated_at: event.updated_at
     };
 }
 
@@ -34,9 +33,7 @@ function GdprApplication(application) {
         id: application.id,
         event_id: application.event_id,
         status: application.status,
-        note: application.note,
         created_at: application.created_at,
-        updated_at: application.updated_at
     };
 }
 
