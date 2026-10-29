@@ -37,7 +37,7 @@ export const setAvatarUrl = async function(userId, url) {
     });
 }
 
-export const faLimiter = new RateLimiterMemory({
+export const rateLimiter = new RateLimiterMemory({
   points: 5,        
   duration: 60 * 60,    
   blockDuration: 5 * 60,

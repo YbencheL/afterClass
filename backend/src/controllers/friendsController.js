@@ -79,7 +79,7 @@ const friendsController = catchAsync(async function(req, res) {
     res.status(200).json({
         status: 'success',
         data: myFriends
-    })
+    });
 });
 
 const friendsInviteController = catchAsync(async function(req, res) {

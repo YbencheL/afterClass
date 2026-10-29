@@ -8,7 +8,7 @@ import catchAsync from '../utils/catchAsync.js';
 import { 
     SafeUser,
     PublicUser,
-    faLimiter
+    rateLimiter
 } from '../services/userService.js';
 import { generateSecret, generateQRCode, verifyCode } from './../services/twoFactorService.js';
 import prisma from '../db.js';
@@ -59,7 +59,7 @@ const verify2Fa = catchAsync(async (req, res) => {
     const isValid = verifyCode(user.two_fa_secret, code);
     if (isValid)
     {
-        await faLimiter.delete(userId);
+        await rateLimiter.delete(userId);
         const { accessToken, refreshToken } = generateToken(userId);
         await refreshTokenRow(refreshToken, userId, prisma);
         setAuthCookies(res, { accessToken, refreshToken });
@@ -67,7 +67,7 @@ const verify2Fa = catchAsync(async (req, res) => {
     } else
     {
         try {
-            await faLimiter.consume(userId, 1);
+            await rateLimiter.consume(userId, 1);
         } catch (error) {
             throw new AppError('you\'ve exceeded the limit of 5 retrys go back after 5 mins', 401);
         }
@@ -80,7 +80,7 @@ const disable2Fa = catchAsync(async function(req, res) {
 
     if (isValid)
     {
-        await faLimiter.delete(userId);
+        await rateLimiter.delete(userId);
         await prisma.user.update({
             where: { id: req.user.id },
             data: { 
@@ -94,7 +94,7 @@ const disable2Fa = catchAsync(async function(req, res) {
         })
     }else {
         try {
-            await faLimiter.consume(userId, 1);
+            await rateLimiter.consume(userId, 1);
         } catch (error) {
             throw new AppError('you\'ve exceeded the limit of 5 retrys go back after 5 mins', 401);
         }
