@@ -3,10 +3,11 @@ import { requireAuth  } from "../middleware/auth.middleware.js";
 import { 
     addFriendController,
     DeleteFirendController,
-    friendsController
+    friendsController,
+    friendsInviteController
 } from "../controllers/friendsController.js"
 import validate from "../middleware/validate.middleware.js";
-import { param } from "express-validator";
+import { param, body } from "express-validator";
 
 const router = express.Router();
 
@@ -15,10 +16,20 @@ const friendsRule = [
         .isUUID().withMessage('The friend id must be written as a UUID')
 ]
 
+const invitesRule = [
+    param('userId')
+        .isUUID().withMessage('The friend id must be written as a UUID'),
+    body('eventId')
+        .notEmpty().withMessage('The event id is messing').bail()
+        .isUUID().withMessage('The event id must be a UUID')
+]
+
 router.post('/:userId', requireAuth, friendsRule, validate, addFriendController);
 
 router.delete('/:userId', requireAuth, friendsRule, validate, DeleteFirendController);
 
 router.get('/', requireAuth, friendsController);
+
+router.post('/:userId/invite', requireAuth, invitesRule, validate, friendsInviteController);
 
 export default router;
