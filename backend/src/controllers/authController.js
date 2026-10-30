@@ -7,7 +7,7 @@ import {
     generatePendingToken
 } from '../services/jwtService.js';
 import catchAsync from '../utils/catchAsync.js';
-import { SafeUser,
+import { rateLimiter, SafeUser,
 } from '../services/userService.js';
 import { refreshTokenRow, deleteRefreshTokenRow } from './../services/authService.js';
 import prisma from '../db.js';
@@ -17,7 +17,7 @@ import {hashToken} from './../services/authService.js';
 import {runTransaction} from './../utils/transaction.js';
 import {generatedUserName} from './../utils/generatedNameNum.js';
 import { matchedData } from 'express-validator';
-import { empty } from '@prisma/client/runtime/client';
+import failLimit from '../utils/failLimit.js';
 
 const registerController = catchAsync(async function (req, res) {
     const Data = matchedData(req);
@@ -69,8 +69,9 @@ const loginController = catchAsync( async function (req, res) {
 
     const isMatch = await bcrypt.compare(Data.password, user.password_hash);
     if (!isMatch)
-        throw new AppError('Bad email or password', 401);
+        await failLimit(user.id, 'Bad email or password');
 
+    rateLimiter.delete(user.id);
     
     if (user.two_fa_enabled)
     {
@@ -172,7 +173,9 @@ const meUpdatePassword = catchAsync(async function(req, res) {
     
     const isMatch = await bcrypt.compare(Data.current_password, user.password_hash);
     if (!isMatch)
-        throw new AppError('wrong password', 401);
+        await failLimit(user.id, 'Wrong password')
+
+    rateLimiter.delete(user.id);
 
     const newMatch = await bcrypt.compare(Data.new_password, user.password_hash);
     if (newMatch)

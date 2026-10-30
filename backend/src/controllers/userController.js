@@ -13,6 +13,7 @@ import {
 import { generateSecret, generateQRCode, verifyCode } from './../services/twoFactorService.js';
 import prisma from '../db.js';
 import {verifyPendingToken} from './../services/jwtService.js';
+import failLimit from './../utils/failLimit.js';
 
 const generate2Fa = catchAsync(async (req, res) => {
 
@@ -65,14 +66,7 @@ const verify2Fa = catchAsync(async (req, res) => {
         setAuthCookies(res, { accessToken, refreshToken });
         res.status(200).json(SafeUser(user));
     } else
-    {
-        try {
-            await rateLimiter.consume(userId, 1);
-        } catch (error) {
-            throw new AppError('you\'ve exceeded the limit of 5 retrys go back after 5 mins', 401);
-        }
-        throw new AppError("Wrong 2FA code", 401);
-    }
+        await failLimit(userId, 'Wrong 2fa code');
 });
 
 const disable2Fa = catchAsync(async function(req, res) {
@@ -92,14 +86,8 @@ const disable2Fa = catchAsync(async function(req, res) {
             status: 'success',
             message: "2FA disabled"
         })
-    }else {
-        try {
-            await rateLimiter.consume(userId, 1);
-        } catch (error) {
-            throw new AppError('you\'ve exceeded the limit of 5 retrys go back after 5 mins', 401);
-        }
-        throw new AppError("Wrong 2FA code", 401);
-    }
+    }else
+        await failLimit(userId, 'Wrong 2fa code');
 });
 
 const findingUser = catchAsync(async function(req, res) {

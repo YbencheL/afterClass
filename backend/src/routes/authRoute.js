@@ -26,7 +26,7 @@ const registerRules = [
         .isLength({ min: 3, max: 30 }).withMessage('Username must be 3-30 characters').bail()
         .matches(/^[A-Za-z0-9_]+$/).withMessage('Username can only contain letters, digits and underscore'),
     body('password')
-        .isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
+        .isLength({ min: 8, max: 128 }).withMessage('Password must be at least 8 characters'),
 ];
 
 const loginRules = [
@@ -35,7 +35,8 @@ const loginRules = [
         .normalizeEmail(),
 
     body('password')
-        .notEmpty().withMessage('missing password')
+        .notEmpty().withMessage('missing password').bail()
+        .isLength({ min: 8, max: 128 }).withMessage('Password must be at leat 8 charachters')
 ];
 
 const passwordRules = [
