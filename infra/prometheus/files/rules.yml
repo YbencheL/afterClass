@@ -1,6 +1,0 @@
-groups:
-  - name: alert if target is down
-    rules:
-      - alert: TargetDown
-        expr: up == 0
-        for: 40s
