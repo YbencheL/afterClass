@@ -234,7 +234,7 @@ const authGoogle = async function (request, accessToken, refreshToken, profile, 
         }
 
         const emailOwner = await prisma.user.findUnique({
-            where: { Googlemail },
+            where: { email: Googlemail },
             select: { id: true },
         });
         if (emailOwner) return done(null, false);
