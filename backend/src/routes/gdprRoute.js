@@ -8,15 +8,19 @@ const router = express.Router();
 
 const deleteRules = [
     body('password')
-        .isLength({ min: 8, max: 128 }).withMessage('Password must be at least 8 charachters')
-        .optional(),
+        .optional()
+        .isString()
+        .isLength({ min: 8, max: 128 }),
     body('code')
+        .optional()
+        .isString()
         .trim()
-        .matches(/^\d{6}$/).withMessage('code must be exactly 6 digits')
-]
+        .matches(/^\d{6}$/)
+        .withMessage('code must be exactly 6 digits'),
+];
 
 router.get('/export', requireAuth, exportController);
 
-router.delete('/delete', requireAuth, deleteController, validate, deleteController);
+router.delete('/delete', requireAuth, deleteRules, validate, deleteController);
 
 export default router;

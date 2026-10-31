@@ -33,13 +33,6 @@ const disable2faRules = [
         .matches(/^\d{6}$/).withMessage('code must be exactly 6 digits'),
 ];
 
-router.get('/ping', (req, res) => {
-    res.status(200).json({
-        status: 'success',
-        ok: true
-    });
-});
-
 router.get('/2fa/setup', requireAuth, generate2Fa);
 
 router.post('/2fa/verify', requireAuth, verify2faRules, validate, verifyQrcode);

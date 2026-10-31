@@ -13,23 +13,33 @@ import {
 import {runTransaction, lockRow} from './../utils/transaction.js';
 import clock from './../utils/clock.js';
 import { matchedData } from 'express-validator';
-import failLimit from '../utils/failLimit.js';
+import { passwordFailLimit, twoFaFailLimit } from '../utils/failLimit.js';
+import { passwordRateLimiter, twoFaRateLimiter } from '../services/userService.js';
+import bcrypt from 'bcrypt';
+import { verifyCode } from '../services/twoFactorService.js';
 
 const deleteController = catchAsync(async function(req, res) {
     const Data = matchedData(req);
     const user = req.user;
     if (user.password_hash)
     {
+        if (!Data.password)
+            throw new AppError('password is required', 400);
+        await passwordFailLimit(user.id);
         const isMatch = await bcrypt.compare(Data.password, user.password_hash);
         if (!isMatch)
-            throw new AppError('Bad email or password', 401);
+            throw new AppError('password is incorrect', 401);
     }
+    await passwordRateLimiter.delete(user.id);
     if (user.two_fa_enabled)
     {
-        const isValid = verifyCode(user.two_fa_secret, code);
+        if (!Data.code)
+            throw new AppError('password is required', 400);
+        await twoFaFailLimit(user.id);
+        const isValid = verifyCode(user.two_fa_secret, Data.code);
         if (!isValid)
-            await failLimit(user.id);
-        await rateLimiter.delete(user.id);
+            throw new AppError('Wrong 2FA code', 401);
+        await twoFaRateLimiter.delete(user.id);
     }
 
     await runTransaction(async (tx) => {

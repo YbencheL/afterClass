@@ -1,5 +1,4 @@
 import cookieParser from 'cookie-parser';
-import cookie from 'cookie';
 import {
     verifyAccessToken,
 } from '../services/jwtService.js';

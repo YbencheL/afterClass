@@ -8,12 +8,12 @@ import catchAsync from '../utils/catchAsync.js';
 import { 
     SafeUser,
     PublicUser,
-    rateLimiter
+    twoFaRateLimiter
 } from '../services/userService.js';
 import { generateSecret, generateQRCode, verifyCode } from './../services/twoFactorService.js';
 import prisma from '../db.js';
 import {verifyPendingToken} from './../services/jwtService.js';
-import failLimit from './../utils/failLimit.js';
+import { twoFaFailLimit } from './../utils/failLimit.js';
 
 const generate2Fa = catchAsync(async (req, res) => {
 
@@ -40,7 +40,8 @@ const verifyQrcode = catchAsync(async (req, res) => {
             where: { id: req.user.id },
             data: { two_fa_enabled: true }
         })
-    }
+    }else
+        throw new AppError('Wrong 2FA code', 409);
 
     res.status(200).json({
         status: 'success',
@@ -57,24 +58,26 @@ const verify2Fa = catchAsync(async (req, res) => {
     if (!user || user.deleted_at || !user.two_fa_enabled || !user.two_fa_secret)
         throw new AppError('Invalid code or session', 401);
 
+    await twoFaFailLimit(userId);
     const isValid = verifyCode(user.two_fa_secret, code);
     if (isValid)
     {
-        await rateLimiter.delete(userId);
+        await twoFaRateLimiter.delete(userId);
         const { accessToken, refreshToken } = generateToken(userId);
         await refreshTokenRow(refreshToken, userId, prisma);
         setAuthCookies(res, { accessToken, refreshToken });
         res.status(200).json(SafeUser(user));
     } else
-        await failLimit(userId, 'Wrong 2fa code');
+        throw new AppError('Wrong 2FA code', 401);
 });
 
 const disable2Fa = catchAsync(async function(req, res) {
+    await twoFaFailLimit(userId);
     const isValid = verifyCode(req.user.two_fa_secret, req.body.code);
 
     if (isValid)
     {
-        await rateLimiter.delete(userId);
+        await twoFaRateLimiter.delete(userId);
         await prisma.user.update({
             where: { id: req.user.id },
             data: { 
@@ -86,8 +89,8 @@ const disable2Fa = catchAsync(async function(req, res) {
             status: 'success',
             message: "2FA disabled"
         })
-    }else
-        await failLimit(userId, 'Wrong 2fa code');
+    } else
+        throw new AppError('Wrong 2FA code', 401);
 });
 
 const findingUser = catchAsync(async function(req, res) {
