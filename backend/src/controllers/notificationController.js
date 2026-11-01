@@ -38,13 +38,16 @@ const unreadNotifController = catchAsync(async (req, res) => {
 });
 
 const notifReadController = catchAsync(async (req, res) => {
-    await prisma.notification.updateMany({
+    const { count } = await prisma.notification.updateMany({
         where: {
             id: req.params.id,
             user_id: req.user.id
         },
         data: { is_read: true }
     });
+
+    if (count === 0)
+        throw new AppError('Notification not found', 404, codes.NOT_FOUND);
 
     res.status(200).json({
         status: "success",
@@ -53,13 +56,16 @@ const notifReadController = catchAsync(async (req, res) => {
 });
 
 const notifReadAllController = catchAsync(async (req, res) => {
-    await prisma.notification.updateMany({
+    const { count } = await prisma.notification.updateMany({
         where: {
             user_id: req.user.id,
             is_read: false
         },
         data: { is_read: true }
     });
+
+    if (count === 0)
+        throw new AppError('No unread notifications found', 404, codes.NOT_FOUND);
 
     res.status(200).json({
     status: "success",
