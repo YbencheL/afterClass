@@ -9,7 +9,7 @@ import prisma from '../db.js';
 import {
     GdprExport,
     GdprDeletedUserData
-} from './../dto/gdprfunctionDto.js';
+} from '../dto/gdprfunctionsDto.js';
 import {runTransaction, lockRow} from './../utils/transaction.js';
 import clock from './../utils/clock.js';
 import { matchedData } from 'express-validator';

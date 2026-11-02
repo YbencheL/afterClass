@@ -1,4 +1,4 @@
-import {GdprNotification} from '../dto/gdprfunctionDto.js';
+import {GdprNotification} from '../dto/gdprfunctionsDto.js';
 
 const createNotification = async function(tx, type, eventId, userId) {
     const row = await tx.notification.create({

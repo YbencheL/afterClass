@@ -2,7 +2,7 @@ import prisma from '../db.js';
 import catchAsync from '../utils/catchAsync.js';
 import codes from '../utils/errorCodes.js';
 import AppError from './../utils/AppError.js';
-import {GdprNotification} from './../dto/gdprfunctionDto.js'
+import {GdprNotification} from '../dto/gdprfunctionsDto.js'
 
 const notificationsController = catchAsync(async (req, res) => {
     const notifications = await prisma.notification.findMany({
