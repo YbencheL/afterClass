@@ -20,6 +20,7 @@ const invitesRule = [
     param('userId')
         .isUUID().withMessage('The friend id must be written as a UUID'),
     body('eventId')
+        .isString().withMessage('Only a string is valid').bail()
         .notEmpty().withMessage('The event id is messing').bail()
         .isUUID().withMessage('The event id must be a UUID')
 ]

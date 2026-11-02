@@ -9,7 +9,7 @@ import prisma from '../db.js';
 import {
     GdprExport,
     GdprDeletedUserData
-} from './../dto/gdprfunctionDto.js';
+} from '../dto/gdprfunctionsDto.js';
 import {runTransaction, lockRow} from './../utils/transaction.js';
 import clock from './../utils/clock.js';
 import { matchedData } from 'express-validator';
@@ -34,7 +34,7 @@ const deleteController = catchAsync(async function(req, res) {
     if (user.two_fa_enabled)
     {
         if (!Data.code)
-            throw new AppError('password is required', 400);
+            throw new AppError('2FA code is required', 400);
         await twoFaFailLimit(user.id);
         const isValid = verifyCode(user.two_fa_secret, Data.code);
         if (!isValid)
@@ -42,8 +42,17 @@ const deleteController = catchAsync(async function(req, res) {
         await twoFaRateLimiter.delete(user.id);
     }
 
+    // until khona ygad delete avatar function
+    const avatarUrl = user.avatar_url;
+    
     await runTransaction(async (tx) => {
-        await lockRow(tx, 'users', user.id)
+        await lockRow(tx, 'users', user.id);
+        const fresh = await tx.user.findUnique({
+            where: { id: user.id },
+            select: { deleted_at: true },
+        });
+        if (!fresh || fresh.deleted_at)
+            throw new AppError('User not found', 404);
         await tx.user.update({
             where: {id: user.id },
             data: GdprDeletedUserData(generatedNumbers(), clock())

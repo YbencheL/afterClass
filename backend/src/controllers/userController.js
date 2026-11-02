@@ -17,8 +17,10 @@ import { twoFaFailLimit } from './../utils/failLimit.js';
 
 const generate2Fa = catchAsync(async (req, res) => {
 
-    const qrCodeObj = generateSecret(req.user.username);
+    if (req.user.two_fa_enabled)
+        throw new AppError('2FA already enabled', 409);
 
+    const qrCodeObj = generateSecret(req.user.username);
     const qrcodeUrl = await generateQRCode(qrCodeObj.otpauthUrl);
     
     await prisma.user.update({
@@ -35,6 +37,8 @@ const generate2Fa = catchAsync(async (req, res) => {
 const verifyQrcode = catchAsync(async (req, res) => {
     if (req.user.two_fa_enabled)
         throw new AppError('2FA already enabled', 409);
+    if (!req.user.two_fa_secret)
+        throw new AppError('2FA secret is not found', 400);
     const isValid = verifyCode(req.user.two_fa_secret, req.body.code);
     if (isValid)
     {
@@ -52,14 +56,10 @@ const verifyQrcode = catchAsync(async (req, res) => {
 });
 
 const verify2Fa = catchAsync(async (req, res) => {
-    if (!req.user.two_fa_secret)
-        throw new AppError('2FA is not enabled', 409);
-    if (!req.user.two_fa_secret)
-        throw new AppError('2FA secret is not found', 400);
     const pendingToken = req.body.pendingToken;
     const code = req.body.code;
     const userId = verifyPendingToken(pendingToken);
-
+    
     const user = await prisma.user.findUnique({where: { id: userId }});
     if (!user || user.deleted_at || !user.two_fa_enabled || !user.two_fa_secret)
         throw new AppError('Invalid code or session', 401);

@@ -193,7 +193,7 @@ const meUpdatePassword = catchAsync(async function(req, res) {
     const new_password_hash = await bcrypt.hash(Data.new_password, 10);
 
     const current = req.signedCookies.refreshToken;
-    const currentHash = hashToken(current);
+    const currentHash = !current ? null : hashToken(current);
 
     await runTransaction(async (tx) => {
         await tx.user.update({

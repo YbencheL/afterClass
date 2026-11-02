@@ -21,6 +21,6 @@ const deleteRules = [
 
 router.get('/export', requireAuth, exportController);
 
-router.delete('/delete', requireAuth, deleteRules, validate, deleteController);
+router.post('/delete', requireAuth, deleteRules, validate, deleteController);
 
 export default router;

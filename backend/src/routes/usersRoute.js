@@ -14,21 +14,25 @@ const router = express.Router();
 
 const verify2faRules = [
     body('code')
+        .isString().withMessage('Only a string is valid').bail()
         .trim()
         .matches(/^\d{6}$/).withMessage('code must be exactly 6 digits'),
 ];
 
 const validate2faRules = [
     body('pendingToken')
+        .isString().withMessage('Only a string is valid').bail()
         .trim()
         .notEmpty().withMessage('pendingToken is required'),
     body('code')
+        .isString().withMessage('Only a string is valid').bail()
         .trim()
         .matches(/^\d{6}$/).withMessage('code must be exactly 6 digits'),
 ];
 
 const disable2faRules = [
     body('code')
+        .isString().withMessage('Only a string is valid').bail()
         .trim()
         .matches(/^\d{6}$/).withMessage('code must be exactly 6 digits'),
 ];
