@@ -27,17 +27,12 @@ const deleteRefreshTokenRow = async function(refreshToken, tx) {
     if (!refreshToken)
         return ;
     const hashedRefreshToken = hashToken(refreshToken);
-    try {
-        const { count }  = await tx.refreshToken.deleteMany({
-            where: {
-                token_hash: hashedRefreshToken 
-            }
-        });
-        if (count === 0)
-            throw new AppError('invalid refresh token', 401);
-    } catch (error) {
-        throw new AppError('failed to delete refresh token', 500);
-    }
+    const { count }  = await tx.refreshToken.deleteMany({
+        where: {
+            token_hash: hashedRefreshToken 
+        }
+    });
+    return count;
 }
 
 const deleteExpiredTokens = async function() {

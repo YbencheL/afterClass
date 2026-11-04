@@ -18,6 +18,7 @@ const router = express.Router();
 
 const registerRules = [
     body('email')
+        .isString().withMessage('Only a string is valid').bail()
         .isEmail().withMessage('Must be a valid email address')
         .normalizeEmail(),
 
@@ -26,23 +27,28 @@ const registerRules = [
         .isLength({ min: 3, max: 30 }).withMessage('Username must be 3-30 characters').bail()
         .matches(/^[A-Za-z0-9_]+$/).withMessage('Username can only contain letters, digits and underscore'),
     body('password')
+        .isString().withMessage('Only a string is valid').bail()
         .isLength({ min: 8, max: 128 }).withMessage('Password must be at least 8 characters'),
 ];
 
 const loginRules = [
     body('email')
+        .isString().withMessage('Only a string is valid').bail()
         .isEmail().withMessage('Must be a valid email address')
         .normalizeEmail(),
 
     body('password')
+        .isString().withMessage('Only a string is valid').bail()
         .notEmpty().withMessage('missing password').bail()
         .isLength({ min: 8, max: 128 }).withMessage('Password must be at leat 8 charachters')
 ];
 
 const passwordRules = [
     body('new_password')
+        .isString().withMessage('Only a string is valid').bail()
         .isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
     body('current_password')
+        .isString().withMessage('Only a string is valid').bail()
         .notEmpty().withMessage('missing current password')
 ];
 
@@ -59,6 +65,7 @@ const infoRules = [
         .optional(),
 
     body('bio')
+        .isString().withMessage('Only a string is valid').bail()
         .isLength({ max: 500 }).withMessage('bio can not exceed 500 charachters')
         .optional(),
     

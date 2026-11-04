@@ -7,7 +7,9 @@ import {
     generatePendingToken
 } from '../services/jwtService.js';
 import catchAsync from '../utils/catchAsync.js';
-import { rateLimiter, SafeUser,
+import { 
+    SafeUser,
+    passwordRateLimiter,
 } from '../services/userService.js';
 import { refreshTokenRow, deleteRefreshTokenRow } from './../services/authService.js';
 import prisma from '../db.js';
@@ -17,7 +19,9 @@ import {hashToken} from './../services/authService.js';
 import {runTransaction} from './../utils/transaction.js';
 import {generatedUserName} from './../utils/generatedNameNum.js';
 import { matchedData } from 'express-validator';
-import failLimit from '../utils/failLimit.js';
+import {
+    passwordFailLimit
+} from '../utils/failLimit.js';
 
 const registerController = catchAsync(async function (req, res) {
     const Data = matchedData(req);
@@ -67,11 +71,13 @@ const loginController = catchAsync( async function (req, res) {
     if (!user || user.deleted_at || !user.password_hash)
         throw new AppError('Bad email or password', 401);
 
+
+    await passwordFailLimit(user.id);
     const isMatch = await bcrypt.compare(Data.password, user.password_hash);
     if (!isMatch)
-        await failLimit(user.id, 'Bad email or password');
+        throw new AppError('Bad email or password', 401);
 
-    rateLimiter.delete(user.id);
+    await passwordRateLimiter.delete(user.id);
     
     if (user.two_fa_enabled)
     {
@@ -116,7 +122,9 @@ const refreshController = catchAsync(async function (req, res) {
     const { accessToken, refreshToken } = generateToken(req.user.id, req.user.email);
     
     await runTransaction(async (tx) => {
-        await deleteRefreshTokenRow(req.signedCookies.refreshToken, tx);
+        const removed = await deleteRefreshTokenRow(req.signedCookies.refreshToken, tx);
+        if (!removed)
+            throw new AppError('invalid or expired session', 401);
         await refreshTokenRow(refreshToken, req.user.id, tx);
     })
     setAuthCookies(res, { accessToken, refreshToken });
@@ -171,11 +179,12 @@ const meUpdatePassword = catchAsync(async function(req, res) {
     if (!Data.new_password)
         throw new AppError('new_password field is empty', 400);
     
+    await passwordFailLimit(user.id)
     const isMatch = await bcrypt.compare(Data.current_password, user.password_hash);
     if (!isMatch)
-        await failLimit(user.id, 'Wrong password')
+        throw new AppError('current password is incorrect', 401);
 
-    rateLimiter.delete(user.id);
+    await passwordRateLimiter.delete(user.id);
 
     const newMatch = await bcrypt.compare(Data.new_password, user.password_hash);
     if (newMatch)
@@ -184,7 +193,7 @@ const meUpdatePassword = catchAsync(async function(req, res) {
     const new_password_hash = await bcrypt.hash(Data.new_password, 10);
 
     const current = req.signedCookies.refreshToken;
-    const currentHash = typeof current === 'string' ? hashToken(current) : null;
+    const currentHash = !current ? null : hashToken(current);
 
     await runTransaction(async (tx) => {
         await tx.user.update({

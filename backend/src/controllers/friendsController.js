@@ -84,7 +84,7 @@ const friendsController = catchAsync(async function(req, res) {
 
 const friendsInviteController = catchAsync(async function(req, res) {
     const friendId = req.params.userId;
-    const eventId = req .body.eventId;
+    const eventId = req.body.eventId;
     const userId = req.user.id;
 
     const notifVal = await runTransaction(async (tx) => {
@@ -110,7 +110,7 @@ const friendsInviteController = catchAsync(async function(req, res) {
         });
         if (!event)
             throw new AppError('event not found', 404);
-        if (event.status !== EventStatus.open || event.starts_at >= clock())
+        if (event.status !== EventStatus.open || event.starts_at <= clock())
             throw new AppError('event is not open', 409, codes.EVENT_NOT_OPEN);
         const notif = await tx.notification.findFirst({
             where: {
@@ -126,13 +126,13 @@ const friendsInviteController = catchAsync(async function(req, res) {
     });
     if (notifVal)
     {
-        res.status(201).json({
+        res.status(200).json({
             status: 'success',
             message: 'invite sent'
         });
     }else
     {
-        res.status(201).json({
+        res.status(200).json({
             status: 'success',
             message: 'invite already sent'
         });

@@ -37,8 +37,14 @@ export const setAvatarUrl = async function(userId, url) {
     });
 }
 
-export const rateLimiter = new RateLimiterMemory({
+export const passwordRateLimiter = new RateLimiterMemory({
   points: 5,        
+  duration: 60 * 60,    
+  blockDuration: 5 * 60,
+});
+
+export const twoFaRateLimiter = new RateLimiterMemory({
+  points: 6,
   duration: 60 * 60,    
   blockDuration: 5 * 60,
 });
