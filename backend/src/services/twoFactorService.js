@@ -24,10 +24,10 @@ const generateQRCode = async function(otpauthUrl) {
 
 const verifyCode = function(secret, code) {
     const isTokenValid = speakeasy.totp.verify({
-    secret: secret,
-    encoding: 'base32',
-    token: code,
-    window: 1
+        secret: secret,
+        encoding: 'base32',
+        token: code,
+        window: 1
     });
 
     if (isTokenValid)

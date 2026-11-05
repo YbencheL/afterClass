@@ -29,8 +29,8 @@ const deleteController = catchAsync(async function(req, res) {
         const isMatch = await bcrypt.compare(Data.password, user.password_hash);
         if (!isMatch)
             throw new AppError('password is incorrect', 401);
+        await passwordRateLimiter.delete(user.id);
     }
-    await passwordRateLimiter.delete(user.id);
     if (user.two_fa_enabled)
     {
         if (!Data.code)

@@ -56,7 +56,7 @@ const registerController = catchAsync(async function (req, res) {
         if (error.code === 'P2002')
             throw new AppError('username or password already taken', 409);
         else
-            throw error;   
+            throw error;
     }
 });
 
@@ -70,7 +70,6 @@ const loginController = catchAsync( async function (req, res) {
     
     if (!user || user.deleted_at || !user.password_hash)
         throw new AppError('Bad email or password', 401);
-
 
     await passwordFailLimit(user.id);
     const isMatch = await bcrypt.compare(Data.password, user.password_hash);
