@@ -1,9 +1,0 @@
-# POST http://localhost:3000/api/users/login
-# Content-Type: application/json
-
-# {
-#     "email": "yass@mail.com",
-#     "password": "12345678"
-# }
-
-GET http://localhost:3000/api/users/me

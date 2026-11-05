@@ -4,3 +4,4 @@ MODULES.md
 /infra/secrets/*
 /generated/prisma
 .env
+.devcontainer
