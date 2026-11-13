@@ -1,4 +1,5 @@
 import prisma from '../db.js';
+import { RateLimiterMemory } from 'rate-limiter-flexible'
 
 export const SafeUser = function(user) {
     return {
@@ -35,3 +36,15 @@ export const setAvatarUrl = async function(userId, url) {
         }
     });
 }
+
+export const passwordRateLimiter = new RateLimiterMemory({
+  points: 5,        
+  duration: 60 * 60,    
+  blockDuration: 5 * 60,
+});
+
+export const twoFaRateLimiter = new RateLimiterMemory({
+  points: 6,
+  duration: 60 * 60,    
+  blockDuration: 5 * 60,
+});

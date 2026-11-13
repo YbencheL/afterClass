@@ -14,6 +14,7 @@ datasource db {
 enum EventStatus {
   open
   locked
+  passed
   cancelled
 }
 
@@ -38,6 +39,7 @@ enum NotificationType {
   cancelled
   edited
   kicked
+  invited
 }
 
 model User {
@@ -107,7 +109,6 @@ model Event {
   starts_at       DateTime    @db.Timestamptz(6)
   ends_at         DateTime    @db.Timestamptz(6)
   created_at      DateTime    @default(now()) @db.Timestamptz(6)
-  updated_at      DateTime    @default(now()) @db.Timestamptz(6)
 
   creator       User           @relation(fields: [creator_id], references: [id])
   applications  Application[]
@@ -126,9 +127,7 @@ model Application {
   event_id     String            @db.Uuid
   applicant_id String            @db.Uuid
   status       ApplicationStatus @default(pending)
-  note         String?           @db.VarChar(300)
   created_at   DateTime          @default(now()) @db.Timestamptz(6)
-  updated_at   DateTime          @default(now()) @db.Timestamptz(6)
 
   event     Event @relation(fields: [event_id], references: [id])
   applicant User  @relation(fields: [applicant_id], references: [id])

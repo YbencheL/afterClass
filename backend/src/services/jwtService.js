@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import AppError from '../utils/AppError.js';
 import crypto from "crypto";
+import { refreshTokenRow } from "./authService.js";
 
 const ALGORITHM = 'HS256';
 
@@ -102,6 +103,12 @@ const verifyPendingToken = (token) => {
     }
 }
 
+const creatingTokens = async(user, client, res) => {
+    const { accessToken, refreshToken } = generateToken(user.id);
+    await refreshTokenRow(refreshToken, user.id, client);
+    setAuthCookies(res, { accessToken, refreshToken });
+};
+
 export {
     generateToken,
     verifyAccessToken,
@@ -109,5 +116,6 @@ export {
     setAuthCookies,
     clearTokenCookie,
     verifyPendingToken,
-    generatePendingToken
+    generatePendingToken,
+    creatingTokens
 };

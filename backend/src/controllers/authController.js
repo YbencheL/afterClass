@@ -4,10 +4,13 @@ import {
     verifyRefreshToken,
     setAuthCookies,
     clearTokenCookie,   
-    generatePendingToken
+    generatePendingToken,
+    creatingTokens
 } from '../services/jwtService.js';
 import catchAsync from '../utils/catchAsync.js';
-import { SafeUser,
+import { 
+    SafeUser,
+    passwordRateLimiter,
 } from '../services/userService.js';
 import { refreshTokenRow, deleteRefreshTokenRow } from './../services/authService.js';
 import prisma from '../db.js';
@@ -17,47 +20,46 @@ import {hashToken} from './../services/authService.js';
 import {runTransaction} from './../utils/transaction.js';
 import {generatedUserName} from './../utils/generatedNameNum.js';
 import { matchedData } from 'express-validator';
+import {
+    passwordFailLimit
+} from '../utils/failLimit.js';
 
 const registerController = catchAsync(async function (req, res) {
     const Data = matchedData(req);
-    const user = await prisma.user.findMany({
-        where: {
-            OR: [
-                { username: Data.username },
-                { email: Data.email },
-            ],
-        },
-    });
-
-    if(user.length !== 0)
-        throw new AppError('username or password already exists', 409);
 
     const hashedPassword = await bcrypt.hash(Data.password, 10);
 
-    const newuser = await prisma.user.create({
-        data: {
-            username: Data.username,
-            email: Data.email,
-            password_hash: hashedPassword,
-            display_name: Data.display_name,
-            created_at: clock()
-        },
-        select: {
-            id: true,
-            username: true,
-            email: true,
-            display_name: true,
-            created_at: true
-        }
-    });
-
-    res.status(201).json({
-        status: "success",
-        message: "user has been created successfully",
-        data: {
-            user: newuser 
-        }
-    });
+    try {
+        const newuser = await prisma.user.create({
+            data: {
+                username: Data.username,
+                email: Data.email,
+                password_hash: hashedPassword,
+                display_name: generatedUserName(),
+                created_at: clock()
+            },
+            select: {
+                id: true,
+                username: true,
+                email: true,
+                display_name: true,
+                created_at: true
+            }
+        });
+        await creatingTokens(newuser, prisma, res);
+        res.status(201).json({
+            status: "success",
+            message: "user has been created successfully",
+            data: {
+                user: newuser 
+            }
+        });
+    } catch (error) {
+        if (error.code === 'P2002')
+            throw new AppError('username or password already taken', 409);
+        else
+            throw error;
+    }
 });
 
 const loginController = catchAsync( async function (req, res) {
@@ -71,10 +73,12 @@ const loginController = catchAsync( async function (req, res) {
     if (!user || user.deleted_at || !user.password_hash)
         throw new AppError('Bad email or password', 401);
 
+    await passwordFailLimit(user.id);
     const isMatch = await bcrypt.compare(Data.password, user.password_hash);
     if (!isMatch)
         throw new AppError('Bad email or password', 401);
 
+    await passwordRateLimiter.delete(user.id);
     
     if (user.two_fa_enabled)
     {
@@ -82,9 +86,7 @@ const loginController = catchAsync( async function (req, res) {
         return res.status(200).json({ two_fa_enabled: true, pendingToken: pendToken });
     }
 
-    const { accessToken, refreshToken } = generateToken(user.id, user.email);
-    setAuthCookies(res, { accessToken, refreshToken });
-    await refreshTokenRow(refreshToken, user.id, prisma);
+    await creatingTokens(user, prisma, res);
     res.status(200).json(SafeUser(user));
 });
 
@@ -116,10 +118,12 @@ const refreshController = catchAsync(async function (req, res) {
         throw new AppError('invalid or expired session', 401);
 
     clearTokenCookie(req, res);
-    const { accessToken, refreshToken } = generateToken(req.user.id, req.user.email);
+    const { accessToken, refreshToken } = generateToken(req.user.id);
     
     await runTransaction(async (tx) => {
-        await deleteRefreshTokenRow(req.signedCookies.refreshToken, tx);
+        const removed = await deleteRefreshTokenRow(req.signedCookies.refreshToken, tx);
+        if (!removed)
+            throw new AppError('invalid or expired session', 401);
         await refreshTokenRow(refreshToken, req.user.id, tx);
     })
     setAuthCookies(res, { accessToken, refreshToken });
@@ -144,26 +148,23 @@ const logoutController = catchAsync( async function(req, res) {
 
 const meUpdateInfo = catchAsync(async function(req, res) {
     const Data = matchedData(req);
-
-    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
-    if (!user)
-        throw new AppError('user not found', 404);
-
-    if (Data.username) {
-        const findUserWithName = await prisma.user.findUnique({ where: { username: newBody.username }});
-        if (findUserWithName && findUserWithName.id !== user.id)
-            throw new AppError('username is taken', 409);
+    if (Object.keys(Data).length === 0)
+        throw new AppError('empty body', 400);
+    try {
+        const updatedUser = await prisma.user.update({
+            where : { id: req.user.id },
+            data: Data
+        });
+        res.status(200).json({
+            status: 'success',
+            data: SafeUser(updatedUser)
+        })
+    } catch (error) {
+        if (error.code === 'P2002')
+            throw new AppError('username taken', 409);
+        else
+            throw error;
     }
-
-    const updatedUser = await prisma.user.update({
-        where : { id: user.id },
-        data: Data
-    });
-
-    res.status(200).json({
-        status: 'success',
-        data: SafeUser(updatedUser)
-    })
 });
 
 const meUpdatePassword = catchAsync(async function(req, res) {
@@ -177,9 +178,12 @@ const meUpdatePassword = catchAsync(async function(req, res) {
     if (!Data.new_password)
         throw new AppError('new_password field is empty', 400);
     
+    await passwordFailLimit(user.id)
     const isMatch = await bcrypt.compare(Data.current_password, user.password_hash);
     if (!isMatch)
-        throw new AppError('wrong password', 401);
+        throw new AppError('current password is incorrect', 401);
+
+    await passwordRateLimiter.delete(user.id);
 
     const newMatch = await bcrypt.compare(Data.new_password, user.password_hash);
     if (newMatch)
@@ -187,28 +191,21 @@ const meUpdatePassword = catchAsync(async function(req, res) {
 
     const new_password_hash = await bcrypt.hash(Data.new_password, 10);
 
-    await prisma.user.update({
-        where: { id: user.id },
-        data: {
-            password_hash: new_password_hash
-        }
-    });
+    const current = req.signedCookies.refreshToken;
+    const currentHash = !current ? null : hashToken(current);
 
-    const hashedToken = hashToken(req.signedCookies.refreshToken);
-    const refreshToken = await prisma.refreshToken.findUnique({
-        where: {
-            token_hash: hashedToken
-        }
-    });
+    await runTransaction(async (tx) => {
+        await tx.user.update({
+            where: { id: user.id },
+            data: { password_hash: new_password_hash }
+        });
 
-    await prisma.refreshToken.deleteMany({
-        where: { 
-            user_id: user.id,
-            id: {
-                not: refreshToken.id
-            }
-        }
-    })
+        await tx.refreshToken.deleteMany({
+            where: currentHash
+                ? { user_id: user.id, token_hash: { not: currentHash } }
+                : { user_id: user.id }
+        });
+    });
 
     res.status(200).json({
         status: 'success',
@@ -216,39 +213,57 @@ const meUpdatePassword = catchAsync(async function(req, res) {
     })
 });
 
-const authGoogle = catchAsync(async function(request, accessToken, refreshToken, profile, done) {
-    const user = await prisma.user.findUnique({
-        where: {
-            email: profile.emails[0].value
-        },
-    });
+const authGoogle = async function (request, accessToken, refreshToken, profile, done) {
+    try {
+        const emailEntry = profile.emails && profile.emails[0];
+        if (!emailEntry || !emailEntry.verified) return done(null, false);
 
-    if (user) {
-        if (user.deleted_at) return done(null, false);              
-        if (!profile.emails[0].verified) return done(null, false); 
-        return done(null, user);
-    }
+        const Googlemail = emailEntry.value.trim().toLowerCase();
 
-    const newuser = await prisma.user.create({
-        data: {
-            username: generatedUserName(),
-            email: profile.emails[0].value,
-            display_name: profile.displayName,
-            oauth_provider: profile.provider, 
-            oauth_id: profile.id,
-            created_at: clock()       
-        },
-        select: {
-            id: true,
-            username: true,
-            email: true,
-            display_name: true,
-            oauth_provider: true,
-            created_at: true
+        const googleUser = await prisma.user.findFirst({
+            where: {
+                oauth_provider: profile.provider,
+                oauth_id: profile.id,
+            },
+        });
+
+        if (googleUser) {
+            if (googleUser.deleted_at) return done(null, false);
+            return done(null, googleUser);
         }
-    });
-    done(null, newuser);
-});
+
+        const emailOwner = await prisma.user.findUnique({
+            where: { email: Googlemail },
+            select: { id: true },
+        });
+        if (emailOwner) return done(null, false);
+
+        const generatedName = generatedUserName();
+        const newUser = await prisma.user.create({
+            data: {
+                username: generatedName,
+                email: Googlemail,
+                display_name: profile.displayName || generatedName,
+                oauth_provider: profile.provider,
+                oauth_id: profile.id,
+                created_at: clock(),
+            },
+            select: {
+                id: true,
+                username: true,
+                email: true,
+                display_name: true,
+                oauth_provider: true,
+                created_at: true,
+            },
+        });
+
+        return done(null, newUser);
+    } catch (err) {
+        if (err.code === 'P2002') return done(null, false);
+        return done(err);
+    }
+};
 
 const callbackGoogle = catchAsync(async (req, res) => {
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
@@ -258,9 +273,7 @@ const callbackGoogle = catchAsync(async (req, res) => {
         return res.redirect(`${process.env.FRONTEND_URL}/api/users/2fa/validate?pendingToken=${token}`);
     }
 
-    const { accessToken, refreshToken } = generateToken(user.id, user.email);
-    setAuthCookies(res, { accessToken, refreshToken });
-    await refreshTokenRow(refreshToken, user.id, prisma);
+    await creatingTokens(user, prisma, res);
     res.redirect(process.env.FRONTEND_URL);
 });
 
@@ -274,4 +287,4 @@ export {
     meUpdatePassword,
     callbackGoogle,
     authGoogle
-};
+}

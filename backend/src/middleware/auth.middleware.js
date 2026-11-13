@@ -1,11 +1,11 @@
 import cookieParser from 'cookie-parser';
-import cookie from 'cookie';
 import {
     verifyAccessToken,
 } from '../services/jwtService.js';
 import AppError from './../utils/AppError.js';
 import prisma from './../db.js';
 import codes from './../utils/errorCodes.js';
+import { parseCookie } from 'cookie';
 
 async function getUserFromToken(accessToken) {
     if (!accessToken)
@@ -29,7 +29,7 @@ async function requireAuth(req, res, next) {
 }
 
 async function getUserFromCookieHeader(rawCookieHeader) {
-    const cookies = cookie.parse(rawCookieHeader || '');
+    const cookies = parseCookie(rawCookieHeader || '');
     const accessToken = cookieParser.signedCookie(cookies.accessToken, process.env.COOKIE_SECRET);
     return getUserFromToken(accessToken);
 }

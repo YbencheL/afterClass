@@ -7,23 +7,43 @@ import {
         disable2Fa,
         findingUser,
 } from '../controllers/userController.js';
+import validate from './../middleware/validate.middleware.js';
+import { body } from 'express-validator';
 
 const router = express.Router();
 
-router.get('/ping', (req, res) => {
-    res.status(200).json({
-        status: 'success',
-        ok: true
-    });
-});
+const verify2faRules = [
+    body('code')
+        .isString().withMessage('Only a string is valid').bail()
+        .trim()
+        .matches(/^\d{6}$/).withMessage('code must be exactly 6 digits'),
+];
+
+const validate2faRules = [
+    body('pendingToken')
+        .isString().withMessage('Only a string is valid').bail()
+        .trim()
+        .notEmpty().withMessage('pendingToken is required'),
+    body('code')
+        .isString().withMessage('Only a string is valid').bail()
+        .trim()
+        .matches(/^\d{6}$/).withMessage('code must be exactly 6 digits'),
+];
+
+const disable2faRules = [
+    body('code')
+        .isString().withMessage('Only a string is valid').bail()
+        .trim()
+        .matches(/^\d{6}$/).withMessage('code must be exactly 6 digits'),
+];
 
 router.get('/2fa/setup', requireAuth, generate2Fa);
 
-router.post('/2fa/verify', requireAuth, verifyQrcode);
+router.post('/2fa/verify', requireAuth, verify2faRules, validate, verifyQrcode);
 
-router.post('/2fa/validate', verify2Fa);
+router.post('/2fa/validate', validate2faRules, validate, verify2Fa);
 
-router.post('/2fa/disable', requireAuth, disable2Fa);
+router.post('/2fa/disable', requireAuth, disable2faRules, validate, disable2Fa);
 
 router.get('/:username', requireAuth, findingUser);
 
