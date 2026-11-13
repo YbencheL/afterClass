@@ -46,12 +46,25 @@ export async function loginUser(data: LoginRequest): Promise<LoginResponse> {
 }
 
 export async function getCurrentUser(): Promise<LoginResponse | null> {
-  const response = await fetch(`${API_BASE_URL}/auth/me`, {
-    method: 'GET',
-    credentials: 'include',
-  })
+  const fetchUser = () =>
+    fetch(`${API_BASE_URL}/auth/me`, {
+      method: 'GET',
+      credentials: 'include',
+    })
 
-  if (response.status == 401) {
+  let response = await fetchUser()
+
+  if (response.status === 401) {
+    const refreshed = await refreshSession()
+
+    if (!refreshed) {
+      return null
+    }
+
+    response = await fetchUser()
+  }
+
+  if (response.status === 401) {
     return null
   }
 
@@ -73,4 +86,31 @@ export async function logoutUser(): Promise<void> {
   if (!response.ok) {
     throw new Error('Logout failed')
   }
+}
+
+let refreshPromise: Promise<boolean> | null = null
+
+export function refreshSession(): Promise<boolean> {
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+        method: 'POST',
+        credentials: 'include',
+      })
+
+      if (response.status === 401) {
+        return false
+      }
+
+      if (!response.ok) {
+        throw new Error('Unable to refresh session')
+      }
+
+      return true
+    })().finally(() => {
+      refreshPromise = null
+    })
+  }
+
+  return refreshPromise
 }
