@@ -27,11 +27,6 @@ export default function LoginPage() {
     try {
       const user = await loginUser(data)
 
-      if ('pendingToken' in user) {
-        setError('Two-factor verification is required.')
-        return
-      }
-
       const requestedPage = location.state?.from
 
       const redirectTo =
@@ -41,6 +36,17 @@ export default function LoginPage() {
         !requestedPage.includes('\\')
           ? requestedPage
           : '/explore'
+
+      if ('pendingToken' in user) {
+        navigate('/2fa', {
+          replace: true,
+          state: {
+            pendingToken: user.pendingToken,
+            from: redirectTo,
+          },
+        })
+        return
+      }
 
       setUser(user)
       navigate(redirectTo, { replace: true })

@@ -3,6 +3,7 @@ import type {
   RegisterRequest,
   LoginRequest,
   LoginResponse,
+  LoginResult,
 } from '../types/auth.types'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
@@ -26,7 +27,7 @@ export async function registerUser(data: RegisterRequest): Promise<RegisterRespo
   return result as RegisterResponse
 }
 
-export async function loginUser(data: LoginRequest): Promise<LoginResponse> {
+export async function loginUser(data: LoginRequest): Promise<LoginResult> {
   const response = await fetch(`${API_BASE_URL}/auth/login`, {
     method: 'POST',
     headers: {
@@ -42,7 +43,7 @@ export async function loginUser(data: LoginRequest): Promise<LoginResponse> {
     throw new Error(result.message || 'Login failed')
   }
 
-  return result as LoginResponse
+  return result as LoginResult
 }
 
 export async function getCurrentUser(): Promise<LoginResponse | null> {
@@ -113,4 +114,23 @@ export function refreshSession(): Promise<boolean> {
   }
 
   return refreshPromise
+}
+
+export async function verifyTwoFactor(pendingToken: string, code: string): Promise<LoginResponse> {
+  const response = await fetch(`${API_BASE_URL}/users/2fa/validate`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    credentials: 'include',
+    body: JSON.stringify({ pendingToken, code }),
+  })
+
+  const result = await response.json()
+
+  if (!response.ok) {
+    throw new Error(result.message || '2FA verification failed')
+  }
+
+  return result as LoginResponse
 }

@@ -32,3 +32,10 @@ export interface LoginResponse extends RegisteredUser {
   oauth_provider: string | null
   two_fa_enabled: boolean
 }
+
+export type TwoFactorPendingResponse = {
+  two_fa_enabled: true
+  pendingToken: string
+}
+
+export type LoginResult = LoginResponse | TwoFactorPendingResponse

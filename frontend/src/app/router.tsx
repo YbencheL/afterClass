@@ -7,6 +7,7 @@ import LoginPage from '../features/auth/pages/LoginPage'
 import RegisterPage from '../features/auth/pages/RegisterPage'
 import ProfilePage from '../features/profiles/pages/ProfilePage'
 import ProtectedRoute from '../features/auth/components/ProtectedRoute'
+import TwoFactorPage from '../features/auth/pages/TwoFactorPage'
 
 export default function AppRouter() {
   return (
@@ -17,6 +18,7 @@ export default function AppRouter() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/2fa" element={<TwoFactorPage />} />
 
           {/* Application pages */}
           <Route path="/explore" element={<ExplorePage />} />
