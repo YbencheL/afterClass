@@ -1,14 +1,14 @@
 import type { FormEvent } from 'react'
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { loginUser } from '../api/auth.api'
 import { useAuth } from '../hooks/useAuth'
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [success, setSuccess] = useState('')
   const { setUser } = useAuth()
+  const navigate = useNavigate()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -22,7 +22,6 @@ export default function LoginPage() {
 
     setLoading(true)
     setError('')
-    setSuccess('')
 
     try {
       const user = await loginUser(data)
@@ -33,7 +32,7 @@ export default function LoginPage() {
       }
 
       setUser(user)
-      setSuccess(`Welcome back, ${user.display_name}!`)
+      navigate('/explore', { replace: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed')
     } finally {
@@ -76,12 +75,6 @@ export default function LoginPage() {
       {error && (
         <p role="alert" className="mt-4 text-red-600">
           {error}
-        </p>
-      )}
-
-      {success && (
-        <p role="status" className="mt-4 text-green-600">
-          {success}
         </p>
       )}
 
