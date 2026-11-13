@@ -1,12 +1,14 @@
 import type { FormEvent } from 'react'
 import { useState } from 'react'
-import { Link } from 'react-router'
-import { registerUser } from '../api/auth.api'
+import { Link, useNavigate } from 'react-router'
+import { registerUser, getCurrentUser } from '../api/auth.api'
+import { useAuth } from '../hooks/useAuth'
 
 export default function RegisterPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [success, setSuccess] = useState('')
+  const navigate = useNavigate()
+  const { setUser } = useAuth()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -23,15 +25,29 @@ export default function RegisterPage() {
 
     setLoading(true)
     setError('')
-    setSuccess('')
+
+    let accountCreated = false
 
     try {
-      const response = await registerUser(data)
+      await registerUser(data)
+      accountCreated = true
 
-      setSuccess(response.message)
-      form.reset()
+      const user = await getCurrentUser()
+
+      if (!user) {
+        throw new Error('Could not verify authentication')
+      }
+
+      setUser(user)
+      navigate('/explore', { replace: true })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong')
+      if (accountCreated) {
+        setError(
+          'Account created, but authentication could not be confirmed. Please try logging in.',
+        )
+      } else {
+        setError(err instanceof Error ? err.message : 'Registration failed')
+      }
     } finally {
       setLoading(false)
     }
@@ -90,12 +106,6 @@ export default function RegisterPage() {
       {error && (
         <p role="alert" className="mt-4 text-red-600">
           {error}
-        </p>
-      )}
-
-      {success && (
-        <p role="status" className="mt-4 text-green-600">
-          {success}
         </p>
       )}
 
