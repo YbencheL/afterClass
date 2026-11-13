@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { use, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { Link } from 'react-router'
+import { useAuth } from '../../auth/hooks/useAuth'
 
 export default function LandingNavbar() {
   const [isOpen, setIsOpen] = useState(false)
+  const { user, status } = useAuth()
   return (
     <header className="landing-nav relative z-20">
       <nav
@@ -52,21 +54,27 @@ export default function LandingNavbar() {
             </a>
           </div>
           <div className="flex justify-center gap-6 text-sm">
-            <Link
-              to="/register"
-              onClick={() => setIsOpen(false)}
-              className="text-[#29282b] hover:text-[#9586e3]"
-            >
-              Register
-            </Link>
+            {status === 'loading' ? null : status === 'authenticated' && user ? (
+              <span>{user.display_name}</span>
+            ) : (
+              <>
+                <Link
+                  to="/register"
+                  onClick={() => setIsOpen(false)}
+                  className="text-[#29282b] hover:text-[#9586e3]"
+                >
+                  Register
+                </Link>
 
-            <Link
-              to="/login"
-              onClick={() => setIsOpen(false)}
-              className="text-[#29282b] hover:text-[#9586e3]"
-            >
-              Login
-            </Link>
+                <Link
+                  to="/login"
+                  onClick={() => setIsOpen(false)}
+                  className="text-[#29282b] hover:text-[#9586e3]"
+                >
+                  Login
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </nav>
