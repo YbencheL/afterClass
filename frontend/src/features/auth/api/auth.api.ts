@@ -63,3 +63,14 @@ export async function getCurrentUser(): Promise<LoginResponse | null> {
 
   return result.user
 }
+
+export async function logoutUser(): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/auth/logout`, {
+    method: 'POST',
+    credentials: 'include',
+  })
+
+  if (!response.ok) {
+    throw new Error('Logout failed')
+  }
+}
