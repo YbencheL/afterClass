@@ -1,0 +1,78 @@
+import { matchedData } from 'express-validator';
+import catchAsync from '../utils/catchAsync.js';
+import { createEvent , getEvents, getEventById, cancelEvent } from '../services/eventService.js';
+
+const createEventController = catchAsync(async (req, res) => {
+    const data = matchedData(req, { location: ['body'] });
+
+    const event = await createEvent(req.user.id, data);
+
+    res.status(201).json({
+        status: 'success',
+        data: {
+            event
+        }
+    });
+});
+
+export { createEventController };
+
+const getEventsController = catchAsync(async(req, res) => {
+    const data = matchedData(req, { locations: ['query'] });
+
+    const page = Number(data.page ?? 1);
+    const limit = Number(data.limit ?? 10);
+
+    const { events, total } = await getEvents(page, limit, {
+        category: data.category,
+        place: data.place,
+        from: data.from,
+        to: data.to,
+        sort: data.sort
+    });
+
+    const totalPages  = Math.ceil(total / limit);
+
+    res.status(200).json({
+        status: 'success' ,
+        data: {
+            events,
+            page,
+            limit,
+            total,
+            totalPages
+        }
+    });
+});
+
+export { getEventsController };
+
+const getEventByIdController = catchAsync(async (req, res) => {
+    const event = await getEventById(
+        req.params.id,
+        req.user.id
+    );
+
+    res.status(200).json({
+        status: 'success',
+        data: {
+            event: event
+        }
+    });
+});
+
+export { getEventByIdController };
+
+const cancelEventController = catchAsync(async (req, res) => {
+    const event = await cancelEvent(req.params.id, req.user.id );
+
+    res.status(200).json({
+        status: 'success',
+        message: 'Event cancelled successfully',
+        data: {
+            event: event
+        }
+    });
+});
+
+export { cancelEventController };

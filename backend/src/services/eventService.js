@@ -1,0 +1,348 @@
+import { runTransaction, lockRow } from '../utils/transaction.js';
+import clock from '../utils/clock.js';
+import AppError from '../utils/AppError.js';
+import codes from '../utils/errorCodes.js';
+import { mapCreatedEvent , mapListEvent, mapEventDetail } from './eventMapper.js';
+import { cancelled as notifyCancelled, rejected } from './notifService.js';
+
+
+export async function createEvent(userId, data) {
+    const startAt = new Date(data.starts_at);
+    const endAt = new Date(data.ends_at);
+
+    if (Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime())
+        || endAt <= startAt)
+    {
+        throw new AppError('Invalid event dates', 400, codes.VALIDATION_ERROR);
+    }
+
+    const event = await runTransaction(async (tx) => {
+        // Lock the creator to prevent simultaneous creations.
+        await lockRow(tx, 'users', userId);
+
+        const now = clock();
+
+        if (startAt <= now) {
+            throw new AppError('Event must start in the future', 400, codes.VALIDATION_ERROR);
+        }
+
+        // A user can have only one active created event.
+        const activeEvent = await tx.event.findFirst({
+            where: {
+                creator_id: userId,
+                status: {in: ['open', 'locked']},
+                ends_at: {gt: now}
+            },
+            select: {id: true}
+        });
+
+        if (activeEvent){
+            throw new AppError('You already have an active event', 409, codes.ACTIVE_EVENT_EXISTS);
+        }
+
+        // Check overlap with the creator's active applications .
+        const overlappingApplication = await tx.application.findFirst({
+            where:{
+                applicant_id: userId,
+                status: {in: ['pending', 'accepted']},
+                event:{
+                    is: {
+                        status: {in: ['open', 'locked']},
+                        starts_at: {lt: endAt},
+                        ends_at: {gt: startAt}
+                    }
+                }
+            },
+            select: {id: true}
+        });
+
+        if (overlappingApplication) {
+            throw new AppError('Event overlaps an existing appliaction', 409, codes.OVERLAP_EXISTS);
+        }
+
+        // Create the event and its room in the same transaction.
+        return tx.event.create({
+            data:{
+                creator_id: userId,
+                title: data.title,
+                category: data.category,
+                place: data.place,
+                needed_people: Number(data.needed_people),
+                description: data.description ?? '',
+                starts_at: startAt,
+                ends_at: endAt,
+                room: {
+                    create: {}
+                }
+            },
+            include: {
+                creator: {
+                    select: {
+                        id: true,
+                        username: true,
+                        display_name: true,
+                        avatar_url: true,
+                        bio: true,
+                        created_at: true
+                    }
+                },
+                room: {
+                    select: {id: true}
+                }
+            }
+        });
+    });
+
+    return mapCreatedEvent(event);
+}
+
+import prisma from '../db.js';
+
+export async function getEvents(page = 1, limit = 10, filters = {}) {
+    const now = new Date();
+    const skip = (page - 1) * limit;
+
+    const where = {
+        status: 'open',
+        starts_at: {
+            gt: now
+        }      
+    };
+    if (filters.category){
+        where.category = filters.category;
+    }
+    if (filters.place){
+        where.place = {
+            contains: filters.place,
+            mode: 'insensitive'
+        };
+    }
+    if (filters.from){
+        where.starts_at.gte = new Date(filters.from);
+    }
+    if (filters.to) {
+        where.starts_at.lte = new Date(filters.to);
+    }
+
+    if (filters.from && filters.to && new Date(filters.from) > new Date(filters.to)) {
+        throw new AppError('From date must be before To date',400,codes.VALIDATION_ERROR);
+    }
+
+    const orderBy = filters.sort === 'newest'
+        ? [{ created_at: 'desc' }, { id: 'asc' }]
+        : [{ starts_at: 'asc'}, { id: 'asc'}];
+    const events = await prisma.event.findMany({
+        where: where,
+        skip: skip,
+        take: limit,
+        orderBy: orderBy,
+
+        include: {
+            creator: {
+                select: {
+                    id: true,
+                    username: true,
+                    display_name: true,
+                    avatar_url: true,
+                    bio: true,
+                    created_at: true
+                }
+            },
+            room: {
+                select: {
+                    id:true
+                }
+            },
+            _count: {
+                select: {
+                    applications: {
+                        where: {
+                            status: 'accepted'
+                        }
+                    }
+                }
+            }
+        },
+    });
+
+    const total = await prisma.event.count({
+        where: where
+    });
+
+    return {
+        events: events.map(mapListEvent),
+        total: total
+    };
+}
+
+export async function getEventById(eventId, userId) {
+    const event = await prisma.event.findUnique({
+        where: {
+            id: eventId
+        },
+        include: {
+            creator: {
+                select: {
+                    id: true,
+                    username: true,
+                    display_name: true,
+                    avatar_url: true,
+                    bio: true,
+                    created_at: true
+                }
+            },
+            room: {
+                select: {
+                    id: true
+                }
+            },
+            applications: {
+                where: {
+                    status: 'accepted'
+                },
+                select: {
+                    applicant: {
+                        select: {
+                            id: true,
+                            username: true,
+                            display_name: true,
+                            avatar_url: true,
+                            bio: true,
+                            created_at: true
+                        }
+                    }
+                }
+            },
+            _count: {
+                select: {
+                    applications: {
+                        where: {
+                            status: 'accepted'
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    if (!event){
+        throw new AppError('Event not found', 404, codes.NOT_FOUND);
+    }
+
+    const myApplication = await prisma.application.findUnique({
+        where: {
+            event_id_applicant_id: {
+                event_id: eventId,
+                applicant_id: userId
+            }
+        },
+        select: {
+            status: true
+        }
+    });
+
+    return mapEventDetail(event, userId, myApplication);
+}
+
+export async function cancelEvent(eventId, userId) {
+    return await runTransaction(async (tx) => {
+        await lockRow(tx, 'events', eventId);
+
+        const event = await tx.event.findUnique({
+            where: {
+                id: eventId
+            },
+            include: {
+                room: {
+                    select: {
+                        id: true
+                    }
+                }
+            }
+        });
+
+        if (!event) {
+            throw new AppError('Event not found', 404, codes.NOT_FOUND);
+        }
+
+        //only the creator can cancel
+        if (event.creator_id !== userId){
+            throw new AppError('Only the creator can cancel this event', 403, codes.NOT_CREATOR );
+        }
+
+        const now = clock();
+
+        //cannot cancel an already cancelled or finished event
+        if (event.status === 'cancelled' || event.status === 'passed'
+            || event.ends_at <= now ) {
+                throw new AppError('Event cannot be cancelled', 409, codes.EVENT_NOT_OPEN);
+            }
+        
+        //find applications who will lose access
+
+        const applications = await tx.application.findMany({
+            where: {
+                event_id: eventId,
+                status: {
+                    in: ['pending', 'accepted']
+                }
+            },
+            select: {
+                applicant_id: true
+            }
+        });
+
+        // cancel event
+        await tx.event.update({
+            where: {
+                id: eventId
+            },
+            data: {
+                status: 'cancelled'
+            }
+        });
+
+        //reject all active applications
+        await tx.application.updateMany({
+            where: {
+                event_id: eventId,
+                status: {
+                    in: ['pending', 'accepted']
+                }
+            },
+            data: {
+                status: 'rejected'
+            }
+        });
+
+        // Add a system message to the chat room
+        if (event.room) {
+            await tx.message.create({
+                 data: {
+                    room: {
+                        connect: {
+                            event_id: eventId
+                            }
+                        },
+                        type: 'system',
+                        content: 'This event was cancelled by its creator.'
+                    }
+            });
+}
+
+        //save notifications for affected applications
+        for (const appliaction of applications) {
+            await notifyCancelled(
+                tx,
+                eventId,
+                appliaction.applicant_id
+            );
+        }
+
+        return {
+            id: event.id,
+            status: 'cancelled',
+            rejected_applications: applications.length
+        };
+    });
+}
