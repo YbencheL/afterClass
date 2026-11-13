@@ -4,7 +4,8 @@ import {
     verifyRefreshToken,
     setAuthCookies,
     clearTokenCookie,   
-    generatePendingToken
+    generatePendingToken,
+    creatingTokens
 } from '../services/jwtService.js';
 import catchAsync from '../utils/catchAsync.js';
 import { 
@@ -45,6 +46,7 @@ const registerController = catchAsync(async function (req, res) {
                 created_at: true
             }
         });
+        await creatingTokens(newuser, prisma, res);
         res.status(201).json({
             status: "success",
             message: "user has been created successfully",
@@ -84,9 +86,7 @@ const loginController = catchAsync( async function (req, res) {
         return res.status(200).json({ two_fa_enabled: true, pendingToken: pendToken });
     }
 
-    const { accessToken, refreshToken } = generateToken(user.id, user.email);
-    await refreshTokenRow(refreshToken, user.id, prisma);
-    setAuthCookies(res, { accessToken, refreshToken });
+    await creatingTokens(user, prisma, res);
     res.status(200).json(SafeUser(user));
 });
 
@@ -118,7 +118,7 @@ const refreshController = catchAsync(async function (req, res) {
         throw new AppError('invalid or expired session', 401);
 
     clearTokenCookie(req, res);
-    const { accessToken, refreshToken } = generateToken(req.user.id, req.user.email);
+    const { accessToken, refreshToken } = generateToken(req.user.id);
     
     await runTransaction(async (tx) => {
         const removed = await deleteRefreshTokenRow(req.signedCookies.refreshToken, tx);
@@ -273,9 +273,7 @@ const callbackGoogle = catchAsync(async (req, res) => {
         return res.redirect(`${process.env.FRONTEND_URL}/api/users/2fa/validate?pendingToken=${token}`);
     }
 
-    const { accessToken, refreshToken } = generateToken(user.id, user.email);
-    await refreshTokenRow(refreshToken, user.id, prisma);
-    setAuthCookies(res, { accessToken, refreshToken });
+    await creatingTokens(user, prisma, res);
     res.redirect(process.env.FRONTEND_URL);
 });
 

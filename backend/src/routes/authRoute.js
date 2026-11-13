@@ -71,7 +71,7 @@ const infoRules = [
     
 ];
 
-router.get('/google', 
+router.get('/google',
     passport.authenticate('google', { scope: ['email', 'profile'] })
 );
 
