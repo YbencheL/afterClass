@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, Bell, UsersRound } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '../../auth/hooks/useAuth'
 
@@ -7,6 +7,7 @@ export default function LandingNavbar() {
   const [isOpen, setIsOpen] = useState(false)
   const { user, status } = useAuth()
   const { pathname, hash } = useLocation()
+  const isAuthenticated = status === 'authenticated' && !!user
 
   const isHome = pathname === '/' && (!hash || hash === '#home')
   const isFeatures = pathname === '/' && hash === '#features'
@@ -41,26 +42,90 @@ export default function LandingNavbar() {
           className={`${isOpen ? 'flex' : 'hidden'} w-full flex-col gap-4 pb-3 md:contents`}
         >
           <div className="flex flex-col gap-2 md:absolute md:left-1/2 md:-translate-x-1/2 md:flex-row md:gap-5">
-            <Link to="/" className={linkClass(isHome)} onClick={() => setIsOpen(false)}>
-              Home
-            </Link>
+            {status === 'loading' ? null : isAuthenticated ? (
+              <>
+                <Link
+                  to="/explore"
+                  className={linkClass(pathname === '/explore')}
+                  onClick={() => setIsOpen(false)}
+                >
+                  Explore
+                </Link>
+                <Link
+                  to="/my-events"
+                  className={linkClass(pathname === '/my-events')}
+                  onClick={() => setIsOpen(false)}
+                >
+                  My events
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link to="/" className={linkClass(isHome)} onClick={() => setIsOpen(false)}>
+                  Home
+                </Link>
 
-            <Link
-              to="/#features"
-              className={linkClass(isFeatures)}
-              onClick={() => setIsOpen(false)}
-            >
-              Features
-            </Link>
+                <Link
+                  to="/#features"
+                  className={linkClass(isFeatures)}
+                  onClick={() => setIsOpen(false)}
+                >
+                  Features
+                </Link>
 
-            <Link to="/#contact" className={linkClass(isContact)} onClick={() => setIsOpen(false)}>
-              Contact
-            </Link>
+                <Link
+                  to="/#contact"
+                  className={linkClass(isContact)}
+                  onClick={() => setIsOpen(false)}
+                >
+                  Contact
+                </Link>
+              </>
+            )}
           </div>
 
           <div className="flex items-center justify-center gap-1 text-sm">
-            {status === 'loading' ? null : status === 'authenticated' && user ? (
-              <Link to="/profile">{user.display_name}</Link>
+            {status === 'loading' ? null : isAuthenticated && user ? (
+              <div className="flex items-center gap-3">
+                <div className="hidden items-center gap-2 rounded-full border-4 border-[#e9e3f8] bg-white px-2 py-1 lg:flex">
+                  <div className="flex -space-x-2">
+                    <span className="grid size-8 place-items-center rounded-full border-2 border-white bg-[#d7c9f2]">
+                      <UsersRound size={16} />
+                    </span>
+                    <span className="grid size-8 place-items-center rounded-full border-2 border-white bg-[#b3c5f0]">
+                      <UsersRound size={16} />
+                    </span>
+                  </div>
+
+                  <span className="px-2 text-sm font-medium">Friend zone</span>
+                </div>
+
+                <Link
+                  to="/profile"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="My profile"
+                  className={`grid size-11 shrink-0 place-items-center overflow-hidden rounded-full border-4 ${
+                    pathname === '/profile' ? 'border-[#9586e3]' : 'border-[#e9e3f8]'
+                  } bg-[#dcd4f0]`}
+                >
+                  {user.avatar_url ? (
+                    <img src={user.avatar_url} alt="" className="size-full object-cover" />
+                  ) : (
+                    <span className="text-lg font-medium text-[#59555f]">
+                      {user.display_name?.charAt(0).toUpperCase() || 'U'}
+                    </span>
+                  )}
+                </Link>
+
+                {/* Notifications - visual placeholder */}
+                <span
+                  title="Notifications coming soon"
+                  aria-label="Notifications coming soon"
+                  className="grid size-11 shrink-0 place-items-center rounded-full bg-[#e3dcf7] text-[#29282b]"
+                >
+                  <Bell size={21} />
+                </span>
+              </div>
             ) : (
               <>
                 <Link

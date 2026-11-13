@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useLocation } from 'react-router'
 import { loginUser } from '../api/auth.api'
 import { useAuth } from '../hooks/useAuth'
 
@@ -8,6 +8,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const { setUser } = useAuth()
+  const location = useLocation()
   const navigate = useNavigate()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -31,8 +32,18 @@ export default function LoginPage() {
         return
       }
 
+      const requestedPage = location.state?.from
+
+      const redirectTo =
+        typeof requestedPage === 'string' &&
+        requestedPage.startsWith('/') &&
+        !requestedPage.startsWith('//') &&
+        !requestedPage.includes('\\')
+          ? requestedPage
+          : '/explore'
+
       setUser(user)
-      navigate('/explore', { replace: true })
+      navigate(redirectTo, { replace: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed')
     } finally {
