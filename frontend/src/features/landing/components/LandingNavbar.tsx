@@ -1,20 +1,31 @@
-import { use, useState } from 'react'
+import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useAuth } from '../../auth/hooks/useAuth'
 
 export default function LandingNavbar() {
   const [isOpen, setIsOpen] = useState(false)
   const { user, status } = useAuth()
+  const { pathname, hash } = useLocation()
+
+  const isHome = pathname === '/' && (!hash || hash === '#home')
+  const isFeatures = pathname === '/' && hash === '#features'
+  const isContact = pathname === '/' && hash === '#contact'
+
+  const linkClass = (active: boolean) =>
+    `rounded-full px-5 py-1.5 text-center text-sm transition-colors ${
+      active ? 'bg-[#e3dcf7]' : 'hover:bg-violet-100'
+    }`
+
   return (
     <header className="landing-nav relative z-20">
       <nav
         aria-label="Main navigation"
-        className="flex min-h-12 flex-wrap items-center justify-between gap-3 rounded-[32px] bg-white/85 px-5 py-2 md:px-7"
+        className="flex min-h-12 flex-wrap items-center justify-between gap-3 rounded-[32px] border-2 border-[#E5E1ED] bg-white shadow-xl px-5 py-2 md:px-7"
       >
-        <a href="#home" className="brand brand-font text-lg" aria-label="After Class home">
+        <Link to="/" className="brand brand-font text-lg">
           afterClass
-        </a>
+        </Link>
         <button
           type="button"
           className="grid size-10 place-items-center rounded-full hover:bg-violet-100 md:hidden"
@@ -30,38 +41,32 @@ export default function LandingNavbar() {
           className={`${isOpen ? 'flex' : 'hidden'} w-full flex-col gap-4 pb-3 md:contents`}
         >
           <div className="flex flex-col gap-2 md:absolute md:left-1/2 md:-translate-x-1/2 md:flex-row md:gap-5">
-            <a
-              href="#home"
-              aria-current="page"
-              className="rounded-full bg-[#e3dcf7] px-6 py-1.5 text-center text-sm"
-              onClick={() => setIsOpen(false)}
-            >
+            <Link to="/" className={linkClass(isHome)} onClick={() => setIsOpen(false)}>
               Home
-            </a>
-            <a
-              href="#features"
-              className="rounded-full px-5 py-1.5 text-center text-sm hover:bg-violet-100"
+            </Link>
+
+            <Link
+              to="/#features"
+              className={linkClass(isFeatures)}
               onClick={() => setIsOpen(false)}
             >
               Features
-            </a>
-            <a
-              href="#contact"
-              className="rounded-full px-5 py-1.5 text-center text-sm hover:bg-violet-100"
-              onClick={() => setIsOpen(false)}
-            >
+            </Link>
+
+            <Link to="/#contact" className={linkClass(isContact)} onClick={() => setIsOpen(false)}>
               Contact
-            </a>
+            </Link>
           </div>
-          <div className="flex justify-center gap-6 text-sm">
+
+          <div className="flex items-center justify-center gap-1 text-sm">
             {status === 'loading' ? null : status === 'authenticated' && user ? (
-              <span>{user.display_name}</span>
+              <Link to="/profile">{user.display_name}</Link>
             ) : (
               <>
                 <Link
                   to="/register"
                   onClick={() => setIsOpen(false)}
-                  className="text-[#29282b] hover:text-[#9586e3]"
+                  className={linkClass(pathname === '/register')}
                 >
                   Register
                 </Link>
@@ -69,7 +74,7 @@ export default function LandingNavbar() {
                 <Link
                   to="/login"
                   onClick={() => setIsOpen(false)}
-                  className="text-[#29282b] hover:text-[#9586e3]"
+                  className={linkClass(pathname === '/login')}
                 >
                   Login
                 </Link>

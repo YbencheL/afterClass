@@ -5,21 +5,24 @@ import CreateEventPage from '../features/events/pages/CreateEventPage'
 import LandingPage from '../features/landing/pages/LandingPage'
 import LoginPage from '../features/auth/pages/LoginPage'
 import RegisterPage from '../features/auth/pages/RegisterPage'
+import ProfilePage from '../features/profiles/pages/ProfilePage'
 
 export default function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Public pages */}
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-
-        {/* Application pages */}
         <Route element={<MainLayout />}>
+          {/* Public pages */}
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+
+          {/* Application pages */}
           <Route path="/explore" element={<ExplorePage />} />
           <Route path="/events/new" element={<CreateEventPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
 
+          {/* Not found */}
           <Route
             path="*"
             element={

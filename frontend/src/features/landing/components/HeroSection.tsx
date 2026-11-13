@@ -1,5 +1,4 @@
 import { Link } from 'react-router'
-import LandingNavbar from './LandingNavbar'
 import heroImage from '../../../assets/landing/hero.jpg'
 
 export default function HeroSection() {
@@ -13,8 +12,7 @@ export default function HeroSection() {
       <div className="hero-side hero-side-left" aria-hidden="true" />
       <div className="hero-side hero-side-right" aria-hidden="true" />
       <div className="dot-pattern hero-dots" aria-hidden="true" />
-      <LandingNavbar />
-      <div className="relative z-10 flex flex-col items-center px-6 pb-10 pt-10 text-center md:pt-12">
+      <div className="relative z-10 flex flex-col items-center px-6 pb-10 pt-28 text-center md:pt-28">
         <span className="landing-badge">Made for your campus</span>
         <h1
           id="hero-title"

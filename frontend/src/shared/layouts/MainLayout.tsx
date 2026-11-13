@@ -1,20 +1,21 @@
-import { NavLink, Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
+import LandingNavbar from '../../features/landing/components/LandingNavbar'
 
-function MainLayout() {
+export default function MainLayout() {
+  const { pathname } = useLocation()
+  const isLandingPage = pathname === '/'
+
   return (
     <>
-      <header>
-        <nav>
-          <NavLink to="/">After Class</NavLink>
-          <NavLink to="/events/new">Create Event</NavLink>
-        </nav>
-      </header>
+      <div className="fixed inset-x-0 top-0 z-50 px-2 pt-2">
+        <div className="mx-auto max-w-[1424px]">
+          <LandingNavbar />
+        </div>
+      </div>
 
-      <main>
+      <div className={isLandingPage ? '' : 'pt-24'}>
         <Outlet />
-      </main>
+      </div>
     </>
   )
 }
-
-export default MainLayout
