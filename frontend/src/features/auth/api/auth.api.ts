@@ -1,0 +1,65 @@
+import type {
+  RegisterResponse,
+  RegisterRequest,
+  LoginRequest,
+  LoginResponse,
+} from '../types/auth.types'
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+
+export async function registerUser(data: RegisterRequest): Promise<RegisterResponse> {
+  const response = await fetch(`${API_BASE_URL}/auth/register`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    credentials: 'include',
+    body: JSON.stringify(data),
+  })
+
+  const result = await response.json()
+
+  if (!response.ok) {
+    throw new Error(result.message || 'Registration failed')
+  }
+
+  return result as RegisterResponse
+}
+
+export async function loginUser(data: LoginRequest): Promise<LoginResponse> {
+  const response = await fetch(`${API_BASE_URL}/auth/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    credentials: 'include',
+    body: JSON.stringify(data),
+  })
+
+  const result = await response.json()
+
+  if (!response.ok) {
+    throw new Error(result.message || 'Login failed')
+  }
+
+  return result as LoginResponse
+}
+
+export async function getCurrentUser(): Promise<LoginResponse | null> {
+  const response = await fetch(`${API_BASE_URL}/auth/me`, {
+    method: 'GET',
+    credentials: 'include',
+  })
+
+  if (response.status == 401) {
+    return null
+  }
+
+  if (!response.ok) {
+    throw new Error('Failed to get current user')
+  }
+
+  const result: { status: string; user: LoginResponse } = await response.json()
+
+  return result.user
+}
