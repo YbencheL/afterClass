@@ -7,7 +7,10 @@ import {
 } from '../services/userService.js';
 import { generateSecret, generateQRCode, verifyCode } from './../services/twoFactorService.js';
 import prisma from '../db.js';
-import {verifyPendingToken} from './../services/jwtService.js';
+import {
+    creatingTokens,
+    verifyPendingToken
+} from './../services/jwtService.js';
 import { twoFaFailLimit } from './../utils/failLimit.js';
 
 const generate2Fa = catchAsync(async (req, res) => {
