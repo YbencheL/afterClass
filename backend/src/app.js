@@ -47,6 +47,7 @@ app.use('/api/friends', friendsRoute);
 //
 app.use('/api/events', eventsRoute);
 app.use('/api/events', applicationsRoute);
+app.use('/api/applications', applicationsRoute);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
