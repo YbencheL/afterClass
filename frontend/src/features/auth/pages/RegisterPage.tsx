@@ -103,6 +103,13 @@ export default function RegisterPage() {
         </button>
       </form>
 
+      <a
+        href={`${import.meta.env.VITE_API_BASE_URL}/auth/google`}
+        className="mt-4 block rounded-lg border border-purple-300 px-4 py-2.5 text-center font-medium text-purple-700 hover:bg-purple-50"
+      >
+        Continue with Google
+      </a>
+
       {error && (
         <p role="alert" className="mt-4 text-red-600">
           {error}
