@@ -270,7 +270,7 @@ const callbackGoogle = catchAsync(async (req, res) => {
 
     if (user.two_fa_enabled) {
         const token = generatePendingToken(user.id);
-        return res.redirect(`${process.env.FRONTEND_URL}/api/users/2fa/validate?pendingToken=${token}`);
+        return res.redirect(`${process.env.FRONTEND_URL}/2fa?pendingToken=${encodeURIComponent(token)}`);
     }
 
     await creatingTokens(user, prisma, res);
