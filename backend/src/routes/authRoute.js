@@ -67,8 +67,7 @@ const infoRules = [
     body('bio')
         .isString().withMessage('Only a string is valid').bail()
         .isLength({ max: 500 }).withMessage('bio can not exceed 500 charachters')
-        .optional(),
-    
+        .optional()
 ];
 
 router.get('/google',
