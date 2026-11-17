@@ -7,13 +7,18 @@ import {locked as notifyLocked,
     accepted as notifyAccepted,
     rejected as notifyRejected,
     applied as notifyApplied,
+    kicked as notifykicked,
     withdrawn as notifyWithdrawn } from "./notifService.js";
 import app from "../app.js";
+import { application } from "express";
+import prisma from "../db.js";
 
 export async function applyToEvent(eventId, userId) {
-    return await runTransaction(async (tx) => {
+    // return await runTransaction(async (tx) => {
+    return await runApplicationTransaction(async (tx) => {
         // lock the user first , then the event
-        await lockRow(tx, 'users', userId);
+        // await lockRow(tx, 'users', userId);
+        await lockUserForApplication(tx, userId);
         await lockRow(tx, 'events', eventId);
 
         const event = await tx.event.findUnique({
@@ -238,14 +243,45 @@ export async function withdrawn(tx, eventId, userId) {
 }
 
 export async function withdrawApplication(eventId, userId) {
-    return await runTransaction(async (tx) => {
+    // return await runTransaction(async (tx) => {
+    return await runApplicationTransaction(async (tx) => {
         //consistent lock order: user before event 
-        await lockRow(tx, 'users', userId);
+        // await lockRow(tx, 'users', userId);
+        await lockUserForApplication(tx, userId);
 
         return await withdrawn(tx, eventId, userId);
     });
 }
 
+async function lockUserForApplication(tx, userId) {
+    await tx.$queryRaw`
+        SELECT id FROM users
+        WHERE id = ${userId}::uuid
+        FOR NO KEY UPDATE
+    `;
+}
+
+async function runApplicationTransaction(fn) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+            return await runTransaction(fn);
+        } catch (error) {
+            const isRetryable =
+                error.code === 'P2034' ||
+                (
+                    error.code === 'P2010' &&
+                    (
+                        error.message?.includes('40P01') ||
+                        error.message?.includes('40001')
+                    )
+                );
+
+            if (!isRetryable || attempt === 3) {
+                throw error;
+            }
+        }
+    }
+}
 
 async function getApplicationForDecision(tx, applicationId, creatorId) {
     const snapshot = await tx.application.findUnique({
@@ -261,7 +297,8 @@ async function getApplicationForDecision(tx, applicationId, creatorId) {
     }
 
     //Always lock the user first, then the event
-    await lockRow(tx, 'users', snapshot.applicant_id);
+    // await lockRow(tx, 'users', snapshot.applicant_id);
+    await lockUserForApplication(tx, snapshot.applicant_id);
     await lockRow(tx, 'events', snapshot.event_id);
 
     const application = await tx.application.findUnique({
@@ -279,7 +316,8 @@ async function getApplicationForDecision(tx, applicationId, creatorId) {
 }
 
 export async function acceptApplication(applicationId, creatorId) {
-    return await runTransaction(async (tx) => {
+    // return await runTransaction(async (tx) => {
+    return await runApplicationTransaction(async (tx) => {
         const application = await getApplicationForDecision(tx, applicationId, creatorId);
 
         const event = application.event;
@@ -388,7 +426,8 @@ export async function acceptApplication(applicationId, creatorId) {
 }
 
 export async function rejectApplication(applicationId, creatorId) {
-    return await runTransaction(async (tx) => {
+    // return await runTransaction(async (tx) => {
+    return await runApplicationTransaction(async (tx) => {
         const application = await getApplicationForDecision(tx, applicationId, creatorId);
     
         if (application.status !== 'pending') {
@@ -423,4 +462,113 @@ export async function rejectApplication(applicationId, creatorId) {
             status: updated.status
         };
     });
+}
+
+export async function kickApplication(applicationId, creatorId) {
+    return await runTransaction(async(tx) => {
+        
+        const application = await getApplicationForDecision(tx, applicationId, creatorId);
+
+        if (application.status !== 'accepted') {
+            throw new AppError('Application is not accepted', 409, codes.CONFLICT);
+        }
+
+        const event = application.event;
+
+        //remove the accepted participant
+        const updated = await tx.application.update({
+            where: {
+                id: applicationId
+            },
+            data: {
+                status: 'rejected'
+            }
+        });
+
+        let eventStatus = event.status;
+
+        //if the event was full , reopen it before it starts
+        if (event.status === 'locked' && event.starts_at > clock()) {
+            await tx.event.update({
+                where: {
+                    id: event.id
+                },
+                data: {
+                    status: 'open'
+                }
+            });
+
+            eventStatus = 'open';
+        }
+
+        // save system message
+        await tx.message.create({
+            data: {
+                room: {
+                    connect: {
+                        event_id: event.id
+                    }
+                },
+                type: 'system',
+                content: 'An accepted participant was removed from the event.'
+            }
+        });
+
+        //save notification
+        await notifykicked(tx, event.id, application.applicant_id);
+
+        return {
+            application: {
+                id: updated.id,
+                event_id: updated.event_id,
+                applicant_id: updated.applicant_id,
+                status: updated.status
+            },
+            event_status: eventStatus,
+            removed_user_id: application.applicant_id
+        };
+    });
+}
+
+export async function listEventApplications(eventId, creatorId) {
+    const event = await prisma.event.findUnique({
+        where: {
+            id: eventId
+        },
+        select: {
+            creator_id: true
+        }
+    });
+
+    if (!event){
+        throw new AppError('Event not found', 404, codes.NOT_FOUND);
+    }
+
+    if (event.creator_id !== creatorId) {
+        throw new AppError('Only the event creator can view applications', 403, codes.NOT_CREATOR);
+    }
+
+    const application = await prisma.application.findMany({
+        where: {event_id: eventId},
+        orderBy: {
+            created_at: 'desc'
+        },
+        select: {
+            id: true,
+            event_id: true,
+            applicant_id: true,
+            status: true,
+            created_at: true,
+            applicant: {
+                select: {
+                    id: true,
+                    username: true,
+                    display_name: true,
+                    avatar_url: true
+                }
+            }
+        }
+    });
+
+    return application;
 }
