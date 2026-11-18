@@ -14,11 +14,9 @@ import { application } from "express";
 import prisma from "../db.js";
 
 export async function applyToEvent(eventId, userId) {
-    // return await runTransaction(async (tx) => {
-    return await runApplicationTransaction(async (tx) => {
+    return await runTransaction(async (tx) => {
         // lock the user first , then the event
-        // await lockRow(tx, 'users', userId);
-        await lockUserForApplication(tx, userId);
+        await lockRow(tx, 'users', userId);
         await lockRow(tx, 'events', eventId);
 
         const event = await tx.event.findUnique({
@@ -243,44 +241,12 @@ export async function withdrawn(tx, eventId, userId) {
 }
 
 export async function withdrawApplication(eventId, userId) {
-    // return await runTransaction(async (tx) => {
-    return await runApplicationTransaction(async (tx) => {
+    return await runTransaction(async (tx) => {
         //consistent lock order: user before event 
-        // await lockRow(tx, 'users', userId);
-        await lockUserForApplication(tx, userId);
+        await lockRow(tx, 'users', userId);
 
         return await withdrawn(tx, eventId, userId);
     });
-}
-
-async function lockUserForApplication(tx, userId) {
-    await tx.$queryRaw`
-        SELECT id FROM users
-        WHERE id = ${userId}::uuid
-        FOR NO KEY UPDATE
-    `;
-}
-
-async function runApplicationTransaction(fn) {
-    for (let attempt = 1; attempt <= 3; attempt++) {
-        try {
-            return await runTransaction(fn);
-        } catch (error) {
-            const isRetryable =
-                error.code === 'P2034' ||
-                (
-                    error.code === 'P2010' &&
-                    (
-                        error.message?.includes('40P01') ||
-                        error.message?.includes('40001')
-                    )
-                );
-
-            if (!isRetryable || attempt === 3) {
-                throw error;
-            }
-        }
-    }
 }
 
 async function getApplicationForDecision(tx, applicationId, creatorId) {
@@ -297,8 +263,7 @@ async function getApplicationForDecision(tx, applicationId, creatorId) {
     }
 
     //Always lock the user first, then the event
-    // await lockRow(tx, 'users', snapshot.applicant_id);
-    await lockUserForApplication(tx, snapshot.applicant_id);
+    await lockRow(tx, 'users', snapshot.applicant_id);
     await lockRow(tx, 'events', snapshot.event_id);
 
     const application = await tx.application.findUnique({
@@ -316,8 +281,7 @@ async function getApplicationForDecision(tx, applicationId, creatorId) {
 }
 
 export async function acceptApplication(applicationId, creatorId) {
-    // return await runTransaction(async (tx) => {
-    return await runApplicationTransaction(async (tx) => {
+    return await runTransaction(async (tx) => {
         const application = await getApplicationForDecision(tx, applicationId, creatorId);
 
         const event = application.event;
@@ -426,8 +390,7 @@ export async function acceptApplication(applicationId, creatorId) {
 }
 
 export async function rejectApplication(applicationId, creatorId) {
-    // return await runTransaction(async (tx) => {
-    return await runApplicationTransaction(async (tx) => {
+    return await runTransaction(async (tx) => {
         const application = await getApplicationForDecision(tx, applicationId, creatorId);
     
         if (application.status !== 'pending') {
