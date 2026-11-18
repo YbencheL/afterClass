@@ -1,26 +1,37 @@
-services:  
-
+services:
   database:
-    image: postgres:16-alpine
+    image: postgres:17
     container_name: database
-    secrets:
-      - DB_USER
-      - DB_PASSWORD
-      - DB_NAME
     environment:
-      POSTGRES_USER_FILE: /run/secrets/DB_USER
-      POSTGRES_PASSWORD_FILE: /run/secrets/DB_PASSWORD
-      POSTGRES_DB_FILE: /run/secrets/DB_NAME
-    ports:
-      - "5432:5432"
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-h", "localhost", "-p", "5432"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 30s
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - back_network
+    restart: unless-stopped
+
+  backend:
+    build: ../backend
+    image: backend:my_backend
+    container_name: backend
+    env_file: ../.env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB}
+      NODE_ENV: production
+      UPLOADS_DIR: /app/uploads
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      database:
+        condition: service_healthy
     networks:
       - back_network
     restart: unless-stopped
@@ -32,42 +43,18 @@ services:
     ports:
       - "80:80"
       - "443:443"
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 30s
     depends_on:
-      database:
-        condition: service_healthy
+      - backend
+    volumes:
+      - ./nginx/certs:/etc/nginx/certs:ro
     networks:
       - back_network
-    # uncomment if you need to mount the local crets to the nginx container
-    # volumes:
-      # - ./certs:/etc/nginx/certs
     restart: unless-stopped
 
 networks:
   back_network:
     name: back_network
-    driver: bridge
-  prometheus_network:
-    name: prometheus_network
-    driver: bridge
-
-secrets:
-  DB_USER:
-    file: ./secrets/DB_USER.txt
-  DB_PASSWORD:
-    file: ./secrets/DB_PASSWORD.txt
-  DB_NAME:
-    file: ./secrets/DB_NAME.txt
 
 volumes:
-  postgres_data:
-      driver: local
-      driver_opts:
-        type: 'none'
-        o: 'bind'
-        device: /home/yassine/data/postgres_data
+  pgdata:
+  uploads:

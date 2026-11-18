@@ -1,9 +1,4 @@
 import AppError from '../utils/AppError.js';
-import { refreshTokenRow } from './../services/authService.js';
-import { 
-    generateToken,
-    setAuthCookies
-} from '../services/jwtService.js';
 import catchAsync from '../utils/catchAsync.js';
 import { 
     SafeUser,
@@ -12,7 +7,10 @@ import {
 } from '../services/userService.js';
 import { generateSecret, generateQRCode, verifyCode } from './../services/twoFactorService.js';
 import prisma from '../db.js';
-import {verifyPendingToken} from './../services/jwtService.js';
+import {
+    creatingTokens,
+    verifyPendingToken
+} from './../services/jwtService.js';
 import { twoFaFailLimit } from './../utils/failLimit.js';
 
 const generate2Fa = catchAsync(async (req, res) => {
@@ -69,9 +67,7 @@ const verify2Fa = catchAsync(async (req, res) => {
     if (isValid)
     {
         await twoFaRateLimiter.delete(userId);
-        const { accessToken, refreshToken } = generateToken(userId);
-        await refreshTokenRow(refreshToken, userId, prisma);
-        setAuthCookies(res, { accessToken, refreshToken });
+        await creatingTokens(user, prisma, res);
         res.status(200).json(SafeUser(user));
     } else
         throw new AppError('Wrong 2FA code', 401);
