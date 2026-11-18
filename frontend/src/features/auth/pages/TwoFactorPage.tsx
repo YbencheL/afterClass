@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import type { FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { verifyTwoFactor } from '../api/auth.api'
@@ -18,7 +18,9 @@ export default function TwoFactorPage() {
     from?: string
   } | null
 
-  const pendingToken = state?.pendingToken
+  const urlToken = new URLSearchParams(location.search).get('pendingToken')
+
+  const pendingToken = state?.pendingToken ?? urlToken
 
   const requestedPage = state?.from
   const redirectTo =
@@ -32,6 +34,18 @@ export default function TwoFactorPage() {
   if (!pendingToken) {
     return <Navigate to="/login" replace />
   }
+
+  useEffect(() => {
+    if (urlToken) {
+      navigate('/2fa', {
+        replace: true,
+        state: {
+          pendingToken: urlToken,
+          from: state?.from ?? '/explore',
+        },
+      })
+    }
+  }, [urlToken, navigate, state?.from])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

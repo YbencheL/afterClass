@@ -11,6 +11,8 @@ export default function LoginPage() {
   const location = useLocation()
   const navigate = useNavigate()
 
+  const googleLoginFailed = new URLSearchParams(location.search).get('error') === 'oauth_failed'
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
@@ -89,9 +91,16 @@ export default function LoginPage() {
         </button>
       </form>
 
-      {error && (
+      <a
+        href={`${import.meta.env.VITE_API_BASE_URL}/auth/google`}
+        className="mt-4 block rounded-lg border border-purple-300 px-4 py-2.5 text-center font-medium text-purple-700 hover:bg-purple-50"
+      >
+        Continue with Google
+      </a>
+
+      {(error || googleLoginFailed) && (
         <p role="alert" className="mt-4 text-red-600">
-          {error}
+          {error || 'Google authentication failed. Please try again or use email and password.'}
         </p>
       )}
 
