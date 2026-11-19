@@ -57,7 +57,7 @@ export async function createEvent(userId, data) {
         });
 
         if (overlappingApplication) {
-            throw new AppError('Event overlaps an existing appliaction', 409, codes.OVERLAP_EXISTS);
+            throw new AppError('Event overlaps an existing application', 409, codes.OVERLAP_EXISTS);
         }
 
         // Create the event and its room in the same transaction.

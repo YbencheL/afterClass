@@ -27,13 +27,17 @@ export async function applyToEvent(eventId, userId) {
         });
 
         if (!event) {
+            throw new AppError('Event not found', 404, codes.NOT_FOUND);
+        }
+
+        if (event.creator_id === userId) {
             throw new AppError('You cannot apply to your own event', 403, codes.FORBIDDEN);
         }
 
         const now = clock();
 
         if (event.status !== 'open' || event.starts_at <= now) {
-            throw new AppError('Application are closed', 409, codes.EVENT_NOT_OPEN);
+            throw new AppError('Applications are closed', 409, codes.EVENT_NOT_OPEN);
         }
 
         if (!event.room) {

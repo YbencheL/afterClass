@@ -79,7 +79,7 @@ const getEventsRules = [
     query('from')
         .optional()
         .isISO8601({ strict: true })
-        .withMessage('Invalid to date').bail()
+        .withMessage('Invalid from date').bail()
         .matches(/Z$/)
         .withMessage('From date must be UTC'),
 
