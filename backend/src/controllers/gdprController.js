@@ -1,22 +1,15 @@
 import AppError from '../utils/AppError.js';
-import { deleteRefreshTokenRow } from './../services/authService.js';
-import {
-    clearTokenCookie
-} from '../services/jwtService.js';
 import catchAsync from '../utils/catchAsync.js';
-import { generatedNumbers } from '../utils/generatedNameNum.js';
 import prisma from '../db.js';
 import {
     GdprExport,
-    GdprDeletedUserData
 } from '../dto/gdprfunctionsDto.js';
-import {runTransaction, lockRow} from './../utils/transaction.js';
-import clock from './../utils/clock.js';
 import { matchedData } from 'express-validator';
 import { passwordFailLimit, twoFaFailLimit } from '../utils/failLimit.js';
 import { passwordRateLimiter, twoFaRateLimiter } from '../services/userService.js';
 import bcrypt from 'bcrypt';
 import { verifyCode } from '../services/twoFactorService.js';
+import { deleteUser } from '../services/userService.js';
 
 const deleteController = catchAsync(async function(req, res) {
     const Data = matchedData(req);
@@ -45,47 +38,7 @@ const deleteController = catchAsync(async function(req, res) {
     // until khona ygad delete avatar function
     const avatarUrl = user.avatar_url;
     
-    await runTransaction(async (tx) => {
-        await lockRow(tx, 'users', user.id);
-        const fresh = await tx.user.findUnique({
-            where: { id: user.id },
-            select: { deleted_at: true },
-        });
-        if (!fresh || fresh.deleted_at)
-            throw new AppError('User not found', 404);
-        await tx.user.update({
-            where: {id: user.id },
-            data: GdprDeletedUserData(generatedNumbers(), clock())
-        });
-
-        await tx.friendship.deleteMany({
-            where: {
-                OR: [
-                    { user_id: user.id },
-                    { friend_id: user.id }
-                ]
-            }
-        });
-
-        await tx.notification.deleteMany({ where: { user_id: user.id }});
-
-        await tx.refreshToken.deleteMany({ where: { user_id: user.id } });
-
-        await tx.event.updateMany({ 
-            where: {
-                creator_id: user.id,
-                OR: [
-                    { status: 'open' },
-                    { status: 'locked' }
-                ]
-            },
-            data: {
-                status: 'cancelled'
-            }
-        });
-    });
-    clearTokenCookie(req, res);
-    await deleteRefreshTokenRow(req.signedCookies.refreshToken, prisma);
+    await deleteUser(user.id, avatarUrl, req, res);
     
     res.status(202).json({
         status: "success",
