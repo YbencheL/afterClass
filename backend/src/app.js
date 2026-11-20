@@ -14,6 +14,7 @@ import authRoute from './../src/routes/authRoute.js';
 import gdprRoute from './../src/routes/gdprRoute.js';
 import notificationRoute from './routes/notificationRoute.js';
 import friendsRoute from './routes/friendsRoute.js';
+import adminRoute from './routes/adminRoute.js';
 
 const app = express();
 
@@ -41,6 +42,7 @@ app.use('/api/auth', authRoute);
 app.use('/api/notifications', notificationRoute);
 app.use('/api/gdpr', gdprRoute);
 app.use('/api/friends', friendsRoute);
+app.use('/api/admin', adminRoute);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);

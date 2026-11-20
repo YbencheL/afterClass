@@ -11,6 +11,11 @@ datasource db {
   provider = "postgresql"
 }
 
+enum UserRoles {
+  user
+  admin
+}
+
 enum EventStatus {
   open
   locked
@@ -53,6 +58,7 @@ model User {
   oauth_provider String?   @db.VarChar(30)
   oauth_id       String?   @db.VarChar(255)
   two_fa_secret  String?   @db.VarChar(255)
+  role           UserRoles @default(user)
   two_fa_enabled Boolean   @default(false)
   deleted_at     DateTime? @db.Timestamptz(6)
   created_at     DateTime  @default(now()) @db.Timestamptz(6)
