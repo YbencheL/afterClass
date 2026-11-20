@@ -1,0 +1,541 @@
+import { runTransaction, lockRow } from "../utils/transaction.js";
+import clock from '../utils/clock.js';
+import AppError from '../utils/AppError.js';
+import codes from '../utils/errorCodes.js';
+import { create } from "qrcode";
+import {locked as notifyLocked,
+    accepted as notifyAccepted,
+    rejected as notifyRejected,
+    applied as notifyApplied,
+    kicked as notifykicked,
+    withdrawn as notifyWithdrawn } from "./notifService.js";
+import app from "../app.js";
+import { application } from "express";
+import prisma from "../db.js";
+
+export async function applyToEvent(eventId, userId) {
+    return await runTransaction(async (tx) => {
+        // lock the user first , then the event
+        await lockRow(tx, 'users', userId);
+        await lockRow(tx, 'events', eventId);
+
+        const event = await tx.event.findUnique({
+            where: {id: eventId},
+            include: {
+                room: { select: { id: true }}
+            }
+        });
+
+        if (!event) {
+            throw new AppError('Event not found', 404, codes.NOT_FOUND);
+        }
+
+        if (event.creator_id === userId) {
+            throw new AppError('You cannot apply to your own event', 403, codes.FORBIDDEN);
+        }
+
+        const now = clock();
+
+        if (event.status !== 'open' || event.starts_at <= now) {
+            throw new AppError('Applications are closed', 409, codes.EVENT_NOT_OPEN);
+        }
+
+        if (!event.room) {
+            throw new AppError('Event room not found', 409, codes.CONFLICT);
+        }
+
+        const existing = await tx.application.findUnique({
+            where: {
+                event_id_applicant_id: {
+                    event_id: eventId,
+                    applicant_id: userId
+                }
+            }
+        });
+
+        if (existing?.status === 'rejected') {
+            throw new AppError('Your application was rejected', 409, codes.APPLICATION_REJECTED);
+        }
+
+        if (existing?.status === 'pending' || existing?.status === 'accepted') {
+            throw new AppError('You already applied to this event', 409 , codes.ALREADY_APPLIED);
+        }
+
+        const activeApplication = await tx.application.findFirst({
+            where: {
+                applicant_id: userId,
+                status: { in: ['pending', 'accepted'] },
+                event: {
+                    is: {
+                        status: { in: ['open', 'locked'] },
+                        ends_at: { gt: now}
+                    }
+                }
+            },
+            select: { id: true }
+        });
+
+        if (activeApplication) {
+            throw new AppError('You already have an active application', 409, codes.ACTIVE_APPLICATION_EXISTS);
+        }
+
+        const overlappingEvent = await tx.event.findFirst({
+            where: {
+                creator_id: userId,
+                status: { in: ['open', 'locked']},
+                starts_at: {lt: event.ends_at},
+                ends_at: {gt: event.starts_at}
+            },
+            select: { id: true }
+        });
+
+        if (overlappingEvent) {
+            throw new AppError('Event overlaps your existing event', 409, codes.OVERLAP_EXISTS);
+        }
+
+        let application;
+
+        if (existing?.status === 'withdrawn') {
+            application = await tx.application.update({
+                where: {id: existing.id },
+                data: { status: 'pending' }
+            });
+        } else {
+            application = await tx.application.create({
+                data: {
+                    event_id: eventId,
+                    applicant_id: userId,
+                    status: 'pending'
+                }
+            });
+        }
+
+        await tx.roomReadState.upsert({
+            where: {
+                room_id_user_id: {
+                    room_id: event.room.id,
+                    user_id: userId
+                }
+            },
+            create: {
+                room_id: event.room.id,
+                user_id: userId
+            },
+            update: {}
+        });
+
+        await tx.message.create({
+            data: {
+                room: {
+                    connect: {event_id: eventId}
+                },
+                type: 'system',
+                content: 'A user applied to join the event .'
+            }
+        });
+
+        await notifyApplied(tx, eventId, event.creator_id);
+
+        return {
+            id: application.id,
+            event_id: application.event_id,
+            applicant_id: application.applicant_id,
+            status: application.status,
+            created_at: application.created_at,
+            room_id: event.room.id
+        };
+    });
+}
+
+export async function withdrawn(tx, eventId, userId) {
+    // the caller must lock the user first
+    await lockRow(tx, 'events', eventId);
+
+    const event = await tx.event.findUnique({
+        where: {
+            id: eventId
+        },
+        include: {
+            room: {
+                select: {id: true}
+            }
+        }
+    });
+
+    if (!event){
+        throw new AppError('Event not found', 404, codes.NOT_FOUND);
+    }
+
+    const application = await tx.application.findUnique({
+        where: {
+            event_id_applicant_id: {
+                event_id: eventId,
+                applicant_id: userId
+            }
+        }
+    });
+
+    if (!application){
+        throw new AppError('Application not found', 404, codes.NOT_FOUND);
+    }
+
+    if (application.status !== 'pending' && application.status !== 'accepted') {
+        throw new AppError('Application cannot be withdrawn', 409, codes.CONFLICT);
+    }
+
+    // change application status
+    const updated = await tx.application.update({
+        where: {
+            id: application.id
+        },
+        data: {
+            status: 'withdrawn'
+        }
+    });
+
+    // Reopen a locked event if it hasn't started.
+    let eventStatus = event.status;
+
+    if (event.status === 'locked' && event.starts_at > clock()) {
+        await tx.event.update({
+            where: {
+                id: eventId
+            },
+            data: {
+                status: 'open'
+            }
+        });
+
+        eventStatus = 'open';
+    }
+
+    //save a system message
+    if (event.room) {
+        await tx.message.create({
+            data: {
+                room: {
+                    connect: {
+                        event_id: eventId
+                    }
+                },
+                type: 'system',
+                content: 'An applicant withdrew from the event .'
+            }
+        });
+    }
+
+    //notify the event creator
+    const notification = await notifyWithdrawn(
+        tx,
+        eventId,
+        event.creator_id
+    );
+
+    return {
+        application: {
+            id: updated.id,
+            event_id: updated.event_id,
+            applicant_id: updated.applicant_id,
+            status: updated.status
+        },
+        event_status: eventStatus,
+        removed_user_id: userId,
+        notification: notification
+    };
+}
+
+export async function withdrawApplication(eventId, userId) {
+    return await runTransaction(async (tx) => {
+        //consistent lock order: user before event 
+        await lockRow(tx, 'users', userId);
+
+        return await withdrawn(tx, eventId, userId);
+    });
+}
+
+async function getApplicationForDecision(tx, applicationId, creatorId) {
+    const snapshot = await tx.application.findUnique({
+        where: {id: applicationId},
+        select: {
+            applicant_id: true,
+            event_id: true
+        }
+    });
+
+    if (!snapshot) {
+        throw new AppError('Application not found', 404, codes.NOT_FOUND);
+    }
+
+    //Always lock the user first, then the event
+    await lockRow(tx, 'users', snapshot.applicant_id);
+    await lockRow(tx, 'events', snapshot.event_id);
+
+    const application = await tx.application.findUnique({
+        where: {id: applicationId},
+        include: {
+            event: true
+        }
+    });
+
+    if (application.event.creator_id !== creatorId) {
+        throw new AppError ('Only the event creator can manage applications', 403, codes.NOT_CREATOR);
+    }
+
+    return application;
+}
+
+export async function acceptApplication(applicationId, creatorId) {
+    return await runTransaction(async (tx) => {
+        const application = await getApplicationForDecision(tx, applicationId, creatorId);
+
+        const event = application.event;
+        const now = clock();
+
+        if (application.status !== 'pending') {
+            throw new AppError('Application is not pending', 409, codes.CONFLICT);
+        }
+
+        if (event.status !== 'open' || event.starts_at <= now ) {
+            throw new AppError('Event is not open for acceptance', 409, codes.EVENT_NOT_OPEN);
+        }
+
+        const acceptedCount = await tx.application.count({
+            where: {
+                event_id: event.id,
+                status: 'accepted'
+            }
+        });
+
+        if (acceptedCount >= event.needed_people) {
+            throw new AppError('Event is full', 409, codes.EVENT_FULL);
+        }
+
+        const updated = await tx.application.update({
+            where: {id: applicationId},
+            data: {
+                status: 'accepted'
+            }
+        });
+
+        await tx.message.create({
+            data: {
+                room: {
+                    connect: {event_id: event.id}
+                },
+                type: 'system',
+                content: 'An application was accepted .'
+            }
+        });
+
+        await notifyAccepted(tx, event.id, application.applicant_id);
+
+        let eventStatus = 'open';
+        const removedUserIds = [];
+
+        //the last available place has been filled
+        if (acceptedCount + 1 === event.needed_people) {
+            const pending = await tx.application.findMany({
+                where: {
+                    event_id: event.id,
+                    status: 'pending'
+                },
+                select: {
+                    applicant_id: true
+                }
+            });
+
+            await tx.application.updateMany({
+                where: {
+                    event_id: event.id,
+                    status: 'pending'
+                },
+                data: {
+                    status: 'rejected'
+                }
+            });
+
+            await tx.event.update({
+                where: { id: event.id},
+                data: {
+                    status: 'locked'
+                }
+            });
+
+            for (const applicant of pending) {
+                removedUserIds.push(applicant.applicant_id);
+                await notifyLocked(tx, event.id, applicant.applicant_id);
+            }
+
+            await tx.message.create({
+                data: {
+                    room: {
+                        connect: {event_id: event.id}
+                    },
+                    type: 'system',
+                    content: 'The event is now full and locked.'
+                }
+            });
+
+            eventStatus = 'locked';
+        }
+
+        return {
+            application: {
+                id: updated.id,
+                event_id: updated.event_id,
+                applicant_id: updated.applicant_id,
+                status: updated.status
+            },
+            event_status: eventStatus,
+            removed_user_id: removedUserIds
+        };
+
+    });
+}
+
+export async function rejectApplication(applicationId, creatorId) {
+    return await runTransaction(async (tx) => {
+        const application = await getApplicationForDecision(tx, applicationId, creatorId);
+    
+        if (application.status !== 'pending') {
+            throw new AppError('Application is not pending', 409, codes.CONFLICT);
+        }
+
+        const updated = await tx.application.update({
+            where: {id: applicationId},
+            data: {
+                status: 'rejected'
+            }
+        });
+
+        await tx.message.create({
+            data: {
+                room: {
+                    connect: {
+                        event_id: application.event_id
+                    }
+                },
+                type: 'system',
+                content: 'An application was rejected.'
+            }
+        });
+
+        await notifyRejected(tx, application.event_id, application.applicant_id);
+
+        return {
+            id: updated.id,
+            event_id: updated.event_id,
+            applicant_id: updated.applicant_id,
+            status: updated.status
+        };
+    });
+}
+
+export async function kickApplication(applicationId, creatorId) {
+    return await runTransaction(async(tx) => {
+        
+        const application = await getApplicationForDecision(tx, applicationId, creatorId);
+
+        if (application.status !== 'accepted') {
+            throw new AppError('Application is not accepted', 409, codes.CONFLICT);
+        }
+
+        const event = application.event;
+
+        //remove the accepted participant
+        const updated = await tx.application.update({
+            where: {
+                id: applicationId
+            },
+            data: {
+                status: 'rejected'
+            }
+        });
+
+        let eventStatus = event.status;
+
+        //if the event was full , reopen it before it starts
+        if (event.status === 'locked' && event.starts_at > clock()) {
+            await tx.event.update({
+                where: {
+                    id: event.id
+                },
+                data: {
+                    status: 'open'
+                }
+            });
+
+            eventStatus = 'open';
+        }
+
+        // save system message
+        await tx.message.create({
+            data: {
+                room: {
+                    connect: {
+                        event_id: event.id
+                    }
+                },
+                type: 'system',
+                content: 'An accepted participant was removed from the event.'
+            }
+        });
+
+        //save notification
+        await notifykicked(tx, event.id, application.applicant_id);
+
+        return {
+            application: {
+                id: updated.id,
+                event_id: updated.event_id,
+                applicant_id: updated.applicant_id,
+                status: updated.status
+            },
+            event_status: eventStatus,
+            removed_user_id: application.applicant_id
+        };
+    });
+}
+
+export async function listEventApplications(eventId, creatorId) {
+    const event = await prisma.event.findUnique({
+        where: {
+            id: eventId
+        },
+        select: {
+            creator_id: true
+        }
+    });
+
+    if (!event){
+        throw new AppError('Event not found', 404, codes.NOT_FOUND);
+    }
+
+    if (event.creator_id !== creatorId) {
+        throw new AppError('Only the event creator can view applications', 403, codes.NOT_CREATOR);
+    }
+
+    const application = await prisma.application.findMany({
+        where: {event_id: eventId},
+        orderBy: {
+            created_at: 'desc'
+        },
+        select: {
+            id: true,
+            event_id: true,
+            applicant_id: true,
+            status: true,
+            created_at: true,
+            applicant: {
+                select: {
+                    id: true,
+                    username: true,
+                    display_name: true,
+                    avatar_url: true
+                }
+            }
+        }
+    });
+
+    return application;
+}
