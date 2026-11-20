@@ -17,6 +17,7 @@ import friendsRoute from './routes/friendsRoute.js';
 //
 import eventsRoute from './routes/eventsRoute.js';
 import applicationsRoute from './routes/applicationsRoute.js';
+import roomsRoute from './routes/roomsRoute.js';
 
 const app = express();
 
@@ -48,6 +49,8 @@ app.use('/api/friends', friendsRoute);
 app.use('/api/events', eventsRoute);
 app.use('/api/events', applicationsRoute);
 app.use('/api/applications', applicationsRoute);
+app.use('/api/rooms', roomsRoute);
+
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
