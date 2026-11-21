@@ -8,6 +8,7 @@ import RegisterPage from '../features/auth/pages/RegisterPage'
 import ProfilePage from '../features/profiles/pages/ProfilePage'
 import ProtectedRoute from '../features/auth/components/ProtectedRoute'
 import TwoFactorPage from '../features/auth/pages/TwoFactorPage'
+import GuestOnlyRoute from '../features/auth/components/GuestOnlyRoute'
 
 export default function AppRouter() {
   return (
@@ -15,9 +16,17 @@ export default function AppRouter() {
       <Routes>
         <Route element={<MainLayout />}>
           {/* Public pages */}
+
+          {/* Public pages */}
           <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
+
+          {/* Guest-only pages */}
+          <Route element={<GuestOnlyRoute />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+          </Route>
+
+          {/* 2FA verification */}
           <Route path="/2fa" element={<TwoFactorPage />} />
 
           {/* Application pages */}
