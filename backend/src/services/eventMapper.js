@@ -38,7 +38,7 @@ export function mapListEvent(event) {
         cover_image_url: event.cover_image_url,
         created_at: event.created_at,
         creator: PublicUser(event.creator),
-        room_id: event.room?.id ?? null,
+        // room_id: event.room?.id ?? null,
         accepted_count: acceptedCount,
         free_slots: Math.max(0,event.needed_people - acceptedCount)
     };
@@ -48,8 +48,7 @@ export function mapEventDetail(event, userId, myApplication) {
     const isCreator = event.creator_id === userId;
     const appliactionStatus = myApplication?.status ?? null;
 
-    const canAccessRoom = isCreator || appliactionStatus === 'pending' ||
-        appliactionStatus === 'accepted';
+    const canAccessRoom = isCreator || appliactionStatus === 'accepted';
     
     const isPast = new Date(event.ends_at) <= new Date();
 

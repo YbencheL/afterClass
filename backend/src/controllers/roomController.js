@@ -1,6 +1,8 @@
 import {matchedData} from 'express-validator';
 import catchAsync from '../utils/catchAsync.js';
-import { getMessages, postMessage } from '../services/roomService.js';
+import { getMessages, postMessage,
+    listRooms, markAsRead
+ } from '../services/roomService.js';
 
 export const getMessagesController = catchAsync(async (req, res) => {
     const data = matchedData(req, {locations: ['query']});
@@ -28,5 +30,28 @@ export const postMessageController = catchAsync(async (req, res) => {
     res.status(201).json({
         status: 'success',
         data: {message}
+    });
+});
+
+export const listRoomsController = catchAsync(async (req, res) => {
+    //list only rooms accessible to the authenticated user.
+    const rooms = await listRooms(req.user.id);
+
+    res.status(200).json({
+        status: 'success',
+        data: { rooms }
+    });
+});
+
+export const markAsReadController = catchAsync(async (req, res) => {
+    //retrieve the validated message ID.
+    const data = matchedData(req, {locations: ['body']});
+
+    //update the authenticated user's read position 
+    const result = await markAsRead(req.params.id, req.user.id, Number(data.last_read_message_id));
+
+    res.status(200).json({
+        status: 'success',
+        data: result
     });
 });

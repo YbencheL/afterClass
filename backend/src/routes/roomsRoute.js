@@ -4,7 +4,9 @@ import { param, query, body } from 'express-validator';
 import { requireAuth } from '../middleware/auth.middleware.js'
 import validate from '../middleware/validate.middleware.js'
 
-import { getMessagesController, postMessageController } from '../controllers/roomController.js';
+import { getMessagesController, postMessageController,
+    listRoomsController, markAsReadController
+ } from '../controllers/roomController.js';
 
 const router = express.Router();
 
@@ -50,6 +52,31 @@ router.post(
     ],
     validate,
     postMessageController
+);
+
+router.get(
+    '/',
+    requireAuth,
+    listRoomsController
+)
+
+
+router.post(
+    '/:id/read',
+    requireAuth,
+    [
+        // validate the room identifier
+        param('id')
+            .isUUID()
+            .withMessage('Invalid room ID'),
+        
+        //validate the numeric message identifier
+        body('last_read_message_id')
+            .isInt({ min: 1, max: 2147483647})
+            .withMessage('Invalid message ID')
+    ],
+    validate,
+    markAsReadController
 )
 
 export default router;

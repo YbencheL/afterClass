@@ -141,8 +141,7 @@ export async function applyToEvent(eventId, userId) {
             event_id: application.event_id,
             applicant_id: application.applicant_id,
             status: application.status,
-            created_at: application.created_at,
-            room_id: event.room.id
+            created_at: application.created_at
         };
     });
 }

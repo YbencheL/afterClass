@@ -104,7 +104,7 @@ export async function postMessage(roomId, userId, content) {
     // Validate here because websockets will reuse this service
     if (typeof content !== 'string' || content.trim().length < 1 ||
         content.trim().length > 2000) {
-            throw new AppError('Message must conatain 1 to 200 characters', 400, codes.VALIDATION_ERROR);
+            throw new AppError('Message must conatain 1 to 2000 characters', 400, codes.VALIDATION_ERROR);
     }
 
     //find the event associated with this room .
@@ -155,6 +155,189 @@ export async function postMessage(roomId, userId, content) {
             content: message.content,
             created_at: message.created_at,
             sender: PublicUser(message.sender)
+        };
+    });
+}
+
+export async function listRooms(userId) {
+    //find rooms where the user is the creator or an accepted applicant
+    const rooms = await prisma.room.findMany({
+        where: {
+            event: {
+                is: roomAccessFilter(userId)
+            }
+        },
+        select: {
+            id: true,
+            event_id: true,
+            // information displayed beside each chat room.
+            event: {
+                select: {
+                    id: true,
+                    title: true,
+                    status: true,
+                    starts_at: true,
+                    ends_at: true,
+                    created_at: true,
+                    cover_image_url: true
+                }
+            },
+
+            //retrieve only the newest message for the preview
+            messages: {
+                orderBy: {id: 'desc'},
+                take: 1,
+                select: {
+                    id: true,
+                    type: true,
+                    content: true,
+                    sender_id: true,
+                    created_at: true
+                }
+            },
+
+            //retrieve this user's saved read position
+            read_states: {
+                where: {user_id: userId},
+                select: {
+                    last_read_message_id: true
+                }
+            }
+        }
+    });
+
+    const now = clock();
+
+    //build the response for every accessible room.
+    const result = await Promise.all(rooms.map(async (room) => {
+        const lastMessage = room.messages[0] ?? null;
+        const lastReadId = room.read_states[0]?.last_read_message_id ?? null;
+
+        //const only unread messages written by other users.
+        //system messages and our own messages are execluded.
+        const unreadWhere = {
+            room_id: room.id,
+            type: 'user',
+            sender_id: {not: userId }
+        };
+
+        if (lastReadId !== null) {
+            unreadWhere.id = {gt: lastReadId};
+        }
+
+        const unreadCount = await prisma.message.count({ where: unreadWhere});
+
+        //calculate the current state without changing the database.
+        const isPast = room.event.ends_at <= now;
+
+        const readOnly = room.event.status === 'cancelled' || room.event.status === 'passed' || isPast;
+
+        const state = room.event.status === 'cancelled' ? 'cancelled' : isPast ? 'past' : room.event.status;
+
+        return {
+            id: room.id,
+            event_id: room.event_id,
+            event: {
+                ...room.event,
+                state
+            },
+            read_only: readOnly,
+            unread_count: unreadCount,
+
+            last_message: lastMessage
+                ? {
+                    id: lastMessage.id,
+                    type: lastMessage.type,
+                    content: lastMessage.content.slice(0, 120),
+                    sender_id: lastMessage.sender_id,
+                    created_at: lastMessage.created_at
+                }
+                : null
+        };
+    }));
+
+    //show rooms with the newest activity first .
+    return result.sort((a, b) => {
+        const aTime = new Date(a.last_message?.created_at ?? a.event.created_at);
+
+        const bTime = new Date(b.last_message?.created_at ?? b.event.created_at);
+
+        return bTime - aTime;
+    });
+}
+
+export async function markAsRead(roomId, userId, messageId) {
+    // find the event associated with the room.
+    const roomSnapshot = await getAccess(roomId, userId);
+
+    return await runTransaction(async (tx) => {
+        //prevent concurrent requests from changing the cursor incorrectly
+        await lockRow(tx, 'users', userId);
+        await lockRow(tx, 'events', roomSnapshot.event_id);
+
+        //verify that user still has access after acquiring locks
+        await getAccess(roomId, userId, tx);
+
+        //verify that the message exists inside this room
+        const message = await tx.message.findFirst({
+            where: {
+                id: messageId,
+                room_id: roomId
+            },
+            select: {
+                id: true
+            }
+        });
+
+        if (!message) {
+            throw new AppError('Message does not belong to this room', 400, codes.VALIDATION_ERROR);
+        }
+
+        // retrieve the user's current read position.
+        const existing = await tx.roomReadState.findUnique({
+            where: {
+                room_id_user_id: {
+                    room_id: roomId,
+                    user_id: userId
+                }
+            }
+        });
+
+        //never allow the read cursor to move backward
+        const lastReadId = Math.max(existing?.last_read_message_id ?? 0, messageId);
+
+        //create the read state if missing , otherwise update it.
+        await tx.roomReadState.upsert({
+            where: {
+                room_id_user_id: {
+                    room_id: roomId,
+                    user_id: userId
+                }
+            },
+            create: {
+                room_id: roomId,
+                user_id: userId,
+                last_read_message_id: lastReadId
+            },
+            update: {
+                last_read_message_id: lastReadId
+            }
+        });
+
+        //count unread messages from other users
+        const unreadCount = await tx.message.count({
+            where: {
+                room_id: roomId,
+                type: 'user',
+                sender_id: {not: userId},
+                id: { gt: lastReadId}
+            }
+        });
+
+        return {
+            room_id: roomId,
+            last_read_message_id: lastReadId,
+            unread_count: unreadCount
         };
     });
 }
