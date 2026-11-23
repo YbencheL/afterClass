@@ -37,8 +37,10 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
       draft.display_name !== user.display_name ||
       draft.bio !== (user.bio ?? ''))
 
-  const hasPasswordChanges = currentPassword.length > 0 || newPassword.length > 0
+  const isGoogleAccount = user?.oauth_provider === 'google'
 
+  const hasPasswordChanges =
+    !isGoogleAccount && (currentPassword.length > 0 || newPassword.length > 0)
   const isPasswordValid = currentPassword.length > 0 && newPassword.length >= 8
 
   useEffect(() => {
@@ -224,12 +226,22 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
                     }))
                   }
                 />
-                <ChangePasswordForm
-                  currentPassword={currentPassword}
-                  newPassword={newPassword}
-                  onCurrentPasswordChange={setCurrentPassword}
-                  onNewPasswordChange={setNewPassword}
-                />
+                {user?.oauth_provider === 'google' ? (
+                  <div>
+                    <h3>Password settings</h3>
+                    <p>
+                      Your account uses Google Sign-In. You cannot change your Google password here.
+                    </p>
+                    <p>To change your password, visit your Google Account settings.</p>
+                  </div>
+                ) : (
+                  <ChangePasswordForm
+                    currentPassword={currentPassword}
+                    newPassword={newPassword}
+                    onCurrentPasswordChange={setCurrentPassword}
+                    onNewPasswordChange={setNewPassword}
+                  />
+                )}
               </div>
               <TwoFactorSettings pending={pending} setPending={setPending} />
             </div>
