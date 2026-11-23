@@ -5,7 +5,6 @@ import CreateEventPage from '../features/events/pages/CreateEventPage'
 import LandingPage from '../features/landing/pages/LandingPage'
 import LoginPage from '../features/auth/pages/LoginPage'
 import RegisterPage from '../features/auth/pages/RegisterPage'
-import ProfilePage from '../features/profiles/pages/ProfilePage'
 import ProtectedRoute from '../features/auth/components/ProtectedRoute'
 import TwoFactorPage from '../features/auth/pages/TwoFactorPage'
 import GuestOnlyRoute from '../features/auth/components/GuestOnlyRoute'
@@ -34,7 +33,7 @@ export default function AppRouter() {
           {/* Protcted apps */}
           <Route element={<ProtectedRoute />}>
             <Route path="/events/new" element={<CreateEventPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/profile" element={<ExplorePage />} />
           </Route>
 
           {/* Not found */}

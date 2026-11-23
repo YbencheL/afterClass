@@ -3,7 +3,11 @@ import { Menu, X, Bell, UsersRound } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '../../auth/hooks/useAuth'
 
-export default function LandingNavbar() {
+type LandingNavbarProps = {
+  onOpenProfile: () => void
+}
+
+export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
   const [isOpen, setIsOpen] = useState(false)
   const { user, status } = useAuth()
   const { pathname, hash } = useLocation()
@@ -100,13 +104,12 @@ export default function LandingNavbar() {
                   <span className="px-2 text-sm font-medium">Friend zone</span>
                 </div>
 
-                <Link
-                  to="/profile"
-                  onClick={() => setIsOpen(false)}
-                  aria-label="My profile"
-                  className={`grid size-11 shrink-0 place-items-center overflow-hidden rounded-full border-4 ${
-                    pathname === '/profile' ? 'border-[#9586e3]' : 'border-[#e9e3f8]'
-                  } bg-[#dcd4f0]`}
+                <button
+                  type="button"
+                  onClick={onOpenProfile}
+                  aria-label="Open my profile"
+                  aria-haspopup="dialog"
+                  className="cursor-pointer grid size-11 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-[#e9e3f8] bg-[#dcd4f0]"
                 >
                   {user.avatar_url ? (
                     <img src={user.avatar_url} alt="" className="size-full object-cover" />
@@ -115,13 +118,13 @@ export default function LandingNavbar() {
                       {user.display_name?.charAt(0).toUpperCase() || 'U'}
                     </span>
                   )}
-                </Link>
+                </button>
 
                 {/* Notifications - visual placeholder */}
                 <span
                   title="Notifications coming soon"
                   aria-label="Notifications coming soon"
-                  className="grid size-11 shrink-0 place-items-center rounded-full bg-[#e3dcf7] text-[#29282b]"
+                  className="cursor-pointer grid size-11 shrink-0 place-items-center rounded-full bg-[#e3dcf7] text-[#29282b]"
                 >
                   <Bell size={21} />
                 </span>
