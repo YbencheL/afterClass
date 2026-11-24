@@ -21,7 +21,6 @@ const registerRules = [
         .isString().withMessage('Only a string is valid').bail()
         .isEmail().withMessage('Must be a valid email address')
         .normalizeEmail(),
-
     body('username')
         .trim()
         .isLength({ min: 3, max: 30 }).withMessage('Username must be 3-30 characters').bail()
@@ -29,6 +28,10 @@ const registerRules = [
     body('password')
         .isString().withMessage('Only a string is valid').bail()
         .isLength({ min: 8, max: 128 }).withMessage('Password must be at least 8 characters'),
+    body('display_name')
+        .trim()
+        .isLength({ min: 2, max: 100 }).withMessage('Display name must be 2-100 characters')
+        .optional()
 ];
 
 const loginRules = [
