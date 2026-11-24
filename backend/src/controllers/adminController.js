@@ -5,6 +5,7 @@ import {
     deleteUser,
     SafeUser
 } from '../services/userService.js';
+import { matchedData } from 'express-validator';
 
 const adminController = catchAsync(async function(req, res) {
     const users = await prisma.user.findMany({
@@ -64,8 +65,40 @@ const deleteUserController = catchAsync(async function(req, res) {
     
 });
 
+const userEditController = catchAsync(async function(req, res) {
+    const user = await prisma.user.findUnique({
+        where: {
+            id: req.params.userId
+        }
+    });
+
+    if (!user || user.deleted_at) {
+        throw new AppError('User not found', 404);
+    }
+
+    const Data = matchedData(req);
+    if (Object.keys(Data).length === 0)
+        throw new AppError('empty body', 400);
+    try {
+        const updatedUser = await prisma.user.update({
+            where : { id: user.id },
+            data: Data
+        });
+        res.status(200).json({
+            status: 'success',
+            data: SafeUser(updatedUser)
+        })
+    } catch (error) {
+        if (error.code === 'P2002')
+            throw new AppError('username taken', 409);
+        else
+            throw error;
+    }
+});
+
 export { 
     adminController,
     deleteUserController,
-    userlistController
+    userlistController,
+    userEditController
 };
