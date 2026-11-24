@@ -26,7 +26,7 @@ export default function MainLayout() {
         </div>
       </div>
 
-      <div className={isLandingPage ? '' : 'pt-24'}>
+      <div className={isLandingPage ? '' : ''}>
         <Outlet />
       </div>
 

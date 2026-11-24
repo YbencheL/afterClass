@@ -1,0 +1,45 @@
+export type Event = {
+  id: string
+  title: string
+  category: string
+  place: string
+  description: string | null
+  needed_people: number
+  status: string
+  starts_at: string
+  ends_at: string
+  cover_image_url: string | null
+  accepted_count: number
+  free_slots: number
+  creator: {
+    id: string
+    username: string
+    display_name: string
+    avatar_url: string | null
+  }
+}
+
+export type EventSort = 'soonest' | 'newest'
+
+export type EventListQuery = {
+  page?: number
+  limit?: number
+  category?: string
+  place?: string
+  from?: string
+  to?: string
+  sort?: EventSort
+}
+
+export type ApplicationStatus = 'pending' | 'accepted' | 'rejected' | 'withdrawn'
+
+export type EventsResponse = {
+  status: string
+  data: {
+    events: Event[]
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+  }
+}

@@ -29,9 +29,9 @@ export default function AppRouter() {
           <Route path="/2fa" element={<TwoFactorPage />} />
 
           {/* Application pages */}
-          <Route path="/explore" element={<ExplorePage />} />
           {/* Protcted apps */}
           <Route element={<ProtectedRoute />}>
+            <Route path="/explore" element={<ExplorePage />} />
             <Route path="/events/new" element={<CreateEventPage />} />
             <Route path="/profile" element={<ExplorePage />} />
           </Route>

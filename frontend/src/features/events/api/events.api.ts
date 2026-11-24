@@ -1,0 +1,49 @@
+import { apiFetch } from '../../../shared/api/apiFetch'
+import type { ApplicationStatus, EventListQuery, EventsResponse } from '../types/event.types'
+
+async function fetchEventData<T>(path: string, errorMessage: string, options?: RequestInit) {
+  const response = await apiFetch(path, options)
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => null)
+    throw new Error(error?.message || errorMessage)
+  }
+
+  return (await response.json()) as T
+}
+
+export function listEvents(query: EventListQuery = {}, signal?: AbortSignal) {
+  const params = new URLSearchParams()
+  for (const [name, value] of Object.entries(query)) {
+    if (value !== undefined && value !== '') params.set(name, String(value))
+  }
+
+  const search = params.toString()
+  return fetchEventData<EventsResponse>(
+    search ? `/events?${search}` : '/events',
+    'Failed to load events.',
+    {
+      signal,
+    },
+  )
+}
+
+export async function getApplicationStatus(eventId: string, signal?: AbortSignal) {
+  const { data } = await fetchEventData<{
+    data: { event: { my_application_status: ApplicationStatus | null } }
+  }>(`/events/${encodeURIComponent(eventId)}`, 'Failed to load your application status.', {
+    signal,
+  })
+
+  return data.event.my_application_status
+}
+
+export async function applyToEvent(eventId: string) {
+  const { data } = await fetchEventData<{
+    data: { application: { status: ApplicationStatus } }
+  }>(`/events/${encodeURIComponent(eventId)}/applications`, 'Failed to send your application.', {
+    method: 'POST',
+  })
+
+  return data.application.status
+}
