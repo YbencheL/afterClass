@@ -43,3 +43,23 @@ export type EventsResponse = {
     totalPages: number
   }
 }
+
+export type CreateEventRequest = {
+  title: string
+  category: string
+  place: string
+  needed_people: number
+  description?: string
+  starts_at: string
+  ends_at: string
+}
+
+export type CreateEventResponse = {
+  status: 'success'
+  data: {
+    event: Event & {
+      created_at: string
+      room_id: string
+    }
+  }
+}

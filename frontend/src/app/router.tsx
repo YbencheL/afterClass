@@ -2,6 +2,8 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import MainLayout from '../shared/layouts/MainLayout'
 import ExplorePage from '../features/events/pages/ExplorePage'
 import CreateEventPage from '../features/events/pages/CreateEventPage'
+import MyEventsPage from '../features/events/pages/MyEventsPage'
+
 import LandingPage from '../features/landing/pages/LandingPage'
 import LoginPage from '../features/auth/pages/LoginPage'
 import RegisterPage from '../features/auth/pages/RegisterPage'
@@ -32,6 +34,7 @@ export default function AppRouter() {
           {/* Protcted apps */}
           <Route element={<ProtectedRoute />}>
             <Route path="/explore" element={<ExplorePage />} />
+            <Route path="/my-events" element={<MyEventsPage />} />
             <Route path="/events/new" element={<CreateEventPage />} />
             <Route path="/profile" element={<ExplorePage />} />
           </Route>

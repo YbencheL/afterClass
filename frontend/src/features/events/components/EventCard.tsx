@@ -1,6 +1,7 @@
-import { CalendarDays, ImageIcon, MapPin, UsersRound } from 'lucide-react'
+import { CalendarDays, MapPin, UsersRound } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import type { Event } from '../types/event.types'
+import { categoryImages } from '../utils/categoryImages'
 
 type EventCardProps = {
   event: Event
@@ -93,9 +94,12 @@ export default function EventCard({
           src={event.cover_image_url}
           className="absolute inset-0 size-full object-cover"
           fallback={
-            <div className="absolute inset-0 grid place-items-center text-violet-500">
-              <ImageIcon aria-hidden="true" className="size-9" strokeWidth={1.5} />
-            </div>
+            <img
+              src={categoryImages[event.category] ?? categoryImages.other}
+              alt=""
+              loading="lazy"
+              className="absolute inset-0 size-full object-cover"
+            />
           }
         />
 

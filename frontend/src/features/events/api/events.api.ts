@@ -1,5 +1,11 @@
 import { apiFetch } from '../../../shared/api/apiFetch'
-import type { ApplicationStatus, EventListQuery, EventsResponse } from '../types/event.types'
+import type {
+  ApplicationStatus,
+  EventListQuery,
+  EventsResponse,
+  CreateEventRequest,
+  CreateEventResponse,
+} from '../types/event.types'
 
 async function fetchEventData<T>(path: string, errorMessage: string, options?: RequestInit) {
   const response = await apiFetch(path, options)
@@ -46,4 +52,15 @@ export async function applyToEvent(eventId: string) {
   })
 
   return data.application.status
+}
+
+export async function createEvent(payload: CreateEventRequest) {
+  const { data } = await fetchEventData<CreateEventResponse>('/events', 'Failed to create event.', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  })
+  return data.event
 }
