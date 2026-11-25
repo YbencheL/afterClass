@@ -10,7 +10,6 @@ export default function MainLayout() {
   const { status } = useAuth()
   const [profileOpen, setProfileOpen] = useState(false)
 
-  const isLandingPage = pathname === '/'
   const isProfileLink = pathname.replace(/\/+$/, '').toLowerCase() === '/profile'
 
   function closeProfile() {
@@ -26,7 +25,7 @@ export default function MainLayout() {
         </div>
       </div>
 
-      <div className={isLandingPage ? '' : ''}>
+      <div>
         <Outlet />
       </div>
 
