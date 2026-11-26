@@ -1,12 +1,23 @@
 import { useLocation, useNavigate } from 'react-router'
 import { useState, useEffect } from 'react'
 import { CheckCircle, X } from 'lucide-react'
+import MyEventsHeader from '../components/MyEventsHeader'
+import CreatedEvents from '../components/CreatedEvents'
+import JoinedEvents from '../components/JoinedEvents'
+import type { MyEventsFilters } from '../types/event.types'
 
 export default function MyEventsPage() {
   const location = useLocation()
   const navigate = useNavigate()
 
   const [successMessage, setSuccessMessage] = useState<string>(location.state?.successMessage ?? '')
+  const [activeTab, setActiveTab] = useState<'created' | 'joined'>('created')
+  const [filters, setFilters] = useState<MyEventsFilters>({
+    date: '',
+    location: '',
+    category: 'all',
+    status: 'all',
+  })
 
   useEffect(() => {
     if (!successMessage) return
@@ -27,8 +38,17 @@ export default function MyEventsPage() {
     }
   }, [location, navigate])
 
+  function handleTabChange(tab: 'created' | 'joined') {
+    setActiveTab(tab)
+
+    setFilters((previous) => ({
+      ...previous,
+      status: 'all',
+    }))
+  }
+
   return (
-    <main>
+    <>
       {successMessage && (
         <div
           role="status"
@@ -51,7 +71,30 @@ export default function MyEventsPage() {
         </div>
       )}
 
-      <h1>My Events</h1>
-    </main>
+      <main className="mx-auto max-w-[1440px] px-2 pb-2 mt-2">
+        <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-4xl border border-[#e0d9ee] bg-[#edeaf8] pt-24 pb-2 px-2">
+          <div className="hero-rings" aria-hidden="true" />
+
+          {/* Header and filters */}
+          {/* <div className="px-6 py-4">My Events Header</div>
+           */}
+          <MyEventsHeader
+            activeTab={activeTab}
+            onTabChange={handleTabChange}
+            filters={filters}
+            onFiltersChange={setFilters}
+          />
+
+          {/* Events list */}
+          <div className="min-h-0 flex-1 overflow-y-auto rounded-4xl bg-[#f9f9fe] p-4">
+            {activeTab === 'created' ? (
+              <CreatedEvents filters={filters} />
+            ) : (
+              <JoinedEvents filters={filters} />
+            )}
+          </div>
+        </div>
+      </main>
+    </>
   )
 }

@@ -63,3 +63,10 @@ export type CreateEventResponse = {
     }
   }
 }
+
+export type MyEventsFilters = {
+  date: string
+  location: string
+  category: string
+  status: string
+}

@@ -3,7 +3,7 @@ export const categoryImages: Record<string, string> = {
   games: '/events/defaults/games.png',
   education: '/events/defaults/education.png',
   social: '/events/defaults/social.png',
-  arts: '/events/defaults/arts.png',
+  arts: '/events/defaults/art.png',
   outdoors: '/events/defaults/outdoors.png',
   technology: '/events/defaults/technology.png',
   other: '/events/defaults/others.png',
