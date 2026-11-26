@@ -346,3 +346,78 @@ export async function cancelEvent(eventId, userId) {
         };
     });
 }
+
+export async function getMyEventsByRole(userId, role) {
+    const isCreator = role === 'creator';
+
+    const where = isCreator
+        ? {creator_id: userId}
+        : {
+            applications: {
+                some: { applicant_id: userId}
+            }
+        };
+
+    const events = await prisma.event.findMany({
+        where: where,
+        orderBy: [
+            { created_at: 'desc'},
+            { id: 'asc'}
+        ],
+
+        include: {
+            creator: {
+                select: {
+                    id: true,
+                    username: true,
+                    display_name: true,
+                    avatar_url: true,
+                    bio: true,
+                    created_at: true
+                }
+            },
+
+            applications: isCreator
+                ? {
+                    where: { status: 'pending'},
+                    select: {id: true}
+                }
+                : {
+                    where: {applicant_id: userId},
+                    select: {status: true}
+                },
+
+            _count: {
+                select: {
+                    applications: {
+                        where: {status: 'accepted'}
+                    }
+                }
+            }
+        }
+    });
+
+    const now = clock();
+
+    return events.map(event => {
+        const state = event.status === 'cancelled'
+            ? 'cancelled'
+            : event.ends_at <= now
+                ? 'passed'
+                : event.status;
+        
+        const result = {
+            ...mapListEvent(event),
+            state, 
+            role: isCreator ? 'creator' : 'applicant'
+        };
+
+        if (isCreator) {
+            result.pending_count = event.applications.length;
+        } else {
+            result.my_application_status = event.applications[0]?.status ?? null;
+        }
+
+        return result;
+    })
+}
