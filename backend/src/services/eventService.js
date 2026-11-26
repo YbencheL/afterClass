@@ -4,8 +4,7 @@ import clock from '../utils/clock.js';
 import AppError from '../utils/AppError.js';
 import codes from '../utils/errorCodes.js';
 import { mapCreatedEvent , mapListEvent, mapEventDetail } from './eventMapper.js';
-import { cancelled as notifyCancelled, rejected } from './notifService.js';
-import { application } from 'express';
+import { cancelled as notifyCancelled} from './notifService.js';
 
 
 export async function createEvent(userId, data) {
@@ -99,7 +98,6 @@ export async function createEvent(userId, data) {
 }
 
 export async function getEvents(page = 1, limit = 10, filters = {}) {
-    const now = new Date();
     const skip = (page - 1) * limit;
 
     const where = {
@@ -161,8 +159,11 @@ export async function getEvents(page = 1, limit = 10, filters = {}) {
                         }
                     }
                 }
+            },
+            ratings: {
+                select: {score: true}
             }
-        },
+        }
     });
 
     const total = await prisma.event.count({
@@ -221,6 +222,9 @@ export async function getEventById(eventId, userId) {
                         }
                     }
                 }
+            },
+            ratings: {
+                select: {score: true}
             }
         }
     });
@@ -408,6 +412,9 @@ export async function getMyEventsByRole(userId, role) {
                         where: {status: 'accepted'}
                     }
                 }
+            },
+            ratings: {
+                select: {score: true}
             }
         }
     });
@@ -436,127 +443,3 @@ export async function getMyEventsByRole(userId, role) {
         return result;
     })
 }
-
-// export async function getMyEvents(userId, page = 1, limit = 10, filters = {}) {
-//     const now = clock();
-//     const skip = (page - 1) * limit;
-
-//     if (filters.role === 'creator' && filters.application_status) {
-//         throw new AppError('Application status applies only to applicants', 400,
-//             codes.VALIDATION_ERROR
-//         );
-//     }
-
-//     const myApplication = { applicant_id: userId};
-
-//     if (filters.application_status) {
-//         myApplication.status = filters.application_status;
-//     }
-
-//     let where;
-
-//     if (filters.role === 'creator') {
-//         where = { creator_id: userId};
-//     }
-//     else if (filters.role === 'applicant' || filters.application_status) {
-//         where = {applications: {some: myApplication}};
-//     }
-//     else {
-//         where = {
-//             OR: [
-//                 {creator_id: userId},
-//                 {
-//                     applications: {
-//                         some: {applicant_id: userId}
-//                     }
-//                 }
-//             ]
-//         };
-//     }
-
-//     if (filters.category) {
-//         where.category = filters.category;
-//     }
-
-//     if (filters.state === 'cancelled') {
-//         where.status = 'cancelled';
-//     }
-//     else if (filters.state === 'passed') {
-//         where.status = {in: ['open', 'locked']};
-//         where.ends_at = {lte: now};
-//     }
-//     else if (filters.state === 'open' || filters.state === 'locked') {
-//         where.status = filters.state;
-//         where.ends_at = { gt: now};
-//     }
-
-//     if (filters.from || filters.to ) {
-//         where.starts_at = {};
-
-//         if (filters.from) {
-//             where.starts_at.gte = new Date(filters.from);
-//         }
-
-//         if (filters.to) {
-//             where.starts_at.lte = new Date(filters.to);
-//         }
-//     }
-
-//     if (filters.from && filters.to && new Date(filters.from) > new Date(filters.to)) {
-//         throw new AppError('From date must be before To date', 400, codes.VALIDATION_ERROR);
-//     }
-
-//     const events = await prisma.event.findMany({
-//         where: where,
-//         skip: skip,
-//         take: limit,
-//         orderBy: [
-//             { created_at: 'desc'},
-//             { id: 'asc'}
-//         ],
-//         include: {
-//             creator: {
-//                 select: {
-//                     id: true,
-//                     username: true,
-//                     display_name: true,
-//                     avatar_url: true,
-//                     bio: true,
-//                     created_at: true
-//                 }
-//             },
-//             applications: {
-//                 where: {applicant_id: userId},
-//                 select: {status: true}
-//             },
-
-//             _count: {
-//                 select: {
-//                     applications: {
-//                         where: {status: 'accepted'}
-//                     }
-//                 }
-//             }
-//         }
-//     });
-
-//     const total = await prisma.event.count({ where });
-
-//     return {
-//         events: events.map(event => {
-//             const isCreator = event.creator_id === userId;
-
-//             const state = event.status === 'cancelled'
-//                 ? 'cancelled' : event.ends_at <= now ? 'passed' : event.status;
-            
-//             return {
-//                 ...mapListEvent(event),
-//                 role: isCreator ? 'creator' : 'applicant',
-//                 my_application_status: isCreator ? null 
-//                     : event.applications[0]?.status ?? null,
-//                 state
-//             };
-//         }),
-//         total
-//     };
-// }

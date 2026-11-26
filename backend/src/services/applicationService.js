@@ -2,15 +2,12 @@ import { runTransaction, lockRow } from "../utils/transaction.js";
 import clock from '../utils/clock.js';
 import AppError from '../utils/AppError.js';
 import codes from '../utils/errorCodes.js';
-import { create } from "qrcode";
 import {locked as notifyLocked,
     accepted as notifyAccepted,
     rejected as notifyRejected,
     applied as notifyApplied,
     kicked as notifykicked,
     withdrawn as notifyWithdrawn } from "./notifService.js";
-import app from "../app.js";
-import { application } from "express";
 import prisma from "../db.js";
 
 export async function applyToEvent(eventId, userId) {

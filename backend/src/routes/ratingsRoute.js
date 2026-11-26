@@ -3,7 +3,7 @@ import { body, param } from 'express-validator';
 
 import { requireAuth } from '../middleware/auth.middleware.js';
 import validate from '../middleware/validate.middleware.js';
-import { createRatingController } from '../controllers/ratingController.js';
+import { createRatingController, getEventRatingsController } from '../controllers/ratingController.js';
 
 const router = express.Router();
 
@@ -29,6 +29,20 @@ router.post(
     createRatingRules,
     validate,
     createRatingController
+);
+
+const getRatingRules = [
+    param('id')
+        .isUUID()
+        .withMessage('Invalid event ID')
+];
+
+router.get(
+    '/:id/ratings',
+    requireAuth, 
+    getRatingRules,
+    validate,
+    getEventRatingsController
 );
 
 export default router;

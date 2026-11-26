@@ -15,7 +15,7 @@ const generateToken = (userId) => {
 
     const accessToken = jwt.sign(payload, process.env.ACCESS_TOKEN_SECRET, {
         algorithm: ALGORITHM,
-        expiresIn: '10h' });
+        expiresIn: '15m' });
     const refreshToken = jwt.sign(payload, process.env.REFRESH_TOKEN_SECRET, {
         algorithm: ALGORITHM,
         expiresIn: '7d' });
@@ -54,7 +54,7 @@ const setAuthCookies = (res, tokens) => {
         signed: true,
         secure: isProd,
         sameSite: 'lax',
-        maxAge: 10 * 60 * 60 * 1000
+        maxAge: 15 * 60 * 1000
     });
     
     res.cookie('refreshToken', refreshToken, {

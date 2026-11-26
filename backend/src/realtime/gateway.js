@@ -12,7 +12,6 @@ function rejectUpgrade(socket, status, reason) {
     socket.end(
         `HTTP/1.1 ${status} ${reason}\r\n` + 'Connection: close\r\n' + 'Content-Length: 0\r\n\r\n'
     );
-
 }
 
 //send an error to the connected client as a WebSocket message
@@ -168,7 +167,6 @@ export function attachWebSocketGateway(server) {
         for (const ws of wss.clients) {
             ws.terminate();
         }
-
         wss.close();
     };
 }

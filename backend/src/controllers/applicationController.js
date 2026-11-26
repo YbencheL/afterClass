@@ -1,4 +1,3 @@
-import { application } from "express";
 import catchAsync from "../utils/catchAsync.js";
 import { applyToEvent, withdrawApplication,
     acceptApplication, rejectApplication, 

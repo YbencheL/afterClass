@@ -76,3 +76,55 @@ export async function createRating(eventId, userId, data) {
         throw error;
     }
 }
+
+export async function getEventRatings(eventId) {
+    const event = await prisma.event.findUnique({
+        where: {id: eventId},
+        select: {
+            status: true,
+            ends_at: true
+        }
+    });
+
+    if (!event || event.status === 'cancelled') {
+        throw new AppError('Event not found', 404, codes.NOT_FOUND);
+    }
+
+    if (event.ends_at > clock()) {
+        throw new AppError('Event has not ended', 409, codes.EVENT_NOT_ENDED);
+    }
+
+    const [ratings, summary] = await Promise.all([
+        prisma.rating.findMany({
+            where: {event_id: eventId},
+            orderBy: [
+                {created_at: 'desc'},
+                {id: 'asc'}
+            ],
+            include: {
+                rater: {
+                    select: {
+                        id: true,
+                        username: true,
+                        display_name: true,
+                        avatar_url: true
+                    }
+                }
+            }
+        }),
+
+        prisma.rating.aggregate({
+            where: {event_id: eventId},
+            _avg: {score: true},
+            _count: {_all: true}
+        })
+    ]);
+
+    return {
+        ratings: ratings,
+        average_rating: summary._avg.score === null
+            ? null
+            : Number(summary._avg.score.toFixed(1)),
+        rating_count: summary._count._all
+    };
+}

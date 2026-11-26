@@ -82,7 +82,6 @@ export function publishNotifications(notifications = []) {
 }
 
 // inform all browser tabs of one user about a new unread count
-
 export function publishUnreadCount(userId, roomId, unreadCount) {
     sendToUser(userId, 'room.unread', {
         room_id: roomId,

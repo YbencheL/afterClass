@@ -5,7 +5,7 @@ import {publishSystemMessage, publishMemberRemoved,
     publishNotifications
 } from '../realtime/publisher.js';
 
-const createEventController = catchAsync(async (req, res) => {
+export const createEventController = catchAsync(async (req, res) => {
     const data = matchedData(req, { location: ['body'] });
 
     const event = await createEvent(req.user.id, data);
@@ -18,9 +18,7 @@ const createEventController = catchAsync(async (req, res) => {
     });
 });
 
-export { createEventController };
-
-const getEventsController = catchAsync(async(req, res) => {
+export const getEventsController = catchAsync(async(req, res) => {
     const data = matchedData(req, { locations: ['query'] });
 
     const page = Number(data.page ?? 1);
@@ -49,9 +47,7 @@ const getEventsController = catchAsync(async(req, res) => {
     });
 });
 
-export { getEventsController };
-
-const getEventByIdController = catchAsync(async (req, res) => {
+export const getEventByIdController = catchAsync(async (req, res) => {
     const event = await getEventById(
         req.params.id,
         req.user.id
@@ -65,9 +61,8 @@ const getEventByIdController = catchAsync(async (req, res) => {
     });
 });
 
-export { getEventByIdController };
 
-const cancelEventController = catchAsync(async (req, res) => {
+export const cancelEventController = catchAsync(async (req, res) => {
     const result = await cancelEvent(req.params.id, req.user.id );
 
     await publishSystemMessage(result.system_messages, result.removed_member_ids);
@@ -95,40 +90,6 @@ const cancelEventController = catchAsync(async (req, res) => {
         }
     });
 });
-
-export { cancelEventController };
-
-// export const getMyEventsController = catchAsync(async (req, res) => {
-//     const data = matchedData(req, {locations: ['query']});
-
-//     const page = Number(data.page ?? 1);
-//     const limit = Number(data.limit ?? 10);
-
-//     const {events, total} = await getMyEvents(
-//         req.user.id,
-//         page,
-//         limit,
-//         {
-//             role: data.role,
-//             application_status: data.application_status,
-//             state: data.state,
-//             category: data.category,
-//             from: data.from,
-//             to: data.to
-//         }
-//     );
-
-//     res.status(200).json({
-//         status: 'success',
-//         data: {
-//             events,
-//             page,
-//             limit,
-//             total,
-//             totalPages: Math.ceil(total / limit)
-//         }
-//     });
-// });
 
 export const getCreatedEventsController = catchAsync(async (req, res) => {
     const events = await getMyEventsByRole(req.user.id, 'creator');
