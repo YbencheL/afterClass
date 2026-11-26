@@ -10,12 +10,17 @@ import { passwordRateLimiter, twoFaRateLimiter } from '../services/userService.j
 import bcrypt from 'bcrypt';
 import { verifyCode } from '../services/twoFactorService.js';
 import { deleteUser } from '../services/userService.js';
+import { sendMail } from '../services/mailService.js';
 
 const deleteController = catchAsync(async function(req, res) {
     const Data = matchedData(req);
     const user = req.user;
     if (user.password_hash)
     {
+        if (Data.email && Data.email !== user.email)
+            throw new AppError('email is incorrect', 400);
+        if (!Data.username || Data.username !== user.username)
+            throw new AppError('username is incorrect', 400);
         if (!Data.password)
             throw new AppError('password is required', 400);
         await passwordFailLimit(user.id);
@@ -39,7 +44,18 @@ const deleteController = catchAsync(async function(req, res) {
     const avatarUrl = user.avatar_url;
     
     await deleteUser(user.id, avatarUrl, req, res);
-    
+    await sendMail(
+        user.email,
+        'Your account has been deleted',
+        `Hello ${user.display_name},
+
+        Your account was deleted on ${new Date().toUTCString()}. Your personal data has been anonymized.
+        Messages and ratings you posted remain visible under "Deleted User".
+
+        If you did not request this, contact the team immediately.
+
+        Campus Events`
+    );
     res.status(202).json({
         status: "success",
         message: "Account has been deleted successfully",
@@ -66,6 +82,16 @@ const exportController = catchAsync(async function(req, res) {
     if (!data)
         throw new AppError('user not found', 404);
 
+    await sendMail(
+        data.email,
+        'Your data export',
+        `Hello ${data.display_name},\n\nYour personal data export is attached as a JSON file.\n\nIf you did not request this, change your password right away.`,
+        {
+            filename: 'my-data.json',
+            content: JSON.stringify(GdprExport(data), null, 2),
+            contentType: 'application/json',
+        }
+    );
     res.status(200).json({
         data: GdprExport(data)
     });
