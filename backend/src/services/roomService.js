@@ -341,3 +341,84 @@ export async function markAsRead(roomId, userId, messageId) {
         };
     });
 }
+
+export async function getRoomMemberIds(roomId) {
+    //find the room and the event associated with it
+    const room = await prisma.room.findUnique({
+        where: {id: roomId},
+        select: {
+            event: {
+                select: {
+                    //get the event creator
+                    creator: {
+                        select: {
+                            id: true,
+                            deleted_at: true
+                        }
+                    },
+                    //get only accepted, non-deleted applicant
+                    applications: {
+                        where: {
+                            status: 'accepted',
+                            applicant: {
+                                is: {deleted_at: null}
+                            }
+                        },
+                        select: {
+                            applicant_id: true
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    if(!room) {
+        return [];
+    }
+
+    //use a set to avoid sending twice to the same user
+    const memberIds = new Set();
+
+    // Add the event creator if the account is active.
+    if (room.event.creator && !room.event.creator.deleted_at) {
+        memberIds.add(room.event.creator.id);
+    }
+
+    //Add all accepted applicants
+    for (const application of room.event.applications) {
+        memberIds.add(application.applicant_id);
+    }
+
+    return [...memberIds];
+}
+
+export async function getUnreadCount(roomId, userId) {
+    // find the last message that user marked as read
+    const readState = await prisma.roomReadState.findUnique({
+        where: {
+            room_id_user_id: {
+                room_id: roomId,
+                user_id: userId
+            }
+        },
+        select: {
+            last_read_message_id: true
+        }
+    });
+
+    //count only messages from other users
+    const where = {
+        room_id: roomId,
+        type: 'user',
+        sender_id: {not: userId}
+    };
+
+    const lastReadId = readState?.last_read_message_id;
+
+    if (lastReadId != null) {
+        where.id = {gt: lastReadId};
+    }
+
+    return await prisma.message.count({where});
+}

@@ -4,7 +4,10 @@ import { body, query, param } from 'express-validator';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import validate from '../middleware/validate.middleware.js';
 import { EVENT_CATEGORIES } from '../utils/categories.js';
-import { createEventController , getEventsController , getEventByIdController, cancelEventController } from '../controllers/eventController.js';
+import { createEventController , getEventsController , 
+    getEventByIdController, cancelEventController,
+    getCreatedEventsController, getJoinedEventsController
+    } from '../controllers/eventController.js';
 
 
 const router = express.Router();
@@ -93,7 +96,12 @@ const getEventsRules = [
     query('sort')
         .optional()
         .isIn(['soonest', 'newest'])
-        .withMessage('Invalid sort value')
+        .withMessage('Invalid sort value'),
+
+    query('free_slots')
+        .optional()
+        .isIn(['true', 'false'])
+        .withMessage('free_slots must be true or false')
 ];
 
 router.post(
@@ -111,6 +119,73 @@ router.get(
     getEventsRules,
     validate,
     getEventsController
+);
+
+// const getMyEventsRules = [
+//     query('page')
+//         .optional()
+//         .isInt({min: 1, max: 10000})
+//         .withMessage('Invalid page'),
+    
+//     query('limit')
+//         .optional()
+//         .isInt({min: 1, max: 50})
+//         .withMessage('Limit must be between 1 and 50'),
+    
+//     // Filter by the user's role.
+//     query('role')
+//         .optional()
+//         .isIn(['creator', 'applicant'])
+//         .withMessage('Invalid role'),
+
+//     // Filter by the user's application status.
+//     query('application_status')
+//         .optional()
+//         .isIn(['pending', 'accepted', 'rejected', 'withdrawn'])
+//         .withMessage('Invalid application status'),
+
+//     // Filter by the derived event state.
+//     query('state')
+//         .optional()
+//         .isIn(['open', 'locked', 'cancelled', 'passed'])
+//         .withMessage('Invalid event state'),
+
+//     query('category')
+//         .optional()
+//         .isIn(EVENT_CATEGORIES)
+//         .withMessage('Invalid event category'),
+
+//     query('from')
+//         .optional()
+//         .isISO8601({ strict: true }).bail()
+//         .matches(/Z$/)
+//         .withMessage('From date must be UTC'),
+
+//     query('to')
+//         .optional()
+//         .isISO8601({ strict: true }).bail()
+//         .matches(/Z$/)
+//         .withMessage('To date must be UTC')
+// ];
+
+// router.get(
+//     '/mine',
+//     requireAuth,
+//     getMyEventsRules,
+//     validate,
+//     getMyEventsController
+// );
+
+router.get(
+    '/me/created',
+    requireAuth,
+    getCreatedEventsController
+);
+
+router.get(
+    '/me/joined',
+    requireAuth,
+    getJoinedEventsController
 );
 
 router.get(

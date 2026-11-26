@@ -3,6 +3,8 @@ import catchAsync from '../utils/catchAsync.js';
 import { getMessages, postMessage,
     listRooms, markAsRead
  } from '../services/roomService.js';
+import { publishRoomMessage, publishUnreadCount } from '../realtime/publisher.js';
+
 
 export const getMessagesController = catchAsync(async (req, res) => {
     const data = matchedData(req, {locations: ['query']});
@@ -20,11 +22,15 @@ export const getMessagesController = catchAsync(async (req, res) => {
 });
 
 export const postMessageController = catchAsync(async (req, res) => {
-    //read only the validated message content
+    //Get the validated content from the HTTP request
     const data = matchedData(req, {locations: ['body']});
 
-    //save the message using our reusable service
+    // Save the message in PostgreSQL
     const message = await postMessage(req.params.id, req.user.id, data.content);
+
+    // the database transaction has completed
+    //notify connected room memebers in real time
+    await publishRoomMessage(message);
 
     //return the newly created message
     res.status(201).json({
@@ -49,6 +55,9 @@ export const markAsReadController = catchAsync(async (req, res) => {
 
     //update the authenticated user's read position 
     const result = await markAsRead(req.params.id, req.user.id, Number(data.last_read_message_id));
+
+    // Send the new count to all WebSocket connections of this user.
+    publishUnreadCount(req.user.id, result.room_id, result.unread_count);
 
     res.status(200).json({
         status: 'success',

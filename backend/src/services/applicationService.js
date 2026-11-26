@@ -61,22 +61,24 @@ export async function applyToEvent(eventId, userId) {
             throw new AppError('You already applied to this event', 409 , codes.ALREADY_APPLIED);
         }
 
-        const activeApplication = await tx.application.findFirst({
+        // The same user may join multiple events if their times do not overlap. 
+        const overlappingApplication = await tx.application.findFirst({
             where: {
                 applicant_id: userId,
                 status: { in: ['pending', 'accepted'] },
                 event: {
                     is: {
                         status: { in: ['open', 'locked'] },
-                        ends_at: { gt: now}
+                        starts_at: { lt: event.ends_at },
+                        ends_at: { gt: event.starts_at}
                     }
                 }
             },
             select: { id: true }
         });
 
-        if (activeApplication) {
-            throw new AppError('You already have an active application', 409, codes.ACTIVE_APPLICATION_EXISTS);
+        if (overlappingApplication) {
+            throw new AppError('Event overlaps an existing application', 409, codes.OVERLAP_EXISTS);
         }
 
         const overlappingEvent = await tx.event.findFirst({
@@ -134,14 +136,18 @@ export async function applyToEvent(eventId, userId) {
             }
         });
 
-        await notifyApplied(tx, eventId, event.creator_id);
+        const notification = await notifyApplied(tx, eventId, event.creator_id);
 
         return {
-            id: application.id,
-            event_id: application.event_id,
-            applicant_id: application.applicant_id,
-            status: application.status,
-            created_at: application.created_at
+            application: {
+                id: application.id,
+                event_id: application.event_id,
+                applicant_id: application.applicant_id,
+                status: application.status,
+                created_at: application.created_at
+            },
+            notification: notification,
+            notification_user_id: event.creator_id
         };
     });
 }
@@ -182,6 +188,8 @@ export async function withdrawn(tx, eventId, userId) {
         throw new AppError('Application cannot be withdrawn', 409, codes.CONFLICT);
     }
 
+    //remember whether this user had chat access before withdrawing
+    const wasAccepted = application.status === 'accepted';
     // change application status
     const updated = await tx.application.update({
         where: {
@@ -209,8 +217,10 @@ export async function withdrawn(tx, eventId, userId) {
     }
 
     //save a system message
+    let systemMessage = null;
+
     if (event.room) {
-        await tx.message.create({
+        systemMessage = await tx.message.create({
             data: {
                 room: {
                     connect: {
@@ -224,11 +234,7 @@ export async function withdrawn(tx, eventId, userId) {
     }
 
     //notify the event creator
-    const notification = await notifyWithdrawn(
-        tx,
-        eventId,
-        event.creator_id
-    );
+    const notification = await notifyWithdrawn(tx, eventId, event.creator_id);
 
     return {
         application: {
@@ -239,7 +245,22 @@ export async function withdrawn(tx, eventId, userId) {
         },
         event_status: eventStatus,
         removed_user_id: userId,
-        notification: notification
+        notification: notification,
+        system_messages: systemMessage ? [systemMessage] : [],
+
+        //tell a previously accepted member that room access ws revoked
+        member_removed: wasAccepted && event.room
+            ? {
+                user_id: userId,
+                room_id: event.room.id,
+                event_id: eventId,
+                reason: 'withdraw'
+            }
+            : null,
+        notifications: [{
+            user_id: event.creator_id,
+            notification: notification
+        }]
     };
 }
 
@@ -309,6 +330,11 @@ export async function acceptApplication(applicationId, creatorId) {
             throw new AppError('Event is full', 409, codes.EVENT_FULL);
         }
 
+        //store the system messages created by this operation
+        //the controller will publish them after the transaction commits
+        const systemMessages = [];
+        const notifications = [];
+
         const updated = await tx.application.update({
             where: {id: applicationId},
             data: {
@@ -316,7 +342,7 @@ export async function acceptApplication(applicationId, creatorId) {
             }
         });
 
-        await tx.message.create({
+        const acceptedMessage = await tx.message.create({
             data: {
                 room: {
                     connect: {event_id: event.id}
@@ -326,7 +352,14 @@ export async function acceptApplication(applicationId, creatorId) {
             }
         });
 
-        await notifyAccepted(tx, event.id, application.applicant_id);
+        systemMessages.push(acceptedMessage);
+
+        const acceptedNotification = await notifyAccepted(tx, event.id, application.applicant_id);
+
+        notifications.push({
+            user_id: application.applicant_id,
+            notification: acceptedNotification
+        });
 
         let eventStatus = 'open';
         const removedUserIds = [];
@@ -362,10 +395,14 @@ export async function acceptApplication(applicationId, creatorId) {
 
             for (const applicant of pending) {
                 removedUserIds.push(applicant.applicant_id);
-                await notifyLocked(tx, event.id, applicant.applicant_id);
+                const lockedNotification = await notifyLocked(tx, event.id, applicant.applicant_id);
+                notifications.push({
+                    user_id: applicant.applicant_id,
+                    notification: lockedNotification
+                })
             }
 
-            await tx.message.create({
+            const lockedMessage = await tx.message.create({
                 data: {
                     room: {
                         connect: {event_id: event.id}
@@ -374,7 +411,7 @@ export async function acceptApplication(applicationId, creatorId) {
                     content: 'The event is now full and locked.'
                 }
             });
-
+            systemMessages.push(lockedMessage);
             eventStatus = 'locked';
         }
 
@@ -386,7 +423,10 @@ export async function acceptApplication(applicationId, creatorId) {
                 status: updated.status
             },
             event_status: eventStatus,
-            removed_user_id: removedUserIds
+            removed_user_id: removedUserIds,
+            system_messages: systemMessages,
+
+            notifications: notifications
         };
 
     });
@@ -407,7 +447,7 @@ export async function rejectApplication(applicationId, creatorId) {
             }
         });
 
-        await tx.message.create({
+        const systemMessage = await tx.message.create({
             data: {
                 room: {
                     connect: {
@@ -419,20 +459,27 @@ export async function rejectApplication(applicationId, creatorId) {
             }
         });
 
-        await notifyRejected(tx, application.event_id, application.applicant_id);
+        const notification = await notifyRejected(tx, application.event_id, application.applicant_id);
 
         return {
-            id: updated.id,
-            event_id: updated.event_id,
-            applicant_id: updated.applicant_id,
-            status: updated.status
+            application: {
+                id: updated.id,
+                event_id: updated.event_id,
+                applicant_id: updated.applicant_id,
+                status: updated.status
+            },
+            system_messages: [systemMessage],
+            notifications: [{
+                user_id: application.applicant_id,
+                notification: notification
+            }]
         };
     });
 }
 
 export async function kickApplication(applicationId, creatorId) {
     return await runTransaction(async(tx) => {
-        
+        // Check permissions and lock the affected rows.
         const application = await getApplicationForDecision(tx, applicationId, creatorId);
 
         if (application.status !== 'accepted') {
@@ -468,7 +515,7 @@ export async function kickApplication(applicationId, creatorId) {
         }
 
         // save system message
-        await tx.message.create({
+        const systemMessage = await tx.message.create({
             data: {
                 room: {
                     connect: {
@@ -480,8 +527,8 @@ export async function kickApplication(applicationId, creatorId) {
             }
         });
 
-        //save notification
-        await notifykicked(tx, event.id, application.applicant_id);
+        //save notification for the kicked participant 
+        const notification = await notifykicked(tx, event.id, application.applicant_id);
 
         return {
             application: {
@@ -491,7 +538,20 @@ export async function kickApplication(applicationId, creatorId) {
                 status: updated.status
             },
             event_status: eventStatus,
-            removed_user_id: application.applicant_id
+            
+            system_messages: [systemMessage],
+
+            member_removed: {
+                user_id: application.applicant_id,
+                room_id: systemMessage.room_id,
+                event_id: event.id,
+                reason: 'kicked'
+            },
+
+            notifications: [{
+                user_id: application.applicant_id,
+                notification: notification
+            }]
         };
     });
 }
