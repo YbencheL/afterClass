@@ -5,11 +5,27 @@ import type { ApplicationStatus } from '../types/event.types'
 type EventDetailsHeaderProps = {
   isCreator: boolean
   applicationStatus: ApplicationStatus | null
+  canCancelEvent: boolean
+  isCancellingEvent: boolean
+  isProcessingApplication: boolean
+  onCancelEvent: () => Promise<void>
+  canCancelRequest: boolean
+  canLeaveEvent: boolean
+  isWithdrawing: boolean
+  onWithdrawApplication: () => Promise<void>
 }
 
 export default function EventDetailsHeader({
   isCreator,
   applicationStatus,
+  canCancelEvent,
+  isCancellingEvent,
+  isProcessingApplication,
+  onCancelEvent,
+  canCancelRequest,
+  canLeaveEvent,
+  isWithdrawing,
+  onWithdrawApplication,
 }: EventDetailsHeaderProps) {
   const navigate = useNavigate()
 
@@ -37,21 +53,39 @@ export default function EventDetailsHeader({
 
       {/* Action buttons */}
       <div className="flex items-center gap-2 text-[#585858] font-medium">
-        {isCreator && (
-          <button type="button" className={dangerButtonStyle}>
-            Cancel event
+        {canCancelEvent && (
+          <button
+            type="button"
+            onClick={onCancelEvent}
+            disabled={isCancellingEvent || isProcessingApplication}
+            className={`${dangerButtonStyle}
+      disabled:cursor-not-allowed disabled:opacity-50`}
+          >
+            {isCancellingEvent ? 'Cancelling...' : 'Cancel event'}
           </button>
         )}
 
-        {!isCreator && applicationStatus === 'pending' && (
-          <button type="button" className={dangerButtonStyle}>
-            Cancel request
+        {canCancelRequest && (
+          <button
+            type="button"
+            onClick={onWithdrawApplication}
+            disabled={isWithdrawing}
+            className={`${dangerButtonStyle}
+            disabled:cursor-not-allowed disabled:opacity-50`}
+          >
+            {isWithdrawing ? 'Cancelling...' : 'Cancel request'}
           </button>
         )}
 
-        {!isCreator && applicationStatus === 'accepted' && (
-          <button type="button" className={dangerButtonStyle}>
-            Leave event
+        {canLeaveEvent && (
+          <button
+            type="button"
+            onClick={onWithdrawApplication}
+            disabled={isWithdrawing}
+            className={`${dangerButtonStyle}
+            disabled:cursor-not-allowed disabled:opacity-50`}
+          >
+            {isWithdrawing ? 'Leaving...' : 'Leave event'}
           </button>
         )}
 

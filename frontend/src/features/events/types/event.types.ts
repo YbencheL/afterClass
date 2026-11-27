@@ -101,3 +101,44 @@ export type MyEventsResponse<T> = {
     events: T[]
   }
 }
+
+export type EventMember = {
+  id: string
+  username: string
+  display_name: string
+  avatar_url: string | null
+  bio: string | null
+  created_at: string
+}
+
+export type EventDetails = Event & {
+  status: EventStatus
+  state: EventStatus | 'past'
+  is_creator: boolean
+  my_application_status: ApplicationStatus | null
+  room_id: string | null
+  accepted_members: EventMember[]
+}
+
+export type EventDetailsResponse = {
+  status: 'success'
+  data: {
+    event: EventDetails
+  }
+}
+
+export type EventApplication = {
+  id: string
+  event_id: string
+  applicant_id: string
+  status: ApplicationStatus
+  created_at: string
+  applicant: Event['creator']
+}
+
+export type EventApplicationsResponse = {
+  status: 'success'
+  data: {
+    applications: EventApplication[]
+  }
+}

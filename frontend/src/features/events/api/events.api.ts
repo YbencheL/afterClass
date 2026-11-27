@@ -8,6 +8,9 @@ import type {
   CreatedEvent,
   JoinedEvent,
   MyEventsResponse,
+  EventDetails,
+  EventDetailsResponse,
+  EventApplicationsResponse,
 } from '../types/event.types'
 
 async function fetchEventData<T>(path: string, errorMessage: string, options?: RequestInit) {
@@ -38,13 +41,9 @@ export function listEvents(query: EventListQuery = {}, signal?: AbortSignal) {
 }
 
 export async function getApplicationStatus(eventId: string, signal?: AbortSignal) {
-  const { data } = await fetchEventData<{
-    data: { event: { my_application_status: ApplicationStatus | null } }
-  }>(`/events/${encodeURIComponent(eventId)}`, 'Failed to load your application status.', {
-    signal,
-  })
+  const event = await getEventDetails(eventId, signal)
 
-  return data.event.my_application_status
+  return event.my_application_status
 }
 
 export async function applyToEvent(eventId: string) {
@@ -86,4 +85,65 @@ export async function listJoinedEvents(signal?: AbortSignal) {
   )
 
   return data.events
+}
+
+export async function getEventDetails(
+  eventId: string,
+  signal?: AbortSignal,
+): Promise<EventDetails> {
+  const { data } = await fetchEventData<EventDetailsResponse>(
+    `/events/${encodeURIComponent(eventId)}`,
+    'Failed to load event details.',
+    { signal },
+  )
+
+  return data.event
+}
+
+export async function listEventApplications(eventId: string, signal?: AbortSignal) {
+  const { data } = await fetchEventData<EventApplicationsResponse>(
+    `/events/${encodeURIComponent(eventId)}/applications`,
+    'Failed to load participation requests.',
+    { signal },
+  )
+
+  return data.applications
+}
+
+export async function acceptApplication(applicationId: string) {
+  await fetchEventData(
+    `/applications/${encodeURIComponent(applicationId)}/accept`,
+    'Failed to accept application.',
+    { method: 'POST' },
+  )
+}
+
+export async function rejectApplication(applicationId: string) {
+  await fetchEventData(
+    `/applications/${encodeURIComponent(applicationId)}/reject`,
+    'Failed to reject application.',
+    { method: 'POST' },
+  )
+}
+
+export async function kickApplication(applicationId: string) {
+  await fetchEventData(
+    `/applications/${encodeURIComponent(applicationId)}/kick`,
+    'Failed to remove member.',
+    { method: 'POST' },
+  )
+}
+
+export async function cancelEvent(eventId: string) {
+  await fetchEventData(`/events/${encodeURIComponent(eventId)}`, 'Failed to cancel event.', {
+    method: 'DELETE',
+  })
+}
+
+export async function withdrawApplication(eventId: string) {
+  await fetchEventData(
+    `/events/${encodeURIComponent(eventId)}/applications/me`,
+    'Failed to withdraw your application.',
+    { method: 'DELETE' },
+  )
 }

@@ -73,10 +73,6 @@ export default function CreateEventPage() {
       newErrors.endTime = 'End time is required.'
     }
 
-    if (!form.description.trim()) {
-      newErrors.description = 'Event description is required.'
-    }
-
     if (form.date && form.startTime) {
       const startDateTime = new Date(`${form.date}T${form.startTime}`)
 
@@ -459,13 +455,13 @@ export default function CreateEventPage() {
 
                 <div className="flex flex-col gap-2">
                   <label htmlFor="event-members" className="block text-lg  text-[#333333]">
-                    Event description<span className="text-red-700 text-[16px]"> *</span>
+                    Event description
                   </label>
                   <textarea
-                    id=""
+                    id="event-description"
                     placeholder="Type something..."
                     value={form.description}
-                    maxLength={500}
+                    maxLength={2000}
                     onChange={(event) => {
                       setForm((prev) => ({
                         ...prev,

@@ -1,29 +1,11 @@
 import { CalendarDays, MapPin, Users, UserRound } from 'lucide-react'
 import { categoryImages } from '../utils/categoryImages'
-import type { ApplicationStatus } from '../types/event.types'
+import type { ApplicationStatus, EventDetails } from '../types/event.types'
 
 type EventDetailsCardProps = {
+  event: EventDetails
   isCreator: boolean
   applicationStatus: ApplicationStatus | null
-}
-
-const fakeEvent = {
-  id: '1',
-  title: 'Football Match',
-  category: 'sports',
-  place: 'Campus football field',
-  starts_at: '2026-12-10T20:00:00Z',
-  ends_at: '2026-12-10T21:00:00Z',
-  cover_image_url: null,
-  description: 'Join us for a friendly football match after class. Everyone is welcome!',
-  needed_people: 5,
-  accepted_count: 2,
-  status: 'open',
-  creator: {
-    id: '1',
-    display_name: 'Fertlan',
-    avatar_url: null,
-  },
 }
 
 function formatEventDate(startsAt: string, endsAt: string) {
@@ -49,9 +31,11 @@ function formatEventDate(startsAt: string, endsAt: string) {
   return `${date} | ${startTime} - ${endTime}`
 }
 
-export default function EventDetailsCard({ isCreator, applicationStatus }: EventDetailsCardProps) {
-  const event = fakeEvent
-
+export default function EventDetailsCard({
+  event,
+  isCreator,
+  applicationStatus,
+}: EventDetailsCardProps) {
   const lifecycleStatus = getEventStatus(event.status, event.starts_at, event.ends_at)
 
   const displayStatus = isCreator ? lifecycleStatus : (applicationStatus ?? lifecycleStatus)
@@ -91,7 +75,7 @@ export default function EventDetailsCard({ isCreator, applicationStatus }: Event
     <div className="flex flex-col gap-3 bg-[#ffffff] p-2 rounded-2xl">
       <div className="relative overflow-hidden rounded-2xl">
         <img
-          src={event.cover_image_url || categoryImages[event.category]}
+          src={event.cover_image_url || categoryImages[event.category] || categoryImages.other}
           alt={event.title}
           className="aspect-video w-full object-cover rounded-2xl"
         />

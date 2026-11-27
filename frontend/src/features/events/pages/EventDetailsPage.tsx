@@ -1,49 +1,322 @@
 import EventDetailsHeader from '../components/EventDetailsHeader'
 import EventDetailsCard from '../components/EventDetailsCard'
-import type { ApplicationStatus } from '../types/event.types'
+import { useParams } from 'react-router'
+import { useState, useEffect } from 'react'
+import { LoaderCircle, AlertCircle } from 'lucide-react'
+import type { EventDetails, EventApplication } from '../types/event.types'
+import {
+  getEventDetails,
+  listEventApplications,
+  acceptApplication,
+  rejectApplication,
+  kickApplication,
+  cancelEvent,
+  withdrawApplication,
+} from '../api/events.api'
+import EventParticipantsPanel from '../components/EventParticipantsPanel'
 
 export default function EventDetailsPage() {
-  const isCreator = true
-  const applicationStatus: ApplicationStatus | null = null
+  const { eventId } = useParams<{ eventId: string }>()
+
+  const [result, setResult] = useState<{
+    eventId: string
+    event: EventDetails | null
+    error: string
+  } | null>(null)
+  const [applicationsResult, setApplicationsResult] = useState<{
+    eventId: string
+    applications: EventApplication[]
+    error: string
+  } | null>(null)
+  const [processingApplicationId, setProcessingApplicationId] = useState<string | null>(null)
+  const [isCancellingEvent, setIsCancellingEvent] = useState(false)
+  const [isWithdrawing, setIsWithdrawing] = useState(false)
+  const [now, setNow] = useState(() => Date.now())
+
+  const [actionError, setActionError] = useState('')
+
+  const [refreshKey, setRefreshKey] = useState(0)
+
+  const currentResult = result?.eventId === eventId ? result : null
+
+  const event = currentResult?.event ?? null
+
+  const isCreator = event?.is_creator === true
+
+  const isEventActive =
+    event !== null &&
+    (event.status === 'open' || event.status === 'locked') &&
+    event.state !== 'past' &&
+    event.state !== 'passed' &&
+    new Date(event.ends_at).getTime() > now
+
+  const canCancelEvent = isCreator && isEventActive
+
+  const canAcceptApplications =
+    event !== null &&
+    isCreator &&
+    isEventActive &&
+    event.status === 'open' &&
+    new Date(event.starts_at).getTime() > now &&
+    event.free_slots > 0
+
+  const canCancelRequest = !isCreator && isEventActive && event?.my_application_status === 'pending'
+
+  const canLeaveEvent = !isCreator && isEventActive && event?.my_application_status === 'accepted'
+
+  const currentApplications = applicationsResult?.eventId === eventId ? applicationsResult : null
+
+  const pendingRequests =
+    currentApplications?.applications.filter((application) => application.status === 'pending') ??
+    []
+
+  const acceptedApplications =
+    currentApplications?.applications.filter((application) => application.status === 'accepted') ??
+    []
+
+  const isRequestsLoading = isCreator && !currentApplications
+
+  const requestsError = currentApplications?.error ?? ''
+
+  const error = !eventId ? 'Missing event ID.' : (currentResult?.error ?? '')
+
+  const isLoading = Boolean(eventId && !currentResult)
+
+  const canManageParticipants = isCreator && isEventActive
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(Date.now())
+    }, 1000)
+
+    return () => window.clearInterval(timer)
+  }, [])
+
+  useEffect(() => {
+    if (!eventId) return
+
+    const controller = new AbortController()
+
+    async function loadEventDetails(id: string) {
+      try {
+        const data = await getEventDetails(id, controller.signal)
+
+        if (!controller.signal.aborted) {
+          setResult({
+            eventId: id,
+            event: data,
+            error: '',
+          })
+        }
+      } catch (err) {
+        if (controller.signal.aborted) return
+
+        setResult({
+          eventId: id,
+          event: null,
+          error: err instanceof Error ? err.message : 'Failed to load event details.',
+        })
+      }
+    }
+
+    loadEventDetails(eventId)
+
+    return () => controller.abort()
+  }, [eventId, refreshKey])
+
+  useEffect(() => {
+    if (!eventId || !isCreator) return
+
+    const controller = new AbortController()
+
+    async function loadApplications(id: string) {
+      try {
+        const applications = await listEventApplications(id, controller.signal)
+
+        if (!controller.signal.aborted) {
+          setApplicationsResult({
+            eventId: id,
+            applications,
+            error: '',
+          })
+        }
+      } catch (err) {
+        if (controller.signal.aborted) return
+
+        setApplicationsResult({
+          eventId: id,
+          applications: [],
+          error: err instanceof Error ? err.message : 'Failed to load requests.',
+        })
+      }
+    }
+
+    loadApplications(eventId)
+
+    return () => controller.abort()
+  }, [eventId, isCreator, refreshKey])
+
+  async function handleApplicationDecision(
+    applicationId: string,
+    decision: 'accept' | 'reject' | 'kick',
+  ) {
+    if (!event?.is_creator || !isEventActive || processingApplicationId || isCancellingEvent) return
+
+    if (decision === 'accept') {
+      const isPending = pendingRequests.some((request) => request.id === applicationId)
+
+      if (
+        !canAcceptApplications ||
+        !isPending ||
+        new Date(event.starts_at).getTime() <= Date.now()
+      ) {
+        setActionError('This application can no longer be accepted.')
+        return
+      }
+    }
+
+    setProcessingApplicationId(applicationId)
+    setActionError('')
+
+    try {
+      if (decision === 'accept') {
+        await acceptApplication(applicationId)
+      } else if (decision === 'reject') {
+        await rejectApplication(applicationId)
+      } else {
+        await kickApplication(applicationId)
+      }
+
+      setResult(null)
+      setApplicationsResult(null)
+      setRefreshKey((previous) => previous + 1)
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to process application.')
+    } finally {
+      setProcessingApplicationId(null)
+    }
+  }
+
+  async function handleCancelEvent() {
+    if (!event || !canCancelEvent || isCancellingEvent || processingApplicationId) return
+
+    const confirmed = window.confirm(
+      'Are you sure you want to cancel this event? This action cannot be undone.',
+    )
+
+    if (!confirmed) return
+
+    setIsCancellingEvent(true)
+    setActionError('')
+
+    try {
+      await cancelEvent(event.id)
+
+      setResult(null)
+      setApplicationsResult(null)
+      setRefreshKey((previous) => previous + 1)
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to cancel event.')
+    } finally {
+      setIsCancellingEvent(false)
+    }
+  }
+
+  async function handleWithdrawApplication() {
+    if (!event || isWithdrawing || (!canCancelRequest && !canLeaveEvent)) return
+
+    const confirmed = window.confirm(
+      canCancelRequest
+        ? 'Are you sure you want to cancel your request?'
+        : 'Are you sure you want to leave this event?',
+    )
+
+    if (!confirmed) return
+
+    setIsWithdrawing(true)
+    setActionError('')
+
+    try {
+      await withdrawApplication(event.id)
+
+      setResult(null)
+      setApplicationsResult(null)
+      setRefreshKey((previous) => previous + 1)
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to withdraw your application.')
+    } finally {
+      setIsWithdrawing(false)
+    }
+  }
   return (
     <main className="mx-auto max-w-[1440px] px-2 pb-2 mt-2">
       <div
         className="relative isolate flex h-[98dvh] flex-col
-        overflow-hidden rounded-4xl border border-[#e0d9ee]
-        bg-[#edeaf8] pt-24 pb-2 px-2"
+      overflow-hidden rounded-4xl border border-[#e0d9ee]
+      bg-[#edeaf8] pt-24 pb-2 px-2"
       >
         <div className="hero-rings" aria-hidden="true" />
 
         <div
           className="flex min-h-0 flex-1 flex-col
-          rounded-4xl bg-[#ffffff]/51 p-4 gap-4"
+        rounded-4xl bg-[#ffffff]/51 p-4 gap-4"
         >
-          {/* Event details header */}
-          {/* <div className="flex items-center gap-2 px-6 py-1">
-            <button
-              type="button"
-              aria-label="Go back"
-              className="cursor-pointer bg-[#e3e0ee] rounded-full"
-            >
-              <ChevronLeft />
-            </button>
-            <h1 className="text-2xl">Event's full details</h1>
-          </div> */}
-          <EventDetailsHeader isCreator={isCreator} applicationStatus={applicationStatus} />
+          {isLoading ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3">
+              <LoaderCircle size={36} className="animate-spin text-[#9281C4]" />
 
-          {/* Event details content */}
-          <div className="grid min-h-0 flex-1 grid-cols-2 gap-4">
-            {/* Left panel */}
-            <EventDetailsCard isCreator={isCreator} applicationStatus={applicationStatus} />
-
-            {/* Right panel */}
-            <div
-              className="overflow-y-auto rounded-3xl
-              border-4 border-white bg-[#eeebf8] p-3"
-            >
-              Participants and requests
+              <p className="text-sm text-[#777777]">Loading event details...</p>
             </div>
-          </div>
+          ) : error ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3">
+              <AlertCircle size={36} className="text-[#C46B75]" />
+
+              <h3 className="text-lg text-[#333333]">Unable to load event details</h3>
+
+              <p className="text-sm text-[#777777]">{error}</p>
+            </div>
+          ) : event ? (
+            <>
+              <EventDetailsHeader
+                isCreator={event.is_creator}
+                applicationStatus={event.my_application_status}
+                canCancelEvent={canCancelEvent}
+                isCancellingEvent={isCancellingEvent}
+                isProcessingApplication={processingApplicationId !== null}
+                onCancelEvent={handleCancelEvent}
+                canCancelRequest={canCancelRequest}
+                canLeaveEvent={canLeaveEvent}
+                isWithdrawing={isWithdrawing}
+                onWithdrawApplication={handleWithdrawApplication}
+              />
+
+              <div className="grid min-h-0 flex-1 grid-cols-2 gap-4">
+                {/* Left panel */}
+                <EventDetailsCard
+                  event={event}
+                  isCreator={event.is_creator}
+                  applicationStatus={event.my_application_status}
+                />
+
+                <EventParticipantsPanel
+                  acceptedCount={event.accepted_count}
+                  members={event.accepted_members}
+                  isCreator={event.is_creator}
+                  neededPeople={event.needed_people}
+                  pendingRequests={pendingRequests}
+                  isRequestsLoading={isRequestsLoading}
+                  requestsError={requestsError}
+                  processingApplicationId={processingApplicationId}
+                  actionError={actionError}
+                  onApplicationDecision={handleApplicationDecision}
+                  acceptedApplications={acceptedApplications}
+                  canAcceptApplications={canAcceptApplications}
+                  isCancellingEvent={isCancellingEvent}
+                  canManageParticipants={canManageParticipants}
+                />
+              </div>
+            </>
+          ) : null}
         </div>
       </div>
     </main>
