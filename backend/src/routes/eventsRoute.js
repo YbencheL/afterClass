@@ -4,7 +4,10 @@ import { body, query, param } from 'express-validator';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import validate from '../middleware/validate.middleware.js';
 import { EVENT_CATEGORIES } from '../utils/categories.js';
-import { createEventController , getEventsController , getEventByIdController, cancelEventController } from '../controllers/eventController.js';
+import { createEventController , getEventsController , 
+    getEventByIdController, cancelEventController,
+    getCreatedEventsController, getJoinedEventsController
+} from '../controllers/eventController.js';
 
 
 const router = express.Router();
@@ -111,6 +114,18 @@ router.get(
     getEventsRules,
     validate,
     getEventsController
+);
+
+router.get(
+    '/me/created',
+    requireAuth,
+    getCreatedEventsController
+);
+
+router.get(
+    '/me/joined',
+    requireAuth,
+    getJoinedEventsController
 );
 
 router.get(
