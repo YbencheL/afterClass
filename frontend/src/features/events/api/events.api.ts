@@ -1,4 +1,5 @@
 import { apiFetch } from '../../../shared/api/apiFetch'
+import { ApiError } from '../../../shared/api/ApiError'
 import type {
   ApplicationStatus,
   EventListQuery,
@@ -13,12 +14,28 @@ import type {
   EventApplicationsResponse,
 } from '../types/event.types'
 
+// async function fetchEventData<T>(path: string, errorMessage: string, options?: RequestInit) {
+//   const response = await apiFetch(path, options)
+
+//   if (!response.ok) {
+//     const error = await response.json().catch(() => null)
+//     throw new Error(error?.message || errorMessage)
+//   }
+
+//   return (await response.json()) as T
+// }
+
 async function fetchEventData<T>(path: string, errorMessage: string, options?: RequestInit) {
   const response = await apiFetch(path, options)
 
   if (!response.ok) {
     const error = await response.json().catch(() => null)
-    throw new Error(error?.message || errorMessage)
+
+    throw new ApiError(
+      typeof error?.message === 'string' ? error.message : errorMessage,
+      response.status,
+      typeof error?.code === 'string' ? error.code : null,
+    )
   }
 
   return (await response.json()) as T

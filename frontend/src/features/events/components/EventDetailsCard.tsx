@@ -6,6 +6,7 @@ type EventDetailsCardProps = {
   event: EventDetails
   isCreator: boolean
   applicationStatus: ApplicationStatus | null
+  now: number
 }
 
 function formatEventDate(startsAt: string, endsAt: string) {
@@ -35,21 +36,27 @@ export default function EventDetailsCard({
   event,
   isCreator,
   applicationStatus,
+  now,
 }: EventDetailsCardProps) {
-  const lifecycleStatus = getEventStatus(event.status, event.starts_at, event.ends_at)
+  const lifecycleStatus = getEventStatus()
 
-  const displayStatus = isCreator ? lifecycleStatus : (applicationStatus ?? lifecycleStatus)
+  const areApplicationsClosed =
+    lifecycleStatus !== 'upcoming' || event.status !== 'open' || event.free_slots <= 0
 
-  function getEventStatus(status: string, startsAt: string, endsAt: string) {
-    const now = new Date()
-    const start = new Date(startsAt)
-    const end = new Date(endsAt)
+  function getEventStatus() {
+    const start = new Date(event.starts_at).getTime()
+    const end = new Date(event.ends_at).getTime()
 
-    if (status === 'cancelled') {
+    if (event.status === 'cancelled' || event.state === 'cancelled') {
       return 'cancelled'
     }
 
-    if (status === 'passed' || now >= end) {
+    if (
+      event.status === 'passed' ||
+      event.state === 'passed' ||
+      event.state === 'past' ||
+      now >= end
+    ) {
       return 'completed'
     }
 
@@ -137,20 +144,43 @@ export default function EventDetailsCard({
 
         {/* Event status */}
         {/* Event status */}
+        {/* Event and participation statuses */}
         <div
-          className="flex items-center gap-4 rounded-l-full
-          border border-r-0 border-[#E5DFF3] bg-[#F5F3FC]
-          py-3 pl-6 pr-6 -mr-4"
+          className="flex flex-col items-end gap-2 rounded-3xl
+  border  border-[#E5DFF3] bg-[#F5F3FC]
+  py-3 pl-6 pr-6 "
         >
-          <span className="text-xl text-[#707070]">Status</span>
+          {/* Event lifecycle */}
+          <div className="flex items-center gap-4">
+            <span className="text-lg text-[#707070]">Event status</span>
 
-          <span
-            className={`rounded-full border px-5 py-1.5
+            <span
+              className={`rounded-full border px-5 py-1.5
       text-lg font-medium capitalize
-      ${statusStyles[displayStatus]}`}
-          >
-            {displayStatus === 'withdrawn' ? 'Left' : displayStatus}
-          </span>
+      ${statusStyles[lifecycleStatus]}`}
+            >
+              {lifecycleStatus}
+            </span>
+          </div>
+
+          {/* Participation status */}
+          {!isCreator && applicationStatus && (
+            <div className="flex items-center gap-4">
+              <span className="text-lg text-[#707070]">Participation</span>
+
+              <span
+                className={`rounded-full border px-5 py-1.5
+            text-lg font-medium capitalize
+            ${statusStyles[applicationStatus]}`}
+              >
+                {applicationStatus === 'withdrawn' ? 'Left' : applicationStatus}
+              </span>
+            </div>
+          )}
+
+          {areApplicationsClosed && lifecycleStatus === 'upcoming' && (
+            <span className="text-sm text-[#707070]">Applications closed</span>
+          )}
         </div>
       </div>
 

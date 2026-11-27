@@ -14,10 +14,16 @@ import {
   withdrawApplication,
 } from '../api/events.api'
 import EventParticipantsPanel from '../components/EventParticipantsPanel'
+import { ApiError } from '../../../shared/api/ApiError'
 
 export default function EventDetailsPage() {
   const { eventId } = useParams<{ eventId: string }>()
+  // Remount the component when the event ID changes to prevent
+  // pending API actions from affecting another event's state.
+  return <EventDetailsContent key={eventId} eventId={eventId} />
+}
 
+function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
   const [result, setResult] = useState<{
     eventId: string
     event: EventDetails | null
@@ -156,11 +162,22 @@ export default function EventDetailsPage() {
     return () => controller.abort()
   }, [eventId, isCreator, refreshKey])
 
+  function refreshEventData() {
+    setResult(null)
+    setApplicationsResult(null)
+    setRefreshKey((previous) => previous + 1)
+  }
+
   async function handleApplicationDecision(
     applicationId: string,
     decision: 'accept' | 'reject' | 'kick',
   ) {
     if (!event?.is_creator || !isEventActive || processingApplicationId || isCancellingEvent) return
+
+    if (new Date(event.ends_at).getTime() <= Date.now()) {
+      setActionError('This event has already ended.')
+      return
+    }
 
     if (decision === 'accept') {
       const isPending = pendingRequests.some((request) => request.id === applicationId)
@@ -187,11 +204,13 @@ export default function EventDetailsPage() {
         await kickApplication(applicationId)
       }
 
-      setResult(null)
-      setApplicationsResult(null)
-      setRefreshKey((previous) => previous + 1)
+      refreshEventData()
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to process application.')
+
+      if (err instanceof ApiError && err.statusCode === 409) {
+        refreshEventData()
+      }
     } finally {
       setProcessingApplicationId(null)
     }
@@ -205,6 +224,10 @@ export default function EventDetailsPage() {
     )
 
     if (!confirmed) return
+    if (new Date(event.ends_at).getTime() <= Date.now()) {
+      setActionError('This event has already ended.')
+      return
+    }
 
     setIsCancellingEvent(true)
     setActionError('')
@@ -212,11 +235,13 @@ export default function EventDetailsPage() {
     try {
       await cancelEvent(event.id)
 
-      setResult(null)
-      setApplicationsResult(null)
-      setRefreshKey((previous) => previous + 1)
+      refreshEventData()
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to cancel event.')
+
+      if (err instanceof ApiError && err.statusCode === 409) {
+        refreshEventData()
+      }
     } finally {
       setIsCancellingEvent(false)
     }
@@ -232,6 +257,10 @@ export default function EventDetailsPage() {
     )
 
     if (!confirmed) return
+    if (new Date(event.ends_at).getTime() <= Date.now()) {
+      setActionError('This event has already ended.')
+      return
+    }
 
     setIsWithdrawing(true)
     setActionError('')
@@ -239,11 +268,13 @@ export default function EventDetailsPage() {
     try {
       await withdrawApplication(event.id)
 
-      setResult(null)
-      setApplicationsResult(null)
-      setRefreshKey((previous) => previous + 1)
+      refreshEventData()
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to withdraw your application.')
+
+      if (err instanceof ApiError && err.statusCode === 409) {
+        refreshEventData()
+      }
     } finally {
       setIsWithdrawing(false)
     }
@@ -296,6 +327,7 @@ export default function EventDetailsPage() {
                   event={event}
                   isCreator={event.is_creator}
                   applicationStatus={event.my_application_status}
+                  now={now}
                 />
 
                 <EventParticipantsPanel

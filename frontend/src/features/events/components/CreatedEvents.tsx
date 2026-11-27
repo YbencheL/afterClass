@@ -3,6 +3,7 @@ import { ExternalLink, SearchX, CalendarDays } from 'lucide-react'
 import { matchesDateFilter } from '../utils/eventDateFilter'
 import type { MyEventsFilters, CreatedEvent } from '../types/event.types'
 import { Link } from 'react-router'
+import { useEffect, useState } from 'react'
 
 type CreatedEventsProps = {
   filters: MyEventsFilters
@@ -33,16 +34,15 @@ function formatEventDate(startsAt: string, endsAt: string) {
 }
 
 type EventLifecycleStatus = 'upcoming' | 'ongoing' | 'completed' | 'cancelled'
-function getEventStatus(status: string, startsAt: string, endsAt: string): EventLifecycleStatus {
-  const now = new Date()
-  const start = new Date(startsAt)
-  const end = new Date(endsAt)
+function getEventStatus(event: CreatedEvent, now: number): EventLifecycleStatus {
+  const start = new Date(event.starts_at).getTime()
+  const end = new Date(event.ends_at).getTime()
 
-  if (status === 'cancelled') {
+  if (event.status === 'cancelled' || event.state === 'cancelled') {
     return 'cancelled'
   }
 
-  if (status === 'passed' || now >= end) {
+  if (event.status === 'passed' || event.state === 'passed' || now >= end) {
     return 'completed'
   }
 
@@ -61,9 +61,9 @@ const statusStyles: Record<EventLifecycleStatus, string> = {
 }
 
 export default function CreatedEvents({ filters, events }: CreatedEventsProps) {
+  const [now, setNow] = useState(() => Date.now())
   const filteredEvents = events.filter((event) => {
-    const status = getEventStatus(event.status, event.starts_at, event.ends_at)
-
+    const status = getEventStatus(event, now)
     const matchesLocation = event.place
       .toLowerCase()
       .includes(filters.location.trim().toLowerCase())
@@ -76,6 +76,13 @@ export default function CreatedEvents({ filters, events }: CreatedEventsProps) {
 
     return matchesLocation && matchesCategory && matchesStatus && matchesDate
   })
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(Date.now())
+    }, 1000)
+
+    return () => window.clearInterval(timer)
+  }, [])
   return (
     <div className="w-full overflow-x-auto">
       <div className="min-w-[1000px]">
@@ -112,7 +119,7 @@ export default function CreatedEvents({ filters, events }: CreatedEventsProps) {
             </div>
           )}
           {filteredEvents.map((event) => {
-            const status = getEventStatus(event.status, event.starts_at, event.ends_at)
+            const status = getEventStatus(event, now)
             const { date, startTime, endTime } = formatEventDate(event.starts_at, event.ends_at)
             return (
               <div
