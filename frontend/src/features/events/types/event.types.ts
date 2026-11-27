@@ -70,3 +70,34 @@ export type MyEventsFilters = {
   category: string
   status: string
 }
+
+export type EventStatus = 'open' | 'locked' | 'passed' | 'cancelled'
+
+type MyEvent = Omit<Event, 'status' | 'description' | 'creator'> & {
+  status: EventStatus
+  state: EventStatus
+  description: string
+  created_at: string
+  room_id: null
+  creator: Event['creator'] & {
+    bio: string | null
+    created_at: string
+  }
+}
+
+export type CreatedEvent = MyEvent & {
+  role: 'creator'
+  pending_count: number
+}
+
+export type JoinedEvent = MyEvent & {
+  role: 'applicant'
+  my_application_status: ApplicationStatus | null
+}
+
+export type MyEventsResponse<T> = {
+  status: 'success'
+  data: {
+    events: T[]
+  }
+}

@@ -1,10 +1,12 @@
 import { useLocation, useNavigate } from 'react-router'
 import { useState, useEffect } from 'react'
-import { CheckCircle, X } from 'lucide-react'
+import { CheckCircle, X, LoaderCircle, AlertCircle } from 'lucide-react'
 import MyEventsHeader from '../components/MyEventsHeader'
 import CreatedEvents from '../components/CreatedEvents'
 import JoinedEvents from '../components/JoinedEvents'
 import type { MyEventsFilters } from '../types/event.types'
+import { listCreatedEvents, listJoinedEvents } from '../api/events.api'
+import type { CreatedEvent, JoinedEvent } from '../types/event.types'
 
 export default function MyEventsPage() {
   const location = useLocation()
@@ -18,6 +20,11 @@ export default function MyEventsPage() {
     category: 'all',
     status: 'all',
   })
+  const [createdEvents, setCreatedEvents] = useState<CreatedEvent[]>([])
+  const [joinedEvents, setJoinedEvents] = useState<JoinedEvent[]>([])
+
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     if (!successMessage) return
@@ -39,6 +46,10 @@ export default function MyEventsPage() {
   }, [location, navigate])
 
   function handleTabChange(tab: 'created' | 'joined') {
+    if (tab === activeTab) return
+
+    setIsLoading(true)
+    setError('')
     setActiveTab(tab)
 
     setFilters((previous) => ({
@@ -46,6 +57,40 @@ export default function MyEventsPage() {
       status: 'all',
     }))
   }
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadEvents() {
+      try {
+        if (activeTab === 'created') {
+          const events = await listCreatedEvents(controller.signal)
+
+          if (!controller.signal.aborted) {
+            setCreatedEvents(events)
+          }
+        } else {
+          const events = await listJoinedEvents(controller.signal)
+
+          if (!controller.signal.aborted) {
+            setJoinedEvents(events)
+          }
+        }
+      } catch (err) {
+        if (controller.signal.aborted) return
+
+        setError(err instanceof Error ? err.message : 'Failed to load events.')
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    loadEvents()
+
+    return () => controller.abort()
+  }, [activeTab])
 
   return (
     <>
@@ -87,10 +132,23 @@ export default function MyEventsPage() {
 
           {/* Events list */}
           <div className="min-h-0 flex-1 overflow-y-auto rounded-4xl bg-[#f9f9fe] p-4">
-            {activeTab === 'created' ? (
-              <CreatedEvents filters={filters} />
+            {isLoading ? (
+              <div className="flex h-full flex-col items-center justify-center gap-3">
+                <LoaderCircle size={36} className="animate-spin text-[#9281C4]" />
+                <p className="text-sm text-[#777777]">Loading your events...</p>
+              </div>
+            ) : error ? (
+              <div className="flex h-full flex-col items-center justify-center gap-3">
+                <AlertCircle size={36} className="text-[#C46B75]" />
+
+                <h3 className="text-lg text-[#333333]">Unable to load events</h3>
+
+                <p className="text-sm text-[#777777]">{error}</p>
+              </div>
+            ) : activeTab === 'created' ? (
+              <CreatedEvents filters={filters} events={createdEvents} />
             ) : (
-              <JoinedEvents filters={filters} />
+              <JoinedEvents filters={filters} events={joinedEvents} />
             )}
           </div>
         </div>

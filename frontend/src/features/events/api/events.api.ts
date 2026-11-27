@@ -5,6 +5,9 @@ import type {
   EventsResponse,
   CreateEventRequest,
   CreateEventResponse,
+  CreatedEvent,
+  JoinedEvent,
+  MyEventsResponse,
 } from '../types/event.types'
 
 async function fetchEventData<T>(path: string, errorMessage: string, options?: RequestInit) {
@@ -63,4 +66,24 @@ export async function createEvent(payload: CreateEventRequest) {
     body: JSON.stringify(payload),
   })
   return data.event
+}
+
+export async function listCreatedEvents(signal?: AbortSignal) {
+  const { data } = await fetchEventData<MyEventsResponse<CreatedEvent>>(
+    '/events/me/created',
+    'Failed to load your created events.',
+    { signal },
+  )
+
+  return data.events
+}
+
+export async function listJoinedEvents(signal?: AbortSignal) {
+  const { data } = await fetchEventData<MyEventsResponse<JoinedEvent>>(
+    '/events/me/joined',
+    'Failed to load your joined events.',
+    { signal },
+  )
+
+  return data.events
 }
