@@ -158,29 +158,23 @@ export default function CreateEventPage() {
     }
 
     setImage(file)
+    setImagePreview(URL.createObjectURL(file))
   }
 
   function handleRemoveImage() {
     setImage(null)
     setImageError('')
-
+    setImagePreview(null)
     if (imageInputRef.current) {
       imageInputRef.current.value = ''
     }
   }
 
   useEffect(() => {
-    if (!image) {
-      setImagePreview(null)
-      return
-    }
+    if (!imagePreview) return
 
-    const url = URL.createObjectURL(image)
-
-    setImagePreview(url)
-
-    return () => URL.revokeObjectURL(url)
-  }, [image])
+    return () => URL.revokeObjectURL(imagePreview)
+  }, [imagePreview])
 
   function clearError(field: string) {
     setErrors((previous) => ({
