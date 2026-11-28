@@ -15,7 +15,7 @@ export default function EventsPagination({
   return (
     <nav
       aria-label="Event pages"
-      className="flex flex-wrap items-center justify-center gap-3 py-2 sm:gap-5"
+      className="flex flex-wrap items-center justify-center gap-3 sm:gap-5"
     >
       <button
         type="button"

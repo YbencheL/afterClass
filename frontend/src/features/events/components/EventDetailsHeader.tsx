@@ -30,13 +30,17 @@ export default function EventDetailsHeader({
   const navigate = useNavigate()
 
   const actionButtonStyle =
-    'cursor-pointer rounded-full bg-[#e8e3f5] px-5 py-3 text-md transition-colors hover:bg-[#ded7ef]'
+    'flex-1 whitespace-nowrap cursor-pointer rounded-full bg-[#e8e3f5] px-3 py-2 text-sm transition-colors hover:bg-[#ded7ef] sm:flex-none sm:px-5 sm:py-3 sm:text-base'
 
   const dangerButtonStyle =
-    'cursor-pointer rounded-full border border-[#F5D5D5] bg-[#FDF1F1] px-5 py-3 text-md  transition-colors hover:bg-[#FBE5E7]'
+    'flex-1 whitespace-nowrap cursor-pointer rounded-full border border-[#F5D5D5] bg-[#FDF1F1] px-3 py-2 text-sm transition-colors hover:bg-[#FBE5E7] sm:flex-none sm:px-5 sm:py-3 sm:text-base'
 
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4 px-6 py-1">
+    <header
+      className="flex shrink-0 flex-col gap-3 px-2 py-1
+      sm:px-6 lg:flex-row lg:flex-wrap
+      lg:items-center lg:justify-between"
+    >
       {/* Back button and title */}
       <div className="flex items-center gap-2">
         <button
@@ -47,12 +51,14 @@ export default function EventDetailsHeader({
         >
           <ChevronLeft size={30} />
         </button>
-
-        <h1 className="text-3xl">Event's full details</h1>
+        <h1 className="text-xl sm:text-2xl lg:text-3xl">Event's full details</h1>{' '}
       </div>
 
       {/* Action buttons */}
-      <div className="flex items-center gap-2 text-[#585858] font-medium">
+      <div
+        className="flex flex-wrap items-center gap-2
+      text-[#585858] font-medium"
+      >
         {canCancelEvent && (
           <button
             type="button"
