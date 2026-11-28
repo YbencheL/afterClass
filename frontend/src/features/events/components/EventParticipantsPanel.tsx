@@ -72,7 +72,7 @@ export default function EventParticipantsPanel({
 
   return (
     <div
-      className="flex min-h-0 flex-col overflow-hidden
+      className="flex min-h-0 min-w-0 flex-col overflow-hidden
   rounded-4xl border-4 border-white bg-[#eeebf8]"
     >
       <div className="shrink-0 bg-[#F6F4FB] p-3">
@@ -82,10 +82,10 @@ export default function EventParticipantsPanel({
               type="button"
               onClick={() => setActiveTab('requests')}
               className={`flex cursor-pointer items-center
-          justify-center gap-3 rounded-3xl py-5
-          text-lg text-[#585858] transition-colors ${
-            activeTab === 'requests' ? 'bg-[#E8E3F5] shadow-sm' : 'hover:bg-[#E8E3F5]/50'
-          }`}
+              justify-center flex-wrap gap-1 rounded-3xl px-2 py-3 text-sm
+               sm:gap-3 sm:py-5 sm:text-lg text-[#585858] transition-colors ${
+                 activeTab === 'requests' ? 'bg-[#E8E3F5] shadow-sm' : 'hover:bg-[#E8E3F5]/50'
+               }`}
             >
               New requests
               <span
@@ -101,10 +101,10 @@ export default function EventParticipantsPanel({
               type="button"
               onClick={() => setActiveTab('members')}
               className={`flex cursor-pointer items-center
-          justify-center gap-3 rounded-3xl py-5
-          text-lg text-[#585858] transition-colors ${
-            activeTab === 'members' ? 'bg-[#E8E3F5] shadow-sm' : 'hover:bg-[#E8E3F5]/50'
-          }`}
+              justify-center flex-wrap gap-1 rounded-3xl px-2 py-3 text-sm
+              sm:gap-3 sm:py-5 sm:text-lg text-[#585858] transition-colors ${
+                activeTab === 'members' ? 'bg-[#E8E3F5] shadow-sm' : 'hover:bg-[#E8E3F5]/50'
+              }`}
             >
               Total members
               <span className="rounded-full bg-[#E2DCF5] px-2 py-1 text-xs">
@@ -114,7 +114,7 @@ export default function EventParticipantsPanel({
           </div>
         ) : (
           <div className="flex items-center gap-3 px-4 py-5">
-            <h2 className="text-xl text-[#585858]">Total members of the event</h2>
+            <h2 className="text-base sm:text-xl text-[#585858]">Total members of the event</h2>
 
             <span
               className="flex size-7 items-center
@@ -135,8 +135,10 @@ export default function EventParticipantsPanel({
         </div>
       )}
       <div
-        className="grid shrink-0 grid-cols-[64px_minmax(0,1fr)_160px]
-  items-center gap-4 px-6 py-3 text-[#969696]"
+        className="hidden shrink-0
+        grid-cols-[64px_minmax(0,1fr)_160px]
+        items-center gap-4 px-6 py-3 text-[#969696]
+        sm:grid"
       >
         <span>Image</span>
         <span>Name</span>
@@ -168,8 +170,9 @@ export default function EventParticipantsPanel({
               pendingRequests.map((request) => (
                 <div
                   key={request.id}
-                  className="grid grid-cols-[64px_minmax(0,1fr)_160px]
-        items-center gap-4 rounded-2xl bg-white p-2"
+                  className="grid grid-cols-[40px_minmax(0,1fr)]
+                  items-center gap-2 rounded-2xl bg-white p-2
+                  sm:grid-cols-[64px_minmax(0,1fr)_160px] sm:gap-4"
                 >
                   {/* Image */}
                   {request.applicant.avatar_url ? (
@@ -188,12 +191,12 @@ export default function EventParticipantsPanel({
                   )}
 
                   {/* Name */}
-                  <span className="truncate text-lg text-[#222222]">
+                  <span className="truncate text-sm sm:text-lg text-[#222222]">
                     {request.applicant.display_name}
                   </span>
 
                   {/* Decision */}
-                  <div className="flex justify-end gap-2">
+                  <div className="col-span-2 flex justify-end gap-2 sm:col-span-1">
                     <button
                       type="button"
                       disabled={
@@ -203,13 +206,12 @@ export default function EventParticipantsPanel({
                       }
                       onClick={() => onApplicationDecision(request.id, 'accept')}
                       className="cursor-pointer rounded-xl border border-[#B3DEB7]
-                        bg-[#EFF8F0] px-4 py-3 text-[#585858]
+                        bg-[#EFF8F0] flex-1 px-3 py-2 text-sm sm:flex-none sm:py-3 text-[#585858]
                         transition-colors hover:bg-[#E5F5E6]
                         disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Accept
                     </button>
-
                     <button
                       type="button"
                       disabled={
@@ -219,7 +221,7 @@ export default function EventParticipantsPanel({
                       }
                       onClick={() => onApplicationDecision(request.id, 'reject')}
                       className="cursor-pointer rounded-xl border border-[#F5B9C0]
-                        bg-[#FDF1F1] px-4 py-3 text-[#585858]
+                        bg-[#FDF1F1] flex-1 px-3 py-2 text-sm sm:flex-none sm:py-3 text-[#585858]
                         transition-colors hover:bg-[#FBE5E7]
                         disabled:cursor-not-allowed disabled:opacity-50"
                     >
@@ -238,8 +240,9 @@ export default function EventParticipantsPanel({
               return (
                 <div
                   key={member.id}
-                  className="grid grid-cols-[64px_minmax(0,1fr)_160px]
-          items-center gap-4 rounded-2xl bg-white p-2"
+                  className="grid grid-cols-[40px_minmax(0,1fr)]
+                  items-center gap-2 rounded-2xl bg-white p-2
+                  sm:grid-cols-[64px_minmax(0,1fr)_160px] sm:gap-4"
                 >
                   {/* Image */}
                   {member.avatar_url ? (
@@ -261,7 +264,7 @@ export default function EventParticipantsPanel({
                   <span className="truncate text-lg text-[#222222]">{member.display_name}</span>
 
                   {/* Decision */}
-                  <div className="flex justify-end">
+                  <div className="col-span-2 flex justify-end sm:col-span-1">
                     {isCreator ? (
                       <button
                         type="button"

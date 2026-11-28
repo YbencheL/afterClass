@@ -79,8 +79,11 @@ export default function EventDetailsCard({
   }
 
   return (
-    <div className="flex flex-col gap-3 bg-[#ffffff] p-2 rounded-2xl">
-      <div className="relative overflow-hidden rounded-2xl">
+    <div
+      className="flex min-w-0 flex-col gap-3 bg-[#ffffff]
+  p-2 rounded-2xl xl:min-h-0 xl:overflow-y-auto"
+    >
+      <div className="relative shrink-0 overflow-hidden rounded-2xl">
         <img
           src={event.cover_image_url || categoryImages[event.category] || categoryImages.other}
           alt={event.title}
@@ -103,32 +106,36 @@ export default function EventDetailsCard({
         </div>
       </div>
       <div
-        className="flex flex-wrap items-center
-            justify-between gap-2 text-xl text-[#222222B2] px-2"
+        className="flex flex-wrap items-center justify-between
+        gap-2 px-2 text-sm text-[#222222B2]
+        sm:text-base xl:text-xl"
       >
         <div className="flex items-center gap-1">
-          <CalendarDays size={16} />
+          <CalendarDays size={16} className="shrink-0" />
           <span>{formatEventDate(event.starts_at, event.ends_at)}</span>
         </div>
 
         <div className="flex items-center gap-1">
-          <MapPin size={16} />
+          <MapPin size={16} className="shrink-0" />
           <span>{event.place}</span>
         </div>
       </div>
-
-      <h2 className="text-4xl font-normal text-[#222222] px-2">{event.title}</h2>
-
+      <h2
+        className="wrap-break-word px-2 text-2xl font-normal
+        text-[#222222] sm:text-3xl xl:text-4xl"
+      >
+        {event.title}
+      </h2>
       <div className="flex flex-wrap items-center justify-between gap-3 px-2 text-[#585858]">
         <div className="flex items-center gap-3">
           {event.creator.avatar_url ? (
             <img
               src={event.creator.avatar_url}
               alt={event.creator.display_name}
-              className="size-16 rounded-full object-cover"
+              className="size-12 shrink-0 sm:size-16 rounded-full object-cover"
             />
           ) : (
-            <div className="flex size-16 items-center justify-center rounded-full bg-[#edeaf8]">
+            <div className="flex size-12 shrink-0 sm:size-16 items-center justify-center rounded-full bg-[#edeaf8]">
               <UserRound size={24} className="text-[#81719F]" />
             </div>
           )}
@@ -146,17 +153,16 @@ export default function EventDetailsCard({
         {/* Event status */}
         {/* Event and participation statuses */}
         <div
-          className="flex flex-col items-end gap-2 rounded-3xl
-  border  border-[#E5DFF3] bg-[#F5F3FC]
-  py-3 pl-6 pr-6 "
+          className="flex w-full min-w-0 flex-col items-stretch gap-2
+          rounded-3xl border border-[#E5DFF3] bg-[#F5F3FC]
+          px-3 py-3 sm:w-auto sm:px-6 sm:items-end"
         >
           {/* Event lifecycle */}
-          <div className="flex items-center gap-4">
-            <span className="text-lg text-[#707070]">Event status</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+            <span className="text-sm sm:text-lg text-[#707070]">Event status</span>
 
             <span
-              className={`rounded-full border px-5 py-1.5
-      text-lg font-medium capitalize
+              className={`rounded-full border px-3 py-1.5 text-sm sm:px-5 sm:text-lg font-medium capitalize
       ${statusStyles[lifecycleStatus]}`}
             >
               {lifecycleStatus}
@@ -165,12 +171,11 @@ export default function EventDetailsCard({
 
           {/* Participation status */}
           {!isCreator && applicationStatus && (
-            <div className="flex items-center gap-4">
-              <span className="text-lg text-[#707070]">Participation</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+              <span className="text-sm sm:text-lg text-[#707070]">Participation</span>
 
               <span
-                className={`rounded-full border px-5 py-1.5
-            text-lg font-medium capitalize
+                className={`rounded-full border px-3 py-1.5 text-sm sm:px-5 sm:text-lg font-medium capitalize
             ${statusStyles[applicationStatus]}`}
               >
                 {applicationStatus === 'withdrawn' ? 'Left' : applicationStatus}
@@ -183,9 +188,7 @@ export default function EventDetailsCard({
           )}
         </div>
       </div>
-
       <div className="mx-2 border-t border-[#E5E5E5]" />
-
       <div className="flex flex-col gap-2 px-2 pb-3">
         <h3 className="text-2xl text-[#222222]">Description</h3>
 

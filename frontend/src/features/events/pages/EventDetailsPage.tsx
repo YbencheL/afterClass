@@ -345,15 +345,15 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
   return (
     <main className="mx-auto max-w-[1440px] px-2 pb-2 mt-2">
       <div
-        className="relative isolate flex h-[98dvh] flex-col
-      overflow-hidden rounded-4xl border border-[#e0d9ee]
-      bg-[#edeaf8] pt-24 pb-2 px-2"
+        className="relative isolate flex min-h-[98dvh] flex-col
+  overflow-hidden rounded-4xl border border-[#e0d9ee]
+  bg-[#edeaf8] pt-24 pb-2 px-2 xl:h-[98dvh]"
       >
         <div className="hero-rings" aria-hidden="true" />
 
         <div
           className="flex min-h-0 flex-1 flex-col
-        rounded-4xl bg-[#ffffff]/51 p-4 gap-4"
+          rounded-4xl bg-[#ffffff]/51 p-2 gap-4 sm:p-4"
         >
           {isLoading ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3">
@@ -384,7 +384,10 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
                 onWithdrawApplication={handleWithdrawApplication}
               />
 
-              <div className="grid min-h-0 flex-1 grid-cols-2 gap-4">
+              <div
+                className="grid grid-cols-1 items-start gap-4
+                xl:min-h-0 xl:flex-1 xl:grid-cols-2 xl:items-stretch"
+              >
                 {/* Left panel */}
                 <EventDetailsCard
                   event={event}

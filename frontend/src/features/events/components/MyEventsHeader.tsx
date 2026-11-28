@@ -38,54 +38,77 @@ export default function MyEventsHeader({
     })
   }
   return (
-    <header className="flex w-full flex-wrap items-center gap-4 px-6 pb-4">
-      <div className="flex shrink-0 items-center rounded-full bg-[#f9f9fe] p-1">
+    <header
+      className="grid w-full shrink-0 grid-cols-1
+      items-center gap-3 px-3 pb-4
+      sm:grid-cols-[minmax(0,1fr)_auto] sm:px-6
+      min-[1350px]:flex min-[1350px]:gap-4"
+    >
+      <div
+        className="order-1 flex w-full shrink-0 items-center
+       rounded-full bg-[#f9f9fe] p-1 sm:w-fit"
+      >
         <button
           type="button"
           onClick={() => onTabChange('created')}
-          className={`cursor-pointer rounded-full px-4 py-2 text-sm transition-colors ${
+          className={`flex-1 whitespace-nowrap cursor-pointer rounded-full px-4 py-2 text-sm transition-colors ${
             activeTab === 'created' ? 'bg-[#ded7ef]' : 'bg-transparent'
           }`}
         >
           Created events
         </button>
-
         <button
           type="button"
           onClick={() => onTabChange('joined')}
-          className={`cursor-pointer rounded-full px-4 py-2 text-sm transition-colors ${
+          className={`flex-1 whitespace-nowrap cursor-pointer rounded-full px-4 py-2 text-sm transition-colors ${
             activeTab === 'joined' ? 'bg-[#ded7ef]' : 'bg-transparent'
           }`}
         >
           Joined events
         </button>
       </div>
-
       {/* Separator */}
-      <div aria-hidden="true" className="h-8 w-px shrink-0 bg-[#B8B0C8]" />
-      <div className="flex flex-wrap items-center justify-center gap-3">
+      <div
+        aria-hidden="true"
+        className="order-2 hidden h-8 w-px shrink-0
+    bg-[#B8B0C8] min-[1350px]:block"
+      />
+      <div
+        className="order-3 grid grid-cols-2 items-center
+        gap-2 sm:col-span-2 md:grid-cols-4
+        min-[1350px]:flex min-[1350px]:gap-3"
+      >
+        {' '}
         {/* Date filter */}
-        <div className="relative flex items-center rounded-full bg-[#f9f9fe]">
-          <CalendarDays size={18} className="pointer-events-none absolute left-4" />
+        <div className="relative flex min-w-0 items-center rounded-full bg-[#f9f9fe]">
+          <CalendarDays
+            size={18}
+            className="pointer-events-none absolute left-3 min-[1350px]:left-4"
+          />
 
           <select
             value={filters.date}
             onChange={(e) => updateFilter('date', e.target.value)}
             aria-label="Filter by date"
-            className="cursor-pointer appearance-none rounded-full
-      bg-transparent py-3 pl-11 pr-10 text-sm outline-none"
+            className="w-full min-w-0 cursor-pointer appearance-none
+            rounded-full bg-transparent py-3 pl-9 pr-7
+            text-xs outline-none sm:text-sm
+            min-[1350px]:w-auto min-[1350px]:pl-11
+            min-[1350px]:pr-10"
           >
             <option value="">Any date</option>
             <option value="today">Today</option>
             <option value="next-week">Next week</option>
           </select>
 
-          <ChevronDown size={16} className="pointer-events-none absolute right-4" />
+          <ChevronDown
+            size={16}
+            className="pointer-events-none absolute right-2 min-[1350px]:right-4"
+          />
         </div>
-
         {/* Location filter */}
-        <div className="relative flex items-center rounded-full bg-[#f9f9fe]">
-          <MapPin size={18} className="pointer-events-none absolute left-4" />
+        <div className="relative flex min-w-0 items-center rounded-full bg-[#f9f9fe]">
+          <MapPin size={18} className="pointer-events-none absolute left-3 min-[1350px]:left-4" />
 
           <input
             type="text"
@@ -93,22 +116,25 @@ export default function MyEventsHeader({
             value={filters.location}
             onChange={(e) => updateFilter('location', e.target.value)}
             aria-label="Filter by location"
-            className="w-40 rounded-full bg-transparent
-      py-3 pl-11 pr-4 text-sm outline-none
-      placeholder:text-[#333333]"
+            className="w-full min-w-0 rounded-full bg-transparent
+            py-3 pl-9 pr-3 text-xs outline-none
+            placeholder:text-[#333333] sm:text-sm
+            min-[1350px]:w-40 min-[1350px]:pl-11"
           />
         </div>
-
         {/* Category filter */}
-        <div className="relative flex items-center rounded-full bg-[#f9f9fe]">
-          <Tag size={18} className="pointer-events-none absolute left-4" />
+        <div className="relative flex min-w-0 items-center rounded-full bg-[#f9f9fe]">
+          <Tag size={18} className="pointer-events-none absolute left-3 min-[1350px]:left-4" />
 
           <select
             value={filters.category}
             onChange={(e) => updateFilter('category', e.target.value)}
             aria-label="Filter by category"
-            className="cursor-pointer appearance-none rounded-full
-      bg-transparent py-3 pl-11 pr-10 text-sm outline-none"
+            className="w-full min-w-0 cursor-pointer appearance-none
+            rounded-full bg-transparent py-3 pl-9 pr-7
+            text-xs outline-none sm:text-sm
+            min-[1350px]:w-auto min-[1350px]:pl-11
+            min-[1350px]:pr-10"
           >
             <option value="all">All categories</option>
 
@@ -119,17 +145,25 @@ export default function MyEventsHeader({
             ))}
           </select>
 
-          <ChevronDown size={16} className="pointer-events-none absolute right-4" />
+          <ChevronDown
+            size={16}
+            className="pointer-events-none absolute right-2 min-[1350px]:right-4"
+          />
         </div>
-
-        <div className="relative flex items-center rounded-full bg-[#f9f9fe]">
-          <ListFilter size={18} className="pointer-events-none absolute left-4" />
+        <div className="relative flex min-w-0 items-center rounded-full bg-[#f9f9fe]">
+          <ListFilter
+            size={18}
+            className="pointer-events-none absolute left-3 min-[1350px]:left-4"
+          />
           <select
             value={filters.status}
             onChange={(e) => updateFilter('status', e.target.value)}
             aria-label="Filter by status"
-            className="cursor-pointer appearance-none rounded-full
-  bg-transparent py-3 pl-11 pr-10 text-sm outline-none"
+            className="w-full min-w-0 cursor-pointer appearance-none
+            rounded-full bg-transparent py-3 pl-9 pr-7
+            text-xs outline-none sm:text-sm
+            min-[1350px]:w-auto min-[1350px]:pl-11
+            min-[1350px]:pr-10"
           >
             <option value="all">All statuses</option>
 
@@ -149,7 +183,10 @@ export default function MyEventsHeader({
               </>
             )}
           </select>
-          <ChevronDown size={16} className="pointer-events-none absolute right-4" />
+          <ChevronDown
+            size={16}
+            className="pointer-events-none absolute right-2 min-[1350px]:right-4"
+          />
         </div>
         <button
           type="button"
@@ -157,19 +194,22 @@ export default function MyEventsHeader({
           aria-label="Reset filters"
           title="Reset filters"
           disabled={!hasActiveFilters}
-          className={`flex size-10 shrink-0 cursor-pointer
-          items-center justify-center rounded-full
-        bg-[#f9f9fe] transition-colors hover:bg-[#ded7ef]
-         ${hasActiveFilters ? 'visible' : 'invisible'}`}
+          className={`size-10 shrink-0 cursor-pointer
+  items-center justify-center rounded-full
+  bg-[#f9f9fe] transition-colors hover:bg-[#ded7ef]
+  ${hasActiveFilters ? 'flex' : 'hidden min-[1350px]:invisible min-[1350px]:flex'}`}
         >
           <RotateCcw size={18} />
         </button>
       </div>
       <Link
         to="/events/new"
-        className={`ml-auto shrink-0 rounded-full border border-[#cfc4e6]
-    bg-[#dcd2ef] px-6 py-3 text-[#333333]
-    transition-colors hover:bg-[#cfc4e6] ${activeTab === 'joined' ? 'invisible' : 'visible'}`}
+        className={`order-2 w-full shrink-0 rounded-full
+        border border-[#cfc4e6] bg-[#dcd2ef]
+        px-5 py-3 text-center text-sm text-[#333333]
+        whitespace-nowrap transition-colors hover:bg-[#cfc4e6]
+        sm:w-auto min-[1350px]:order-4 min-[1350px]:ml-auto
+        ${activeTab === 'joined' ? 'hidden sm:block sm:invisible' : ''}`}
       >
         Create event
       </Link>

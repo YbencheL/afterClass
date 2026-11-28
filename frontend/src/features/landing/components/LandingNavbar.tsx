@@ -93,7 +93,7 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
               <div className="flex items-center gap-3">
                 <Link
                   to={'/friends'}
-                  className="hidden items-center gap-2 rounded-full border-4 border-[#e9e3f8] bg-white px-2 py-1 lg:flex"
+                  className="items-center gap-2 rounded-full border-4 border-[#e9e3f8] bg-white px-2 py-1 flex"
                 >
                   <div className="flex -space-x-2">
                     <span className="grid size-8 place-items-center rounded-full border-2 border-white bg-[#d7c9f2]">

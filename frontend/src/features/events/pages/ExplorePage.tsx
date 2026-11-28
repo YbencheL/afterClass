@@ -294,14 +294,16 @@ export default function ExplorePage() {
               </div>
 
               {currentResult.data.totalPages > 1 && (
-                <EventsPagination
-                  page={currentResult.data.page}
-                  totalPages={currentResult.data.totalPages}
-                  onPageChange={(page) => {
-                    setQuery({ filters, page })
-                    setJoinFeedback(null)
-                  }}
-                />
+                <div className="mt-auto shrink-0">
+                  <EventsPagination
+                    page={currentResult.data.page}
+                    totalPages={currentResult.data.totalPages}
+                    onPageChange={(page) => {
+                      setQuery({ filters, page })
+                      setJoinFeedback(null)
+                    }}
+                  />
+                </div>
               )}
             </>
           )}
