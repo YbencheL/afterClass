@@ -16,6 +16,10 @@ import {
 import EventParticipantsPanel from '../components/EventParticipantsPanel'
 import { ApiError } from '../../../shared/api/ApiError'
 
+import { listFriends, addFriend } from '../../friends/api/friends.api'
+import type { Friend } from '../../friends/types/friend.types'
+import { useAuth } from '../../auth/hooks/useAuth'
+
 export default function EventDetailsPage() {
   const { eventId } = useParams<{ eventId: string }>()
   // Remount the component when the event ID changes to prevent
@@ -37,7 +41,13 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
   const [processingApplicationId, setProcessingApplicationId] = useState<string | null>(null)
   const [isCancellingEvent, setIsCancellingEvent] = useState(false)
   const [isWithdrawing, setIsWithdrawing] = useState(false)
+  const [friends, setFriends] = useState<Friend[]>([])
+  const [isFriendsLoading, setIsFriendsLoading] = useState(true)
+  const [friendsError, setFriendsError] = useState('')
   const [now, setNow] = useState(() => Date.now())
+  const [addingFriendId, setAddingFriendId] = useState<string | null>(null)
+  const { user } = useAuth()
+  const currentUserId = user?.id
 
   const [actionError, setActionError] = useState('')
 
@@ -279,6 +289,59 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
       setIsWithdrawing(false)
     }
   }
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadFriends() {
+      try {
+        const data = await listFriends(controller.signal)
+
+        if (!controller.signal.aborted) {
+          setFriends(data)
+        }
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setFriendsError(err instanceof Error ? err.message : 'Failed to load friends.')
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsFriendsLoading(false)
+        }
+      }
+    }
+
+    loadFriends()
+
+    return () => controller.abort()
+  }, [])
+
+  async function handleAddFriend(userId: string) {
+    if (
+      !currentUserId ||
+      userId === currentUserId ||
+      addingFriendId !== null ||
+      isFriendsLoading ||
+      friendsError ||
+      friends.some((friend) => friend.id === userId)
+    )
+      return
+
+    setAddingFriendId(userId)
+    setActionError('')
+
+    try {
+      await addFriend(userId)
+
+      const updatedFriends = await listFriends()
+      setFriends(updatedFriends)
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to add friend.')
+    } finally {
+      setAddingFriendId(null)
+    }
+  }
+
   return (
     <main className="mx-auto max-w-[1440px] px-2 pb-2 mt-2">
       <div
@@ -345,6 +408,12 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
                   canAcceptApplications={canAcceptApplications}
                   isCancellingEvent={isCancellingEvent}
                   canManageParticipants={canManageParticipants}
+                  friends={friends}
+                  isFriendsLoading={isFriendsLoading}
+                  friendsError={friendsError}
+                  currentUserId={currentUserId}
+                  addingFriendId={addingFriendId}
+                  onAddFriend={handleAddFriend}
                 />
               </div>
             </>

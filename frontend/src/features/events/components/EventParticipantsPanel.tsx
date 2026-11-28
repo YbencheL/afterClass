@@ -1,7 +1,7 @@
 import { UserRound, LoaderCircle } from 'lucide-react'
 import type { EventApplication, EventMember } from '../types/event.types'
 import { useState } from 'react'
-import { useAuth } from '../../auth/hooks/useAuth'
+import type { Friend } from '../../friends/types/friend.types'
 
 type EventParticipantsPanelProps = {
   acceptedCount: number
@@ -21,6 +21,12 @@ type EventParticipantsPanelProps = {
   canAcceptApplications: boolean
   isCancellingEvent: boolean
   canManageParticipants: boolean
+  friends: Friend[]
+  isFriendsLoading: boolean
+  friendsError: string
+  currentUserId: string | undefined
+  addingFriendId: string | null
+  onAddFriend: (userId: string) => Promise<void>
 }
 
 export default function EventParticipantsPanel({
@@ -38,10 +44,15 @@ export default function EventParticipantsPanel({
   canAcceptApplications,
   isCancellingEvent,
   canManageParticipants,
+  friends,
+  isFriendsLoading,
+  friendsError,
+  currentUserId,
+  addingFriendId,
+  onAddFriend,
 }: EventParticipantsPanelProps) {
   const [activeTab, setActiveTab] = useState<'requests' | 'members'>('requests')
   const showRequests = isCreator && activeTab === 'requests'
-  const { user } = useAuth()
 
   function handleKick(member: EventMember) {
     const application = acceptedApplications.find(
@@ -58,6 +69,7 @@ export default function EventParticipantsPanel({
 
     void onApplicationDecision(application.id, 'kick')
   }
+
   return (
     <div
       className="flex min-h-0 flex-col overflow-hidden
@@ -220,67 +232,90 @@ export default function EventParticipantsPanel({
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            {members.map((member) => (
-              <div
-                key={member.id}
-                className="grid grid-cols-[64px_minmax(0,1fr)_160px]
+            {members.map((member) => {
+              const isFriend = friends.some((friend) => friend.id === member.id)
+
+              return (
+                <div
+                  key={member.id}
+                  className="grid grid-cols-[64px_minmax(0,1fr)_160px]
           items-center gap-4 rounded-2xl bg-white p-2"
-              >
-                {/* Image */}
-                {member.avatar_url ? (
-                  <img
-                    src={member.avatar_url}
-                    alt={member.display_name}
-                    className="size-14 rounded-full object-cover"
-                  />
-                ) : (
-                  <div
-                    className="flex size-14 items-center
+                >
+                  {/* Image */}
+                  {member.avatar_url ? (
+                    <img
+                      src={member.avatar_url}
+                      alt={member.display_name}
+                      className="size-14 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div
+                      className="flex size-14 items-center
               justify-center rounded-full bg-[#edeaf8]"
-                  >
-                    <UserRound size={24} className="text-[#81719F]" />
-                  </div>
-                )}
+                    >
+                      <UserRound size={24} className="text-[#81719F]" />
+                    </div>
+                  )}
 
-                {/* Name */}
-                <span className="truncate text-lg text-[#222222]">{member.display_name}</span>
+                  {/* Name */}
+                  <span className="truncate text-lg text-[#222222]">{member.display_name}</span>
 
-                {/* Decision */}
-                <div className="flex justify-end">
-                  {isCreator ? (
-                    <button
-                      type="button"
-                      disabled={
-                        !canManageParticipants ||
-                        processingApplicationId !== null ||
-                        isCancellingEvent ||
-                        isRequestsLoading ||
-                        Boolean(requestsError) ||
-                        !acceptedApplications.some(
-                          (application) => application.applicant_id === member.id,
-                        )
-                      }
-                      onClick={() => handleKick(member)}
-                      className="cursor-pointer rounded-xl border border-[#F5B9C0]
+                  {/* Decision */}
+                  <div className="flex justify-end">
+                    {isCreator ? (
+                      <button
+                        type="button"
+                        disabled={
+                          !canManageParticipants ||
+                          processingApplicationId !== null ||
+                          isCancellingEvent ||
+                          isRequestsLoading ||
+                          Boolean(requestsError) ||
+                          !acceptedApplications.some(
+                            (application) => application.applicant_id === member.id,
+                          )
+                        }
+                        onClick={() => handleKick(member)}
+                        className="cursor-pointer rounded-xl border border-[#F5B9C0]
                     bg-[#FDF1F1] px-7 py-3 text-[#585858]
                     transition-colors hover:bg-[#FBE5E7]
                     disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      Kick
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled
-                      className={`rounded-xl border border-[#CCCCFA]
-                bg-[#E5E5FC] px-5 py-3 text-[#585858] ${member.id === user?.id && 'invisible'}`}
-                    >
-                      Add friend
-                    </button>
-                  )}
+                      >
+                        Kick
+                      </button>
+                    ) : (
+                      currentUserId &&
+                      member.id !== currentUserId && (
+                        <button
+                          type="button"
+                          onClick={() => onAddFriend(member.id)}
+                          disabled={
+                            isFriendsLoading ||
+                            Boolean(friendsError) ||
+                            addingFriendId !== null ||
+                            isFriend
+                          }
+                          className="cursor-pointer rounded-full bg-[#E8E2F5]
+        px-4 py-2 text-sm transition-colors
+        hover:bg-[#DED7EF]
+        disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          {isFriendsLoading
+                            ? 'Loading...'
+                            : friendsError
+                              ? 'Unavailable'
+                              : isFriend
+                                ? 'Added'
+                                : addingFriendId === member.id
+                                  ? 'Adding...'
+                                  : 'Add friend'}
+                        </button>
+                      )
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
 
             {members.length === 0 && (
               <div

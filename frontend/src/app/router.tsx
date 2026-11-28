@@ -11,6 +11,7 @@ import ProtectedRoute from '../features/auth/components/ProtectedRoute'
 import TwoFactorPage from '../features/auth/pages/TwoFactorPage'
 import GuestOnlyRoute from '../features/auth/components/GuestOnlyRoute'
 import EventDetailsPage from '../features/events/pages/EventDetailsPage'
+import FriendsPage from '../features/friends/page/FriendsPage'
 
 export default function AppRouter() {
   return (
@@ -39,6 +40,7 @@ export default function AppRouter() {
             <Route path="/events/new" element={<CreateEventPage />} />
             <Route path="/events/:eventId" element={<EventDetailsPage />} />
             <Route path="/profile" element={<ExplorePage />} />
+            <Route path="/friends" element={<FriendsPage />} />
           </Route>
 
           {/* Not found */}
