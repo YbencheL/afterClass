@@ -1,5 +1,3 @@
-import { application } from "express";
-import { accepted } from "./notifService.js";
 import { PublicUser } from "./userService.js";
 
 export function mapCreatedEvent(event) {
@@ -25,6 +23,12 @@ export function mapCreatedEvent(event) {
 export function mapListEvent(event) {
     const acceptedCount = event._count.applications;
 
+    const ratings = event.ratings ?? [];
+    const ratingCount = ratings.length;
+
+    const averageRating = ratingCount === 0
+        ? null
+        : Number((ratings.reduce((sum, rating) => sum + rating.score, 0) / ratingCount).toFixed(1));
     return {
         id: event.id,
         title: event.title,
@@ -38,9 +42,10 @@ export function mapListEvent(event) {
         cover_image_url: event.cover_image_url,
         created_at: event.created_at,
         creator: PublicUser(event.creator),
-        room_id: event.room?.id ?? null,
         accepted_count: acceptedCount,
-        free_slots: Math.max(0,event.needed_people - acceptedCount)
+        free_slots: Math.max(0,event.needed_people - acceptedCount),
+        average_rating: averageRating,
+        rating_count: ratingCount
     };
 }
 
@@ -48,12 +53,11 @@ export function mapEventDetail(event, userId, myApplication) {
     const isCreator = event.creator_id === userId;
     const appliactionStatus = myApplication?.status ?? null;
 
-    const canAccessRoom = isCreator || appliactionStatus === 'pending' ||
-        appliactionStatus === 'accepted';
+    const canAccessRoom = isCreator || appliactionStatus === 'accepted';
     
     const isPast = new Date(event.ends_at) <= new Date();
 
-    const state = event.status === 'cancelled' ? 'cancelled' : isPast ? 'past' : event.status;
+    const state = event.status === 'cancelled' ? 'cancelled' : isPast ? 'passed' : event.status;
 
 
     return {

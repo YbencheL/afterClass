@@ -6,4 +6,7 @@ node_modules
 
 /src/uploads
 
+login.sh
+
+/uploads/
 seed.js

@@ -23,6 +23,7 @@ import { matchedData } from 'express-validator';
 import {
     passwordFailLimit
 } from '../utils/failLimit.js';
+import { closeSessionSockets } from '../realtime/connectionRegistry.js';
 
 const registerController = catchAsync(async function (req, res) {
     const Data = matchedData(req);
@@ -127,6 +128,7 @@ const refreshController = catchAsync(async function (req, res) {
         await refreshTokenRow(refreshToken, req.user.id, tx);
     })
     setAuthCookies(res, { accessToken, refreshToken });
+    closeSessionSockets(req.user.id, payload.jti);
     res.status(200).json({message: 'token refreshed'});
 });
 
@@ -138,8 +140,23 @@ const meController = function (req, res) {
 }
 
 const logoutController = catchAsync( async function(req, res) {
+    const refreshToken = req.signedCookies?.refreshToken;
+
+    let session = null;
+
+    try {
+        session = verifyRefreshToken(refreshToken);
+    } catch {}
+
+    const deleted = await deleteRefreshTokenRow(refreshToken, prisma);
+    
     clearTokenCookie(req, res);
-    await deleteRefreshTokenRow(req.signedCookies.refreshToken, prisma);
+
+    //only close sokcets if an actual stored session ws revoked
+    if (deleted > 0 && session?.userId && session?.jti) {
+        closeSessionSockets(session.userId, session.jti);
+    }
+
     res.status(201).json({
         status: "success",
         message: "Logged out successfully."
