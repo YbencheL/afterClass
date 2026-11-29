@@ -1,5 +1,13 @@
 import prisma from '../db.js';
-import { RateLimiterMemory } from 'rate-limiter-flexible'
+import { RateLimiterMemory } from 'rate-limiter-flexible';
+import { runTransaction } from '../utils/transaction.js';
+import { lockRow } from '../utils/transaction.js';
+import { generatedNumbers } from '../utils/generatedNameNum.js';
+import clock from '../utils/clock.js';
+import AppError from '../utils/AppError.js';
+import { GdprDeletedUserData } from '../dto/gdprfunctionsDto.js';
+import { clearTokenCookie } from './jwtService.js';
+import { deleteRefreshTokenRow } from './authService.js';
 
 export const SafeUser = function(user) {
     return {
@@ -7,6 +15,7 @@ export const SafeUser = function(user) {
         username: user.username,
         email: user.email,
         display_name: user.display_name,
+        role: user.role,
         avatar_url: user.avatar_url,
         bio: user.bio,
         oauth_provider: user.oauth_provider,
@@ -35,6 +44,54 @@ export const setAvatarUrl = async function(userId, url) {
             avatar_url: url
         }
     });
+}
+
+export const deleteUser = async function(userId, avatarUrl, req, res) {
+    await runTransaction(async (tx) => {
+        await lockRow(tx, 'users', userId);
+        const fresh = await tx.user.findUnique({
+            where: { id: userId },
+            select: { deleted_at: true },
+        });
+        if (!fresh || fresh.deleted_at)
+            throw new AppError('User not found', 404);
+        if (fresh.role === 'ADMIN')
+            throw new AppError('You cannot delete an admin user', 400);
+        await tx.user.update({
+            where: {id: userId },
+            data: GdprDeletedUserData(generatedNumbers(), clock())
+        });
+
+        await tx.friendship.deleteMany({
+            where: {
+                OR: [
+                    { user_id: userId },
+                    { friend_id: userId }
+                ]
+            }
+        });
+
+        await tx.notification.deleteMany({ where: { user_id: userId }});
+
+        await tx.refreshToken.deleteMany({ where: { user_id: userId } });
+
+        await tx.event.updateMany({ 
+            where: {
+                creator_id: userId,
+                OR: [
+                    { status: 'open' },
+                    { status: 'locked' }
+                ]
+            },
+            data: {
+                status: 'cancelled'
+            }
+        });
+    });
+    if (req.user.id === userId) {
+        clearTokenCookie(req, res);
+        await deleteRefreshTokenRow(req.signedCookies.refreshToken, prisma);
+    }
 }
 
 export const passwordRateLimiter = new RateLimiterMemory({

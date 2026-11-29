@@ -1,0 +1,253 @@
+import { useEffect, useRef, useState } from 'react'
+import { LogOut, X } from 'lucide-react'
+import { useNavigate } from 'react-router'
+import { logoutUser, getCurrentUser } from '../../auth/api/auth.api'
+import { updateProfile, changePassword } from '../api/profile.api'
+import { useAuth } from '../../auth/hooks/useAuth'
+import ChangePasswordForm from './ChangePasswordForm'
+import GeneralInfoForm from './GeneralInfoForm'
+import ProfilePicture from './ProfilePicture'
+import TwoFactorSettings from './TwoFactorSettings'
+import type { ProfileAction } from './TwoFactorSettings'
+
+type ProfileModalProps = {
+  onClose: () => void
+}
+
+export default function ProfileModal({ onClose }: ProfileModalProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const { user, setUser } = useAuth()
+  const navigate = useNavigate()
+  const [pending, setPending] = useState<ProfileAction>(null)
+  const [logoutError, setLogoutError] = useState('')
+  const [saveError, setSaveError] = useState('')
+  const [saveSuccess, setSaveSuccess] = useState('')
+  const [draft, setDraft] = useState({
+    username: user?.username ?? '',
+    display_name: user?.display_name ?? '',
+    bio: user?.bio ?? '',
+  })
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+
+  const hasProfileChanges =
+    !!user &&
+    (draft.username !== user.username ||
+      draft.display_name !== user.display_name ||
+      draft.bio !== (user.bio ?? ''))
+
+  const isGoogleAccount = user?.oauth_provider === 'google'
+
+  const hasPasswordChanges =
+    !isGoogleAccount && (currentPassword.length > 0 || newPassword.length > 0)
+  const isPasswordValid = currentPassword.length > 0 && newPassword.length >= 8
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+
+    const previousOverflow = document.body.style.overflow
+    dialog.showModal()
+    closeButtonRef.current?.focus()
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      dialog.close()
+      document.body.style.overflow = previousOverflow
+    }
+  }, [])
+
+  async function handleLogout() {
+    if (pending) return
+    setPending('logout')
+    setLogoutError('')
+
+    try {
+      await logoutUser()
+      setUser(null)
+      onClose()
+      navigate('/', { replace: true })
+    } catch {
+      setLogoutError('Logout failed. Please try again.')
+    } finally {
+      setPending(null)
+    }
+  }
+
+  async function handleSave() {
+    if (!user || pending || (!hasProfileChanges && !hasPasswordChanges)) return
+
+    if (hasPasswordChanges && !isPasswordValid) {
+      setSaveError('Enter your current password and a new password of at least 8 characters.')
+      return
+    }
+    setPending('save')
+    setSaveError('')
+    setSaveSuccess('')
+
+    let passwordChanged = false
+
+    try {
+      if (hasPasswordChanges) {
+        await changePassword(currentPassword, newPassword)
+        passwordChanged = true
+
+        setCurrentPassword('')
+        setNewPassword('')
+      }
+
+      if (hasProfileChanges) {
+        await updateProfile({
+          username: draft.username.trim(),
+          display_name: draft.display_name.trim(),
+          bio: draft.bio,
+        })
+
+        const updatedUser = await getCurrentUser()
+
+        if (!updatedUser) {
+          throw new Error('Unable to refresh user data')
+        }
+
+        setUser(updatedUser)
+
+        setDraft({
+          username: updatedUser.username,
+          display_name: updatedUser.display_name,
+          bio: updatedUser.bio ?? '',
+        })
+      }
+
+      setSaveSuccess('Changes saved successfully!')
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to save changes'
+
+      setSaveError(
+        passwordChanged ? `Password changed, but another save step failed: ${message}` : message,
+      )
+    } finally {
+      setPending(null)
+    }
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="profile-modal-title"
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+      className="fixed inset-0 m-auto h-fit max-h-none w-[calc(100%-2rem)] max-w-[1248px] overflow-visible border-0 bg-transparent p-0 text-[#242424] backdrop:bg-[#21202c]/40 backdrop:backdrop-blur-[5px] xl:w-[calc(100%-8rem)]"
+    >
+      <button
+        ref={closeButtonRef}
+        type="button"
+        onClick={onClose}
+        aria-label="Close profile"
+        className="absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full border-2 border-current text-[#59555f] hover:bg-[#dcd4ee] focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-current sm:top-[18px] sm:right-5 xl:top-1 xl:right-[calc(100%+21px)] xl:size-[42px] xl:border-4 xl:text-white xl:hover:bg-white/20"
+      >
+        <X size={22} strokeWidth={3} aria-hidden="true" />
+      </button>
+
+      <div className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-[26px] bg-[#f8f8f8] shadow-xl sm:max-h-[calc(100dvh-3rem)]">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-[#edeaf9] py-3 pr-14 pl-5 sm:pr-[72px] sm:pl-8 xl:py-[13px] xl:pr-3.5 xl:pl-9">
+          <h2 id="profile-modal-title" className="text-xl sm:text-2xl">
+            Profile
+          </h2>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:gap-x-5">
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={!!pending}
+              className="cursor-pointer inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm text-[#4d4558] hover:bg-[#e0daf2] focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:opacity-60 sm:px-3"
+            >
+              <LogOut size={16} aria-hidden="true" />
+              {pending === 'logout' ? 'Logging out...' : 'Logout'}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleSave()}
+              disabled={!!pending || (!hasProfileChanges && !hasPasswordChanges)}
+              className="cursor-pointer min-h-[49px] rounded-xl bg-[#d8cfee] px-4 text-sm text-[#504a59] sm:px-6 sm:text-base xl:px-9 xl:text-xl"
+            >
+              {pending === 'save' ? 'Saving...' : 'Save changes'}
+            </button>
+          </div>
+        </header>
+
+        <div className="min-h-0 overflow-y-auto overscroll-contain px-5  py-6 sm:px-8 xl:pt-[25px] xl:pr-[29px] xl:pb-[34px] xl:pl-[34px]">
+          {logoutError && (
+            <p role="alert" className="mb-4 text-sm text-red-700">
+              {logoutError}
+            </p>
+          )}
+          {saveError && (
+            <p role="alert" className="mb-4 text-sm text-red-700">
+              {saveError}
+            </p>
+          )}
+
+          {saveSuccess && (
+            <p role="status" className="mb-4 text-sm text-green-700">
+              {saveSuccess}
+            </p>
+          )}
+          {user && (
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1.74fr)_minmax(0,1fr)] xl:gap-[31px]">
+              <div className="min-w-0 space-y-2">
+                <ProfilePicture user={user} />
+                <GeneralInfoForm
+                  user={user}
+                  username={draft.username}
+                  onUsernameChange={(value) =>
+                    setDraft((previous) => ({
+                      ...previous,
+                      username: value,
+                    }))
+                  }
+                  bio={draft.bio}
+                  onBioChange={(value) =>
+                    setDraft((previous) => ({
+                      ...previous,
+                      bio: value,
+                    }))
+                  }
+
+                  displayName={draft.display_name}
+                  onDisplayNameChange={(value) =>
+                    setDraft((previous) => ({
+                      ...previous,
+                      display_name: value,
+                    }))
+                  }
+                />
+                {user?.oauth_provider === 'google' ? (
+                  <div>
+                    <h3>Password settings</h3>
+                    <p>
+                      Your account uses Google Sign-In. You cannot change your Google password here.
+                    </p>
+                    <p>To change your password, visit your Google Account settings.</p>
+                  </div>
+                ) : (
+                  <ChangePasswordForm
+                    currentPassword={currentPassword}
+                    newPassword={newPassword}
+                    onCurrentPasswordChange={setCurrentPassword}
+                    onNewPasswordChange={setNewPassword}
+                  />
+                )}
+              </div>
+              <TwoFactorSettings pending={pending} setPending={setPending} />
+            </div>
+          )}
+        </div>
+      </div>
+    </dialog>
+  )
+}

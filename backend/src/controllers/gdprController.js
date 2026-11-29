@@ -1,28 +1,26 @@
 import AppError from '../utils/AppError.js';
-import { deleteRefreshTokenRow } from './../services/authService.js';
-import {
-    clearTokenCookie
-} from '../services/jwtService.js';
 import catchAsync from '../utils/catchAsync.js';
-import { generatedNumbers } from '../utils/generatedNameNum.js';
 import prisma from '../db.js';
 import {
     GdprExport,
-    GdprDeletedUserData
 } from '../dto/gdprfunctionsDto.js';
-import {runTransaction, lockRow} from './../utils/transaction.js';
-import clock from './../utils/clock.js';
 import { matchedData } from 'express-validator';
 import { passwordFailLimit, twoFaFailLimit } from '../utils/failLimit.js';
 import { passwordRateLimiter, twoFaRateLimiter } from '../services/userService.js';
 import bcrypt from 'bcrypt';
 import { verifyCode } from '../services/twoFactorService.js';
+import { deleteUser } from '../services/userService.js';
+import { sendMail } from '../services/mailService.js';
 
 const deleteController = catchAsync(async function(req, res) {
     const Data = matchedData(req);
     const user = req.user;
     if (user.password_hash)
     {
+        if (Data.email && Data.email !== user.email)
+            throw new AppError('email is incorrect', 400);
+        if (!Data.username || Data.username !== user.username)
+            throw new AppError('username is incorrect', 400);
         if (!Data.password)
             throw new AppError('password is required', 400);
         await passwordFailLimit(user.id);
@@ -45,48 +43,19 @@ const deleteController = catchAsync(async function(req, res) {
     // until khona ygad delete avatar function
     const avatarUrl = user.avatar_url;
     
-    await runTransaction(async (tx) => {
-        await lockRow(tx, 'users', user.id);
-        const fresh = await tx.user.findUnique({
-            where: { id: user.id },
-            select: { deleted_at: true },
-        });
-        if (!fresh || fresh.deleted_at)
-            throw new AppError('User not found', 404);
-        await tx.user.update({
-            where: {id: user.id },
-            data: GdprDeletedUserData(generatedNumbers(), clock())
-        });
+    await deleteUser(user.id, avatarUrl, req, res);
+    await sendMail(
+        user.email,
+        'Your account has been deleted',
+        `Hello ${user.display_name},
 
-        await tx.friendship.deleteMany({
-            where: {
-                OR: [
-                    { user_id: user.id },
-                    { friend_id: user.id }
-                ]
-            }
-        });
+        Your account was deleted on ${new Date().toUTCString()}. Your personal data has been anonymized.
+        Messages and ratings you posted remain visible under "Deleted User".
 
-        await tx.notification.deleteMany({ where: { user_id: user.id }});
+        If you did not request this, contact the team immediately.
 
-        await tx.refreshToken.deleteMany({ where: { user_id: user.id } });
-
-        await tx.event.updateMany({ 
-            where: {
-                creator_id: user.id,
-                OR: [
-                    { status: 'open' },
-                    { status: 'locked' }
-                ]
-            },
-            data: {
-                status: 'cancelled'
-            }
-        });
-    });
-    clearTokenCookie(req, res);
-    await deleteRefreshTokenRow(req.signedCookies.refreshToken, prisma);
-    
+        Campus Events`
+    );
     res.status(202).json({
         status: "success",
         message: "Account has been deleted successfully",
@@ -113,6 +82,16 @@ const exportController = catchAsync(async function(req, res) {
     if (!data)
         throw new AppError('user not found', 404);
 
+    await sendMail(
+        data.email,
+        'Your data export',
+        `Hello ${data.display_name},\n\nYour personal data export is attached as a JSON file.\n\nIf you did not request this, change your password right away.`,
+        {
+            filename: 'my-data.json',
+            content: JSON.stringify(GdprExport(data), null, 2),
+            contentType: 'application/json',
+        }
+    );
     res.status(200).json({
         data: GdprExport(data)
     });

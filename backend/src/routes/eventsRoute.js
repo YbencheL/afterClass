@@ -189,6 +189,18 @@ router.get(
 );
 
 router.get(
+    '/me/created',
+    requireAuth,
+    getCreatedEventsController
+);
+
+router.get(
+    '/me/joined',
+    requireAuth,
+    getJoinedEventsController
+);
+
+router.get(
     '/:id',
     requireAuth,
     [

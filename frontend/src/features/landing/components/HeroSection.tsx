@@ -1,7 +1,9 @@
 import { Link } from 'react-router'
 import heroImage from '../../../assets/landing/hero.jpg'
+import { useAuth } from '../../auth/hooks/useAuth'
 
 export default function HeroSection() {
+  const { status } = useAuth()
   return (
     <section
       id="home"
@@ -29,9 +31,13 @@ export default function HeroSection() {
           alt="University students enjoying time together"
           className="hero-photo mt-8 w-full max-w-[800px] rounded-[26px] border-[3px] border-white object-cover sm:w-[64%]"
         />
-        <Link to="/explore" className="-mt-0.5 rounded-b-[34px] bg-white/55 p-2 pt-3">
+        <Link
+          to={status === 'authenticated' ? '/explore' : '/register'}
+          className="-mt-0.5 rounded-b-[34px] bg-white/55 p-2 pt-3"
+        >
           <span className="block rounded-full bg-[#9586e3] px-8 py-3.5 text-base text-white transition-colors hover:bg-[#7d6bd1]">
-            Get started now
+            {/* Get started now */}
+            {status === 'authenticated' ? 'Explore events' : 'Get started now'}
           </span>
         </Link>
       </div>

@@ -36,7 +36,7 @@ const registerController = catchAsync(async function (req, res) {
                 username: Data.username,
                 email: Data.email,
                 password_hash: hashedPassword,
-                display_name: generatedUserName(),
+                display_name: Data.display_name || generatedUserName(),
                 created_at: clock()
             },
             select: {

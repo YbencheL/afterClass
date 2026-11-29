@@ -1,0 +1,50 @@
+import { Upload } from 'lucide-react'
+import type { LoginResponse } from '../../auth/types/auth.types'
+
+export default function ProfilePicture({ user }: { user: LoginResponse }) {
+  const name = user.display_name || user.username
+
+  return (
+    <section
+      aria-labelledby="profile-picture-title"
+      className="flex flex-wrap items-center gap-x-6 gap-y-4 border-b border-[#d0d0d0] pb-5"
+    >
+      <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-[#ece9f8] bg-[#e0daf2] text-4xl text-[#59555f] sm:size-36 xl:size-[158px]">
+        {user.avatar_url ? (
+          <img src={user.avatar_url} alt={name} className="size-full object-cover" />
+        ) : (
+          <span aria-hidden="true">{name?.charAt(0).toUpperCase() || 'U'}</span>
+        )}
+      </div>
+
+      <div className="min-w-0">
+        <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h3 id="profile-picture-title" className="text-lg xl:text-xl">
+            Personal picture
+          </h3>
+          {/* {user.display_name && (
+            <span className="break-all text-sm text-[#606060]">{user.display_name}</span>
+          )} */}
+        </div>
+        <div className="flex flex-wrap gap-2 sm:gap-4">
+          <button
+            type="button"
+            disabled
+            className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-[#e0daf2] px-4 text-[#606060] xl:px-6 xl:text-xl"
+          >
+            <Upload size={22} aria-hidden="true" />
+            Replace image
+          </button>
+          <button
+            type="button"
+            disabled
+            className="min-h-12 rounded-xl bg-[#e7e7e7] px-4 text-[#606060] xl:px-6 xl:text-xl"
+          >
+            Remove
+          </button>
+        </div>
+        <p className="mt-2 text-sm text-[#606060] xl:text-base">JPG, PNG or WEBP, up to 2 MB</p>
+      </div>
+    </section>
+  )
+}

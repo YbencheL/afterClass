@@ -1,0 +1,76 @@
+import type { LoginResponse } from '../../auth/types/auth.types'
+
+const inputClass =
+  'block h-14 w-full min-w-0 rounded-xl border border-[#d0d0d0] px-4 text-base xl:px-5 xl:text-2xl'
+
+export default function GeneralInfoForm({
+  user,
+  username,
+  bio,
+  onBioChange,
+  onUsernameChange,
+  displayName,
+  onDisplayNameChange,
+}: {
+  user: LoginResponse
+  username: string
+  bio: string
+  onBioChange: (value: string) => void
+  onUsernameChange: (value: string) => void
+  displayName: string
+  onDisplayNameChange: (value: string) => void
+}) {
+  return (
+    <section aria-labelledby="profile-info-title" className="border-b border-[#d0d0d0] pb-7">
+      <h3
+        id="profile-info-title"
+        className="mb-5 text-xl underline underline-offset-2 xl:mb-7 xl:text-[22px]"
+      >
+        General info
+      </h3>
+      <div className="grid gap-x-6 gap-y-6 sm:grid-cols-[minmax(0,0.58fr)_minmax(0,1fr)]">
+        <label className="min-w-0">
+          <span className="mb-1.5 block px-2 text-base xl:text-xl">Username</span>
+          <input
+            type="text"
+            value={username}
+            onChange={(event) => onUsernameChange(event.target.value)}
+            className={`${inputClass} bg-white`}
+          />
+        </label>
+        <label className="min-w-0">
+          <span className="mb-1.5 block px-2 text-base xl:text-xl">Email</span>
+          <input
+            type="email"
+            value={user.email ?? ''}
+            readOnly
+            className={`${inputClass} bg-[#f0f0f0] text-[#606060]`}
+          />
+        </label>
+        <label className="sm:col-span-2">
+          <span className="mb-1.5 block px-2 text-base xl:text-xl">Display name</span>
+          <input
+            type="text"
+            value={displayName}
+            onChange={(event) => onDisplayNameChange(event.target.value)}
+            minLength={2}
+            maxLength={100}
+            required
+            className={`${inputClass} bg-white`}
+          />
+        </label>
+        <label className="sm:col-span-2">
+          <span className="mb-1.5 block px-2 text-base xl:text-xl">Biography</span>
+          <textarea
+            value={bio}
+            onChange={(event) => onBioChange(event.target.value)}
+            placeholder="Type something..."
+            maxLength={500}
+            rows={2}
+            className="block min-h-[92px] w-full resize-none rounded-xl border border-[#d0d0d0] bg-white px-4 py-3 text-base placeholder:text-[#777] xl:text-xl"
+          />
+        </label>
+      </div>
+    </section>
+  )
+}

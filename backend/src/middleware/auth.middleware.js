@@ -30,12 +30,23 @@ async function requireAuth(req, res, next) {
     }
 }
 
+async function requireAdmin(req, res, next) {
+    try {
+        req.user = await getUserFromToken(req.signedCookies.accessToken);
+        if (req.user.role !== 'admin') {
+            throw new AppError('unauthorized', 403, codes.FORBIDDEN);
+        }
+        next();
+    } catch (error) {
+        next(error);
+    }
+}
+
 async function getUserFromCookieHeader(rawCookieHeader) {
     const cookies = parseCookie(rawCookieHeader || '');
     const accessToken = cookieParser.signedCookie(cookies.accessToken, process.env.COOKIE_SECRET);
     return getUserFromToken(accessToken);
 }
-
 
 // Authenticate a WebSocket connection and identify its login session
 export async function getWebSocketSessionFromCookieHeader(rawCookieHeader) {
@@ -93,4 +104,8 @@ export async function getWebSocketSessionFromCookieHeader(rawCookieHeader) {
     };
 }
 
-export { requireAuth, getUserFromCookieHeader };
+export { 
+    requireAuth,
+    getUserFromCookieHeader,
+    requireAdmin
+};
