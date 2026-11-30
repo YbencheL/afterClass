@@ -40,7 +40,6 @@ const deleteController = catchAsync(async function(req, res) {
         await twoFaRateLimiter.delete(user.id);
     }
 
-    // until khona ygad delete avatar function
     const avatarUrl = user.avatar_url;
     
     await deleteUser(user.id, avatarUrl, req, res);

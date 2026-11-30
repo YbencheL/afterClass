@@ -7,7 +7,10 @@ import clock from '../utils/clock.js';
 import AppError from '../utils/AppError.js';
 import { GdprDeletedUserData } from '../dto/gdprfunctionsDto.js';
 import { clearTokenCookie } from './jwtService.js';
-import { deleteRefreshTokenRow } from './authService.js';
+import { cancelEvent } from './eventService.js';
+import { withdrawn } from './applicationService.js';
+import { deleteByUrl } from './uploadService.js';
+import { closeUserSockets } from '../realtime/connectionRegistry.js';
 
 export const SafeUser = function(user) {
     return {
@@ -36,7 +39,7 @@ export const PublicUser = function(user) {
 }
 
 export const setAvatarUrl = async function(userId, url) {
-        await prisma.user.update({
+    await prisma.user.update({
         where: {
             id: userId
         },
@@ -46,53 +49,54 @@ export const setAvatarUrl = async function(userId, url) {
     });
 }
 
-export const deleteUser = async function(userId, avatarUrl, req, res) {
+export const deleteUser = async function (userId, avatarUrl, req, res) {
     await runTransaction(async (tx) => {
-        await lockRow(tx, 'users', userId);
-        const fresh = await tx.user.findUnique({
-            where: { id: userId },
-            select: { deleted_at: true },
-        });
-        if (!fresh || fresh.deleted_at)
-            throw new AppError('User not found', 404);
-        if (fresh.role === 'ADMIN')
-            throw new AppError('You cannot delete an admin user', 400);
-        await tx.user.update({
-            where: {id: userId },
-            data: GdprDeletedUserData(generatedNumbers(), clock())
-        });
+    await lockRow(tx, 'users', userId);
 
-        await tx.friendship.deleteMany({
-            where: {
-                OR: [
-                    { user_id: userId },
-                    { friend_id: userId }
-                ]
-            }
-        });
-
-        await tx.notification.deleteMany({ where: { user_id: userId }});
-
-        await tx.refreshToken.deleteMany({ where: { user_id: userId } });
-
-        await tx.event.updateMany({ 
-            where: {
-                creator_id: userId,
-                OR: [
-                    { status: 'open' },
-                    { status: 'locked' }
-                ]
-            },
-            data: {
-                status: 'cancelled'
-            }
-        });
+    const fresh = await tx.user.findUnique({
+        where: { id: userId },
+        select: { deleted_at: true, role: true },
     });
-    if (req.user.id === userId) {
-        clearTokenCookie(req, res);
-        await deleteRefreshTokenRow(req.signedCookies.refreshToken, prisma);
-    }
-}
+    if (!fresh || fresh.deleted_at) throw new AppError('User not found', 404);
+    if (fresh.role === 'ADMIN') throw new AppError('You cannot delete an admin user', 400);
+
+    const now = clock();
+
+    const event = await tx.event.findFirst({
+        where: {
+        creator_id: userId,
+        status: { in: ['open', 'locked'] },
+        ends_at: { gt: now },
+        },
+        select: { id: true },
+    });
+    if (event) await cancelEvent(tx, event.id, userId);
+
+    const application = await tx.application.findFirst({
+        where: {
+        applicant_id: userId,
+        status: { in: ['pending', 'accepted'] },
+        event: { ends_at: { gt: now } },
+        },
+        select: { event_id: true },
+    });
+    if (application) await withdrawn(tx, application.event_id, userId);
+
+    await tx.user.update({
+        where: { id: userId },
+        data: GdprDeletedUserData(generatedNumbers(), clock()),
+    });
+    await tx.friendship.deleteMany({
+        where: { OR: [{ user_id: userId }, { friend_id: userId }] },
+    });
+    await tx.notification.deleteMany({ where: { user_id: userId } });
+    await tx.refreshToken.deleteMany({ where: { user_id: userId } });
+    });
+
+    await deleteByUrl(avatarUrl);
+    closeUserSockets(userId);
+    if (req.user.id === userId) clearTokenCookie(req, res);
+};
 
 export const passwordRateLimiter = new RateLimiterMemory({
   points: 5,        

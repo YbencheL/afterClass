@@ -7,6 +7,7 @@ import prisma from './../db.js';
 import {PublicUser} from './../services/userService.js';
 import codes from './../utils/errorCodes.js';
 import { invited } from '../services/notifService.js';
+import { isOnline } from '../realtime/connectionRegistry.js';
 
 const addFriendController = catchAsync(async function(req, res) {
     if (req.user.id === req.params.userId)
@@ -74,7 +75,7 @@ const friendsController = catchAsync(async function(req, res) {
         }
     });
 
-    const myFriends = friends.map(row => ({...PublicUser(row.friend), is_online: false}));
+    const myFriends = friends.map(row => ({...PublicUser(row.friend), is_online: isOnline(req.user.id)}));
 
     res.status(200).json({
         status: 'success',
