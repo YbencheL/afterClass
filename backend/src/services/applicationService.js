@@ -123,16 +123,6 @@ export async function applyToEvent(eventId, userId) {
             update: {}
         });
 
-        await tx.message.create({
-            data: {
-                room: {
-                    connect: {event_id: eventId}
-                },
-                type: 'system',
-                content: 'A user applied to join the event .'
-            }
-        });
-
         const notification = await notifyApplied(tx, eventId, event.creator_id);
 
         return {
@@ -144,7 +134,7 @@ export async function applyToEvent(eventId, userId) {
                 created_at: application.created_at
             },
             notification: notification,
-            notification_user_id: event.creator_id
+            notification_user_id: event.creator_id,
         };
     });
 }
