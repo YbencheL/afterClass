@@ -18,7 +18,8 @@ const codes = Object.freeze({
     FORBIDDEN: "FORBIDDEN", 
     NOT_FOUND: "NOT_FOUND", 
     CONFLICT: "CONFLICT",
-    INTERNAL: "INTERNAL"
+    INTERNAL: "INTERNAL",
+    RATE_LIMITED: "RATE_LIMITED"
 });
 
 export default codes;
