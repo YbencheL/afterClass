@@ -1,0 +1,183 @@
+import { useEffect, useState } from 'react'
+import { Bell } from 'lucide-react'
+import {
+  getUnreadCount,
+  listNotifications,
+  markNotificationAsRead,
+  markAllNotificationsAsRead,
+} from '../api/notifications.api'
+import type { Notification } from '../types/notification.types'
+import NotificationsDropdown from './NotificationsDropdown'
+import { useNavigate } from 'react-router'
+
+export default function NotificationBell() {
+  const [unreadCount, setUnreadCount] = useState('0')
+  const [isOpen, setIsOpen] = useState(false)
+  const [notifications, setNotifications] = useState<Notification[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [isMarkingRead, setIsMarkingRead] = useState(false)
+  const [actionError, setActionError] = useState('')
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadUnreadCount() {
+      try {
+        const count = await getUnreadCount(controller.signal)
+
+        if (!controller.signal.aborted) {
+          setUnreadCount(count)
+        }
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          console.error('Failed to load unread count:', err)
+        }
+      }
+    }
+
+    loadUnreadCount()
+
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
+    if (!isOpen) return
+
+    const controller = new AbortController()
+
+    async function loadNotifications() {
+      try {
+        const [data, count] = await Promise.all([
+          listNotifications(controller.signal),
+          getUnreadCount(controller.signal),
+        ])
+
+        if (!controller.signal.aborted) {
+          setNotifications(data)
+          setUnreadCount(count)
+        }
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setError(err instanceof Error ? err.message : 'Failed to load notifications.')
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    loadNotifications()
+
+    return () => controller.abort()
+  }, [isOpen])
+
+  function handleToggle() {
+    if (!isOpen) {
+      setIsLoading(true)
+      setError('')
+    }
+
+    setIsOpen(!isOpen)
+  }
+
+  async function handleMarkAsRead(notification: Notification) {
+    if (notification.is_read || isMarkingRead) return
+
+    setIsMarkingRead(true)
+    setActionError('')
+
+    try {
+      await markNotificationAsRead(notification.id)
+
+      setNotifications((previous) =>
+        previous.map((item) => (item.id === notification.id ? { ...item, is_read: true } : item)),
+      )
+
+      setUnreadCount(await getUnreadCount())
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to update notification.')
+    } finally {
+      setIsMarkingRead(false)
+    }
+  }
+
+  async function handleMarkAllAsRead() {
+    if (unreadCount === '0' || isMarkingRead) return
+
+    setIsMarkingRead(true)
+    setActionError('')
+
+    try {
+      await markAllNotificationsAsRead()
+
+      setNotifications((previous) =>
+        previous.map((item) => ({
+          ...item,
+          is_read: true,
+        })),
+      )
+
+      setUnreadCount(await getUnreadCount())
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : 'Failed to mark all notifications as read.',
+      )
+    } finally {
+      setIsMarkingRead(false)
+    }
+  }
+
+  async function handleNotificationClick(notification: Notification) {
+    if (isMarkingRead) return
+
+    if (!notification.is_read) {
+      await handleMarkAsRead(notification)
+    }
+
+    setIsOpen(false)
+
+    navigate(`/events/${notification.event_id}`)
+  }
+
+  return (
+    <div className="relative">
+      <button
+        onClick={handleToggle}
+        aria-expanded={isOpen}
+        type="button"
+        aria-label={`Notifications (${unreadCount} unread)`}
+        className="relative grid size-11 shrink-0 cursor-pointer
+        place-items-center rounded-full bg-[#e3dcf7]
+        text-[#29282b] transition-colors hover:bg-[#dcd3f1]"
+      >
+        <Bell size={21} />
+
+        {unreadCount !== '0' && (
+          <span
+            className="absolute -right-1 -top-1 flex h-5
+          min-w-5 items-center justify-center rounded-full
+          border-2 border-white bg-[#D66D7C]
+          px-1 text-[10px] font-medium text-white"
+          >
+            {unreadCount}
+          </span>
+        )}
+      </button>
+      {isOpen && (
+        <NotificationsDropdown
+          notifications={notifications}
+          isLoading={isLoading}
+          error={error}
+          unreadCount={unreadCount}
+          isMarkingRead={isMarkingRead}
+          actionError={actionError}
+          onNotificationClick={handleNotificationClick}
+          onMarkAllAsRead={handleMarkAllAsRead}
+        />
+      )}
+    </div>
+  )
+}

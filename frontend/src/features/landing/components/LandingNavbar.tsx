@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Menu, X, Bell, UsersRound } from 'lucide-react'
+import { Menu, X, UsersRound } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '../../auth/hooks/useAuth'
+import NotificationBell from '../../notifications/components/NotificationBell'
 
 type LandingNavbarProps = {
   onOpenProfile: () => void
@@ -124,13 +125,7 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
                 </button>
 
                 {/* Notifications - visual placeholder */}
-                <span
-                  title="Notifications coming soon"
-                  aria-label="Notifications coming soon"
-                  className="cursor-pointer grid size-11 shrink-0 place-items-center rounded-full bg-[#e3dcf7] text-[#29282b]"
-                >
-                  <Bell size={21} />
-                </span>
+                <NotificationBell key={user.id} />
               </div>
             ) : (
               <>

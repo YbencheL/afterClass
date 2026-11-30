@@ -13,6 +13,7 @@ import {
   kickApplication,
   cancelEvent,
   withdrawApplication,
+  applyToEvent,
 } from '../api/events.api'
 import EventParticipantsPanel from '../components/EventParticipantsPanel'
 import { ApiError } from '../../../shared/api/ApiError'
@@ -49,6 +50,8 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
   const [friendsError, setFriendsError] = useState('')
   const [now, setNow] = useState(() => Date.now())
   const [addingFriendId, setAddingFriendId] = useState<string | null>(null)
+  const [isApplying, setIsApplying] = useState(false)
+  const [applyError, setApplyError] = useState('')
   const { user } = useAuth()
   const currentUserId = user?.id
 
@@ -82,6 +85,14 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
   const canCancelRequest = !isCreator && isEventActive && event?.my_application_status === 'pending'
 
   const canLeaveEvent = !isCreator && isEventActive && event?.my_application_status === 'accepted'
+
+  const canApply =
+    event !== null &&
+    !isCreator &&
+    isEventActive &&
+    event.status === 'open' &&
+    new Date(event.starts_at).getTime() > now &&
+    (event.my_application_status === null || event.my_application_status === 'withdrawn')
 
   const canInviteFriends =
     event !== null &&
@@ -361,6 +372,27 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
     }
   }
 
+  async function handleApply() {
+    if (!event || !canApply || isApplying) return
+
+    setIsApplying(true)
+    setApplyError('')
+
+    try {
+      await applyToEvent(event.id)
+
+      refreshEventData()
+    } catch (err) {
+      setApplyError(err instanceof Error ? err.message : 'Failed to send your application.')
+
+      if (err instanceof ApiError && err.statusCode === 409) {
+        refreshEventData()
+      }
+    } finally {
+      setIsApplying(false)
+    }
+  }
+
   return (
     <main className="mx-auto max-w-[1440px] px-2 pb-2 mt-2">
       <div
@@ -403,8 +435,15 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
                 onWithdrawApplication={handleWithdrawApplication}
                 canInviteFriends={canInviteFriends}
                 onInviteFriends={() => setIsInviteModalOpen(true)}
+                canApply={canApply}
+                isApplying={isApplying}
+                onApply={handleApply}
               />
-
+              {applyError && (
+                <p role="alert" className="px-4 text-sm text-red-500">
+                  {applyError}
+                </p>
+              )}
               <div
                 className="grid grid-cols-1 items-start gap-4
                 xl:min-h-0 xl:flex-1 xl:grid-cols-2 xl:items-stretch"
