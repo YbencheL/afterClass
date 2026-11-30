@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
-import { listFriends, removeFriend } from '../api/friends.api'
+import { listFriends, removeFriend, addFriend } from '../api/friends.api'
 import type { Friend } from '../types/friend.types'
-import { UserRound, LoaderCircle, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
+import '../../landing/landing.css'
+import FriendsHeader from '../components/FriendsHeader'
+import FriendsList from '../components/FriendsList'
+import FindFriends from '../components/FindFriends'
+import { useAuth } from '../../auth/hooks/useAuth'
 
 export default function FriendsPage() {
   const [friends, setFriends] = useState<Friend[]>([])
@@ -10,6 +15,8 @@ export default function FriendsPage() {
   const [removingFriendId, setRemovingFriendId] = useState<string | null>(null)
   const [actionError, setActionError] = useState('')
   const [search, setSearch] = useState('')
+  const [activeTab, setActiveTab] = useState<'list' | 'find'>('list')
+  const { user } = useAuth()
 
   useEffect(() => {
     const controller = new AbortController()
@@ -60,6 +67,11 @@ export default function FriendsPage() {
     }
   }
 
+  async function handleAddFriend(userId: string) {
+    await addFriend(userId)
+    setFriends(await listFriends())
+  }
+
   const searchTerm = search.trim().toLowerCase()
 
   const filteredFriends = friends.filter(
@@ -69,80 +81,65 @@ export default function FriendsPage() {
   )
 
   return (
-    <main className="mx-auto max-w-[1440px] px-4 pt-24">
-      <h1 className="text-2xl">Friend zone ({friends.length})</h1>
+    <main className="mx-auto max-w-[1440px] px-2 pb-2 mt-2">
       <div
-        className="my-5 flex max-w-sm items-center gap-3
-  rounded-full border border-[#E0D9EE] bg-white px-5 py-3"
+        className="relative isolate flex h-[98dvh] flex-col
+        overflow-hidden rounded-4xl border border-[#e0d9ee]
+        bg-[#edeaf8] pt-24 pb-2 px-2"
       >
-        <Search size={20} className="text-[#9281C4]" />
+        <div className="hero-rings" aria-hidden="true" />
 
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search friends..."
-          className="w-full bg-transparent outline-none"
-        />
-      </div>
-      {actionError && (
-        <p role="alert" className="my-3 text-sm text-red-500">
-          {actionError}
-        </p>
-      )}
-      {isLoading ? (
-        <div className="flex justify-center py-16">
-          <LoaderCircle size={32} className="animate-spin text-[#9281C4]" />
-        </div>
-      ) : error ? (
-        <p className="py-10 text-center text-red-500">{error}</p>
-      ) : friends.length === 0 ? (
-        <p className="py-10 text-center text-[#777777]">You don't have any friends yet.</p>
-      ) : filteredFriends.length === 0 ? (
-        <p className="py-10 text-center text-[#777777]">No friends match your search.</p>
-      ) : (
-        <div className="mt-6 flex flex-col gap-3">
-          {filteredFriends.map((friend) => (
-            <div
-              key={friend.id}
-              className="flex items-center gap-4
-              rounded-2xl bg-[#F6F4FB] p-4"
-            >
-              {friend.avatar_url ? (
-                <img
-                  src={friend.avatar_url}
-                  alt={friend.display_name}
-                  className="size-14 rounded-full object-cover"
-                />
-              ) : (
-                <div
-                  className="flex size-14 items-center
-                justify-center rounded-full bg-[#E8E3F5]"
-                >
-                  <UserRound size={24} className="text-[#81719F]" />
-                </div>
-              )}
+        <div
+          className="mx-auto flex min-h-0 w-full max-w-[900px]
+          flex-1 flex-col overflow-hidden rounded-4xl
+          border-4 border-white bg-[#eeebf8] p-3 sm:p-5"
+        >
+          <FriendsHeader
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            friendsCount={friends.length}
+          />
 
-              <div>
-                <p>{friend.display_name}</p>
-                <p className="text-sm text-[#777777]">@{friend.username}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleRemoveFriend(friend)}
-                disabled={removingFriendId !== null}
-                className="ml-auto cursor-pointer rounded-xl
-                border border-[#F5B9C0] bg-[#FDF1F1]
-                px-5 py-3 text-[#585858]
-                transition-colors hover:bg-[#FBE5E7]
-                disabled:cursor-not-allowed disabled:opacity-50"
+          {activeTab === 'list' ? (
+            <>
+              <div
+                className="my-5 flex shrink-0 items-center gap-3
+            rounded-full border border-[#E0D9EE] bg-white px-5 py-3"
               >
-                {removingFriendId === friend.id ? 'Removing...' : 'Remove'}
-              </button>
-            </div>
-          ))}
+                <Search size={20} className="text-[#9281C4]" />
+
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search friends..."
+                  className="w-full bg-transparent outline-none"
+                />
+              </div>
+              {actionError && (
+                <p role="alert" className="my-3 text-sm text-red-500">
+                  {actionError}
+                </p>
+              )}
+              <FriendsList
+                friends={friends}
+                filteredFriends={filteredFriends}
+                isLoading={isLoading}
+                error={error}
+                removingFriendId={removingFriendId}
+                onRemoveFriend={handleRemoveFriend}
+              />
+            </>
+          ) : (
+            <FindFriends
+              friends={friends}
+              currentUserId={user?.id}
+              isFriendsReady={!isLoading && !error}
+              onAddFriend={handleAddFriend}
+            />
+          )}
         </div>
-      )}
+      </div>
     </main>
   )
 }

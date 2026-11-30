@@ -3,6 +3,7 @@ import EventDetailsCard from '../components/EventDetailsCard'
 import { useParams } from 'react-router'
 import { useState, useEffect } from 'react'
 import { LoaderCircle, AlertCircle } from 'lucide-react'
+import InviteFriendsModal from '../components/InviteFriendsModal'
 import type { EventDetails, EventApplication } from '../types/event.types'
 import {
   getEventDetails,
@@ -22,12 +23,14 @@ import { useAuth } from '../../auth/hooks/useAuth'
 
 export default function EventDetailsPage() {
   const { eventId } = useParams<{ eventId: string }>()
+
   // Remount the component when the event ID changes to prevent
   // pending API actions from affecting another event's state.
   return <EventDetailsContent key={eventId} eventId={eventId} />
 }
 
 function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
+  const [isInviteModalOpen, setIsInviteModalOpen] = useState(false)
   const [result, setResult] = useState<{
     eventId: string
     event: EventDetails | null
@@ -79,6 +82,22 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
   const canCancelRequest = !isCreator && isEventActive && event?.my_application_status === 'pending'
 
   const canLeaveEvent = !isCreator && isEventActive && event?.my_application_status === 'accepted'
+
+  const canInviteFriends =
+    event !== null &&
+    event.status === 'open' &&
+    new Date(event.starts_at).getTime() > now &&
+    (isCreator ||
+      event.my_application_status === 'accepted' ||
+      event.my_application_status === 'pending')
+
+  const invitableFriends = event
+    ? friends.filter(
+        (friend) =>
+          friend.id !== event.creator.id &&
+          !event.accepted_members.some((member) => member.id === friend.id),
+      )
+    : []
 
   const currentApplications = applicationsResult?.eventId === eventId ? applicationsResult : null
 
@@ -382,6 +401,8 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
                 canLeaveEvent={canLeaveEvent}
                 isWithdrawing={isWithdrawing}
                 onWithdrawApplication={handleWithdrawApplication}
+                canInviteFriends={canInviteFriends}
+                onInviteFriends={() => setIsInviteModalOpen(true)}
               />
 
               <div
@@ -423,6 +444,17 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
           ) : null}
         </div>
       </div>
+      {eventId && (
+        <InviteFriendsModal
+          isOpen={isInviteModalOpen}
+          onClose={() => setIsInviteModalOpen(false)}
+          eventId={eventId}
+          friends={invitableFriends}
+          isFriendsLoading={isFriendsLoading}
+          friendsError={friendsError}
+          canInvite={canInviteFriends}
+        />
+      )}
     </main>
   )
 }

@@ -13,6 +13,8 @@ type EventDetailsHeaderProps = {
   canLeaveEvent: boolean
   isWithdrawing: boolean
   onWithdrawApplication: () => Promise<void>
+  canInviteFriends: boolean
+  onInviteFriends: () => void
 }
 
 export default function EventDetailsHeader({
@@ -26,6 +28,8 @@ export default function EventDetailsHeader({
   canLeaveEvent,
   isWithdrawing,
   onWithdrawApplication,
+  canInviteFriends,
+  onInviteFriends,
 }: EventDetailsHeaderProps) {
   const navigate = useNavigate()
 
@@ -101,8 +105,8 @@ export default function EventDetailsHeader({
           </button>
         )}
 
-        {(isCreator || applicationStatus === 'accepted' || applicationStatus === 'pending') && (
-          <button type="button" className={actionButtonStyle}>
+        {canInviteFriends && (
+          <button type="button" onClick={onInviteFriends} className={actionButtonStyle}>
             Invite friend
           </button>
         )}
