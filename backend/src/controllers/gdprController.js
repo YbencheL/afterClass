@@ -19,8 +19,6 @@ const deleteController = catchAsync(async function(req, res) {
     {
         if (Data.email && Data.email !== user.email)
             throw new AppError('email is incorrect', 400);
-        if (!Data.username || Data.username !== user.username)
-            throw new AppError('username is incorrect', 400);
         if (!Data.password)
             throw new AppError('password is required', 400);
         await passwordFailLimit(user.id);

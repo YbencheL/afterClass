@@ -7,6 +7,10 @@ import validate from '../middleware/validate.middleware.js';
 const router = express.Router();
 
 const deleteRules = [
+    body('email')
+        .isString().withMessage('Only a string is valid').bail()
+        .isEmail().withMessage('Invalid email format')
+        .normalizeEmail(),
     body('password')
         .optional()
         .isString()
