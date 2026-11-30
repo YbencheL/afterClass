@@ -248,121 +248,124 @@ export async function getEventById(eventId, userId) {
     return mapEventDetail(event, userId, myApplication);
 }
 
+export async function cancelEventInTransaction(tx, eventId, userId) {
+    await lockRow(tx, 'events', eventId);
+
+    const event = await tx.event.findUnique({
+        where: {
+            id: eventId
+        },
+        include: {
+            room: {
+                select: {
+                    id: true
+                }
+            }
+        }
+    });
+
+    if (!event) {
+        throw new AppError('Event not found', 404, codes.NOT_FOUND);
+    }
+
+    //only the creator can cancel
+    if (event.creator_id !== userId){
+        throw new AppError('Only the creator can cancel this event', 403, codes.NOT_CREATOR );
+    }
+
+    const now = clock();
+
+    //cannot cancel an already cancelled or finished event
+    if (event.status === 'cancelled' || event.status === 'passed'
+        || event.ends_at <= now ) {
+            throw new AppError('Event cannot be cancelled', 409, codes.EVENT_NOT_OPEN);
+    }
+        
+    //find applications who will lose access
+    const applications = await tx.application.findMany({
+        where: {
+            event_id: eventId,
+            status: {
+                in: ['pending', 'accepted']
+            }
+        },
+        select: {
+            applicant_id: true,
+            status: true
+        }
+    });
+
+    //only accepted applicants had access to the chat room
+    const removedMemberIds = applications.filter(application => application.status === 'accepted')
+        .map(application => application.applicant_id);
+
+    // cancel event
+    await tx.event.update({
+        where: {
+            id: eventId
+        },
+        data: {
+            status: 'cancelled'
+        }
+    });
+
+    //reject all active applications
+    await tx.application.updateMany({
+        where: {
+            event_id: eventId,
+            status: {
+                in: ['pending', 'accepted']
+            }
+        },
+        data: {
+            status: 'rejected'
+        }
+    });
+
+    const systemMessages = [];
+    // Add a system message to the chat room
+    if (event.room) {
+        const message = await tx.message.create({
+             data: {
+                room: {
+                    connect: {
+                        event_id: eventId
+                        }
+                    },
+                    type: 'system',
+                    content: 'This event was cancelled by its creator.'
+                }
+        });
+        systemMessages.push(message);
+    }
+
+    //save notifications for affected applications
+    const notifications = [];
+
+    for (const appliaction of applications) {
+        const notification = await notifyCancelled(tx, eventId, appliaction.applicant_id);
+        notifications.push({
+            user_id: appliaction.applicant_id,
+            notification: notification
+        })
+    }
+
+    return {
+        id: event.id,
+        status: 'cancelled',
+        rejected_applications: applications.length,
+
+        room_id: event.room?.id ?? null,
+        system_messages: systemMessages,
+        removed_member_ids: removedMemberIds,
+
+        notifications: notifications
+    };
+}
+
 export async function cancelEvent(eventId, userId) {
     return await runTransaction(async (tx) => {
-        await lockRow(tx, 'events', eventId);
-
-        const event = await tx.event.findUnique({
-            where: {
-                id: eventId
-            },
-            include: {
-                room: {
-                    select: {
-                        id: true
-                    }
-                }
-            }
-        });
-
-        if (!event) {
-            throw new AppError('Event not found', 404, codes.NOT_FOUND);
-        }
-
-        //only the creator can cancel
-        if (event.creator_id !== userId){
-            throw new AppError('Only the creator can cancel this event', 403, codes.NOT_CREATOR );
-        }
-
-        const now = clock();
-
-        //cannot cancel an already cancelled or finished event
-        if (event.status === 'cancelled' || event.status === 'passed'
-            || event.ends_at <= now ) {
-                throw new AppError('Event cannot be cancelled', 409, codes.EVENT_NOT_OPEN);
-            }
-        
-        //find applications who will lose access
-
-        const applications = await tx.application.findMany({
-            where: {
-                event_id: eventId,
-                status: {
-                    in: ['pending', 'accepted']
-                }
-            },
-            select: {
-                applicant_id: true,
-                status: true
-            }
-        });
-
-        //only accepted applicants had access to the chat room
-        const removedMemberIds = applications.filter(application => application.status === 'accepted')
-            .map(application => application.applicant_id);
-
-        // cancel event
-        await tx.event.update({
-            where: {
-                id: eventId
-            },
-            data: {
-                status: 'cancelled'
-            }
-        });
-
-        //reject all active applications
-        await tx.application.updateMany({
-            where: {
-                event_id: eventId,
-                status: {
-                    in: ['pending', 'accepted']
-                }
-            },
-            data: {
-                status: 'rejected'
-            }
-        });
-
-        const systemMessages = [];
-        // Add a system message to the chat room
-        if (event.room) {
-            const message = await tx.message.create({
-                 data: {
-                    room: {
-                        connect: {
-                            event_id: eventId
-                            }
-                        },
-                        type: 'system',
-                        content: 'This event was cancelled by its creator.'
-                    }
-            });
-            systemMessages.push(message);
-        }
-
-        //save notifications for affected applications
-        const notifications = [];
-
-        for (const appliaction of applications) {
-            const notification = await notifyCancelled(tx, eventId, appliaction.applicant_id);
-            notifications.push({
-                user_id: appliaction.applicant_id,
-                notification: notification
-            })
-        }
-
-        return {
-            id: event.id,
-            status: 'cancelled',
-            rejected_applications: applications.length,
-
-            room_id: event.room?.id ?? null,
-            system_messages: systemMessages,
-            removed_member_ids: removedMemberIds,
-
-            notifications: notifications
-        };
+        return await cancelEventInTransaction(tx, eventId, userId);
     });
 }
 

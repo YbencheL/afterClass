@@ -14,7 +14,7 @@ export function detectImageType(buffer) {
     // JPEG signature: FF D8 FF
     if (buffer.length >= 3 && buffer[0] === 0xff &&
         buffer[1] === 0xd8 && buffer[2] === 0xff ) {
-            return {extension: 'jpg', mine: 'image/jpeg'};
+            return {extension: 'jpg', mime: 'image/jpeg'};
     }
 
     // GIF images start with GIF87a or GIF89a
@@ -22,14 +22,14 @@ export function detectImageType(buffer) {
         const signature = buffer.toString('ascii', 0, 6);
 
         if (signature === 'GIF87a' || signature === 'GIF89a') {
-            return {extension: 'gif', mine: 'image/gif'};
+            return {extension: 'gif', mime: 'image/gif'};
         }
     }
 
     // WebP files contain RIFF at the start and WEBP at byte 8.
     if (buffer.length >= 18 && buffer.toString('ascii', 0, 4) === 'RIFF'
         && buffer.toString('ascii', 8, 12) === 'WEBP') {
-            return {extension: 'webp', mine: 'image/webp'};
+            return {extension: 'webp', mime: 'image/webp'};
     }
 
     return null;
