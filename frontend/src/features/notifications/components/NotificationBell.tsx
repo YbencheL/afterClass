@@ -143,7 +143,7 @@ export default function NotificationBell() {
   }
 
   return (
-    <div className="relative">
+    <div className="static md:relative">
       <button
         onClick={handleToggle}
         aria-expanded={isOpen}
