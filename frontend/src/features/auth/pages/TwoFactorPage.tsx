@@ -31,10 +31,6 @@ export default function TwoFactorPage() {
       ? requestedPage
       : '/explore'
 
-  if (!pendingToken) {
-    return <Navigate to="/login" replace />
-  }
-
   useEffect(() => {
     if (urlToken) {
       navigate('/2fa', {
@@ -46,6 +42,10 @@ export default function TwoFactorPage() {
       })
     }
   }, [urlToken, navigate, state?.from])
+
+  if (!pendingToken) {
+    return <Navigate to="/login" replace />
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

@@ -2,18 +2,21 @@ import catchAsync from "../utils/catchAsync.js";
 import { applyToEvent, withdrawApplication,
     acceptApplication, rejectApplication, 
     kickApplication, listEventApplications } from "../services/applicationService.js";
-import { application } from "express";
+import { publishSystemMessage, publishMemberRemoved,
+    publishNotification, publishNotifications
+ } from "../realtime/publisher.js";
+
 
 export const applyToEventController = catchAsync(async (req, res) => {
-    const application = await applyToEvent(
-        req.params.id,
-        req.user.id
-    );
+    const result = await applyToEvent(req.params.id, req.user.id);
+
+    // the transaction has committed , Notify the event creator only
+    publishNotification(result.notification_user_id, result.notification);
 
     res.status(201).json({
         status: 'success',
         data: {
-            application: application
+            application: result.application
         }
     });
 });
@@ -23,6 +26,15 @@ export const withdrawApplicationController = catchAsync(async (req, res) => {
         req.params.id,
         req.user.id
     );
+
+    await publishSystemMessage(result.system_messages);
+
+    // inform the user if they lose room access
+    if (result.member_removed) {
+        publishMemberRemoved(result.member_removed);
+    }
+
+    publishNotifications(result.notifications);
 
     res.status(200).json({
         status: 'success',
@@ -40,6 +52,12 @@ export const acceptApplicationController = catchAsync(async (req, res) => {
         req.user.id
     );
 
+    // the transaction has finished successfully 
+    // broadcast the exact system messages saved in PostgreSQL
+    await publishSystemMessage(result.system_messages);
+
+    publishNotifications(result.notifications);
+
     res.status(200).json({
         status: 'success',
         message: 'Application accepted successfully',
@@ -51,13 +69,17 @@ export const acceptApplicationController = catchAsync(async (req, res) => {
 });
 
 export const rejectApplicationController = catchAsync(async (req, res) => {
-    const application = await rejectApplication(req.params.id, req.user.id);
+    const result = await rejectApplication(req.params.id, req.user.id);
+
+    await publishSystemMessage(result.system_messages);
+
+    publishNotifications(result.notifications);
 
     res.status(200).json({
         status: 'success',
         message: 'Application rejected successfully',
         data: {
-            application: application
+            application: result.application
         }
     });
 });
@@ -65,6 +87,13 @@ export const rejectApplicationController = catchAsync(async (req, res) => {
 export const kickApplicationController = catchAsync( async (req, res) => {
     const  result = await kickApplication(req.params.id, req.user.id);
     
+    await publishSystemMessage(result.system_messages);
+
+    // inform the kicked user to remaining room members
+    publishMemberRemoved(result.member_removed);
+
+    publishNotifications(result.notifications);
+
     res.status(200).json({
         status: 'success',
         message: 'participant kicked successfully',

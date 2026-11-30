@@ -1,9 +1,10 @@
+import prisma from '../db.js';
 import { runTransaction, lockRow } from '../utils/transaction.js';
 import clock from '../utils/clock.js';
 import AppError from '../utils/AppError.js';
 import codes from '../utils/errorCodes.js';
 import { mapCreatedEvent , mapListEvent, mapEventDetail } from './eventMapper.js';
-import { cancelled as notifyCancelled, rejected } from './notifService.js';
+import { cancelled as notifyCancelled} from './notifService.js';
 
 
 export async function createEvent(userId, data) {
@@ -96,17 +97,14 @@ export async function createEvent(userId, data) {
     return mapCreatedEvent(event);
 }
 
-import prisma from '../db.js';
-
 export async function getEvents(page = 1, limit = 10, filters = {}) {
-    const now = new Date();
     const skip = (page - 1) * limit;
 
     const where = {
-        status: 'open',
-        starts_at: {
-            gt: now
-        }      
+        status: filters.free_slots === 'true'
+            ? 'open' : {in: ['open', 'locked']},
+
+        starts_at: {gt: clock()}
     };
     if (filters.category){
         where.category = filters.category;
@@ -161,8 +159,11 @@ export async function getEvents(page = 1, limit = 10, filters = {}) {
                         }
                     }
                 }
+            },
+            ratings: {
+                select: {score: true}
             }
-        },
+        }
     });
 
     const total = await prisma.event.count({
@@ -221,6 +222,9 @@ export async function getEventById(eventId, userId) {
                         }
                     }
                 }
+            },
+            ratings: {
+                select: {score: true}
             }
         }
     });
@@ -288,9 +292,14 @@ export async function cancelEvent(eventId, userId) {
                 }
             },
             select: {
-                applicant_id: true
+                applicant_id: true,
+                status: true
             }
         });
+
+        //only accepted applicants had access to the chat room
+        const removedMemberIds = applications.filter(application => application.status === 'accepted')
+            .map(application => application.applicant_id);
 
         // cancel event
         await tx.event.update({
@@ -315,9 +324,10 @@ export async function cancelEvent(eventId, userId) {
             }
         });
 
+        const systemMessages = [];
         // Add a system message to the chat room
         if (event.room) {
-            await tx.message.create({
+            const message = await tx.message.create({
                  data: {
                     room: {
                         connect: {
@@ -328,21 +338,108 @@ export async function cancelEvent(eventId, userId) {
                         content: 'This event was cancelled by its creator.'
                     }
             });
-}
+            systemMessages.push(message);
+        }
 
         //save notifications for affected applications
+        const notifications = [];
+
         for (const appliaction of applications) {
-            await notifyCancelled(
-                tx,
-                eventId,
-                appliaction.applicant_id
-            );
+            const notification = await notifyCancelled(tx, eventId, appliaction.applicant_id);
+            notifications.push({
+                user_id: appliaction.applicant_id,
+                notification: notification
+            })
         }
 
         return {
             id: event.id,
             status: 'cancelled',
-            rejected_applications: applications.length
+            rejected_applications: applications.length,
+
+            room_id: event.room?.id ?? null,
+            system_messages: systemMessages,
+            removed_member_ids: removedMemberIds,
+
+            notifications: notifications
         };
     });
+}
+
+export async function getMyEventsByRole(userId, role) {
+    const isCreator = role === 'creator';
+
+    const where = isCreator
+        ? {creator_id: userId}
+        : {
+            applications: {
+                some: { applicant_id: userId}
+            }
+        };
+
+    const events = await prisma.event.findMany({
+        where: where,
+        orderBy: [
+            { created_at: 'desc'},
+            { id: 'asc'}
+        ],
+
+        include: {
+            creator: {
+                select: {
+                    id: true,
+                    username: true,
+                    display_name: true,
+                    avatar_url: true,
+                    bio: true,
+                    created_at: true
+                }
+            },
+
+            applications: isCreator
+                ? {
+                    where: { status: 'pending'},
+                    select: {id: true}
+                }
+                : {
+                    where: {applicant_id: userId},
+                    select: {status: true}
+                },
+
+            _count: {
+                select: {
+                    applications: {
+                        where: {status: 'accepted'}
+                    }
+                }
+            },
+            ratings: {
+                select: {score: true}
+            }
+        }
+    });
+
+    const now = clock();
+
+    return events.map(event => {
+        const state = event.status === 'cancelled'
+            ? 'cancelled'
+            : event.ends_at <= now
+                ? 'passed'
+                : event.status;
+        
+        const result = {
+            ...mapListEvent(event),
+            state, 
+            role: isCreator ? 'creator' : 'applicant'
+        };
+
+        if (isCreator) {
+            result.pending_count = event.applications.length;
+        } else {
+            result.my_application_status = event.applications[0]?.status ?? null;
+        }
+
+        return result;
+    })
 }
