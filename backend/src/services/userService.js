@@ -7,7 +7,7 @@ import clock from '../utils/clock.js';
 import AppError from '../utils/AppError.js';
 import { GdprDeletedUserData } from '../dto/gdprfunctionsDto.js';
 import { clearTokenCookie } from './jwtService.js';
-import { cancelEvent } from './eventService.js';
+import { cancelEventInTransaction } from './eventService.js';
 import { withdrawn } from './applicationService.js';
 import { deleteByUrl } from './uploadService.js';
 import { closeUserSockets } from '../realtime/connectionRegistry.js';
@@ -70,7 +70,7 @@ export const deleteUser = async function (userId, avatarUrl, req, res) {
         },
         select: { id: true },
     });
-    if (event) await cancelEvent(tx, event.id, userId);
+    if (event) await cancelEventInTransaction(tx, event.id, userId);
 
     const application = await tx.application.findFirst({
         where: {
