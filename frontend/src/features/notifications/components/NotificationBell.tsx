@@ -9,6 +9,7 @@ import {
 import type { Notification } from '../types/notification.types'
 import NotificationsDropdown from './NotificationsDropdown'
 import { useNavigate } from 'react-router'
+import { useWebSocket } from '../../../shared/realtime/useWebSocket'
 
 export default function NotificationBell() {
   const [unreadCount, setUnreadCount] = useState('0')
@@ -19,6 +20,8 @@ export default function NotificationBell() {
   const [isMarkingRead, setIsMarkingRead] = useState(false)
   const [actionError, setActionError] = useState('')
   const navigate = useNavigate()
+  const { subscribe, isConnected } = useWebSocket()
+  const [refreshVersion, setRefreshVersion] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -40,7 +43,7 @@ export default function NotificationBell() {
     loadUnreadCount()
 
     return () => controller.abort()
-  }, [])
+  }, [isOpen, refreshVersion, isConnected])
 
   useEffect(() => {
     if (!isOpen) return
@@ -57,6 +60,7 @@ export default function NotificationBell() {
         if (!controller.signal.aborted) {
           setNotifications(data)
           setUnreadCount(count)
+          setError('')
         }
       } catch (err) {
         if (!controller.signal.aborted) {
@@ -72,7 +76,7 @@ export default function NotificationBell() {
     loadNotifications()
 
     return () => controller.abort()
-  }, [isOpen])
+  }, [isOpen, refreshVersion, isConnected])
 
   function handleToggle() {
     if (!isOpen) {
@@ -142,6 +146,17 @@ export default function NotificationBell() {
     navigate(`/events/${notification.event_id}`)
   }
 
+  useEffect(() => {
+    const unsubscribe = subscribe((message) => {
+      if (message.event === 'notification.new') {
+        console.log('New notification received', message)
+
+        setRefreshVersion((previous) => previous + 1)
+      }
+    })
+
+    return unsubscribe
+  }, [subscribe])
   return (
     <div className="static md:relative">
       <button
