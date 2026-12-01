@@ -58,7 +58,7 @@ export const deleteUser = async function (userId, avatarUrl, req, res) {
         select: { deleted_at: true, role: true },
     });
     if (!fresh || fresh.deleted_at) throw new AppError('User not found', 404);
-    if (fresh.role === 'ADMIN') throw new AppError('You cannot delete an admin user', 400);
+    if (fresh.role === 'admin') throw new AppError('You cannot delete an admin user', 400);
 
     const now = clock();
 
