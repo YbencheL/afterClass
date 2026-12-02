@@ -1,0 +1,54 @@
+import type { Notification, NotificationType } from '../types/notification.types'
+
+type NotificationItemProps = {
+  notification: Notification
+  isMarkingRead: boolean
+  onNotificationClick: (notification: Notification) => Promise<void>
+}
+
+const notificationMessages: Record<NotificationType, string> = {
+  applied: 'Someone requested to join your event.',
+  withdrawn: 'Someone withdrew their participation request.',
+  accepted: 'Your participation request was accepted.',
+  rejected: 'Your participation request was rejected.',
+  locked: 'The event has been locked.',
+  cancelled: 'The event has been cancelled.',
+  edited: 'The event details have been updated.',
+  kicked: 'You have been removed from the event.',
+  invited: 'You have been invited to join an event.',
+}
+
+export default function NotificationItem({
+  notification,
+  isMarkingRead,
+  onNotificationClick,
+}: NotificationItemProps) {
+  return (
+    <button
+      type="button"
+      onClick={() => onNotificationClick(notification)}
+      disabled={isMarkingRead}
+      className={`flex w-full shrink-0 cursor-pointer items-start
+        gap-3 rounded-2xl p-3 text-left transition-colors
+        disabled:cursor-default ${
+          notification.is_read ? 'bg-white' : 'bg-[#E8E3F5] hover:bg-[#DED7EF]'
+        }`}
+    >
+      <div className="min-w-0 flex-1">
+        <p className="font-medium text-[#333333]">{notification.title}</p>
+
+        <p className="mt-1 text-sm text-[#585858]">{notificationMessages[notification.type]}</p>
+
+        <p className="mt-2 text-xs text-[#969696]">
+          {new Date(notification.created_at).toLocaleString()}
+        </p>
+      </div>
+      {!notification.is_read && (
+        <span
+          className="mt-2 size-2 shrink-0
+          rounded-full bg-[#9281C4]"
+        />
+      )}
+    </button>
+  )
+}

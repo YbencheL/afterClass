@@ -3,6 +3,7 @@ import EventDetailsCard from '../components/EventDetailsCard'
 import { useParams } from 'react-router'
 import { useState, useEffect } from 'react'
 import { LoaderCircle, AlertCircle } from 'lucide-react'
+import InviteFriendsModal from '../components/InviteFriendsModal'
 import type { EventDetails, EventApplication } from '../types/event.types'
 import {
   getEventDetails,
@@ -12,6 +13,7 @@ import {
   kickApplication,
   cancelEvent,
   withdrawApplication,
+  applyToEvent,
 } from '../api/events.api'
 import EventParticipantsPanel from '../components/EventParticipantsPanel'
 import { ApiError } from '../../../shared/api/ApiError'
@@ -22,12 +24,14 @@ import { useAuth } from '../../auth/hooks/useAuth'
 
 export default function EventDetailsPage() {
   const { eventId } = useParams<{ eventId: string }>()
+
   // Remount the component when the event ID changes to prevent
   // pending API actions from affecting another event's state.
   return <EventDetailsContent key={eventId} eventId={eventId} />
 }
 
 function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
+  const [isInviteModalOpen, setIsInviteModalOpen] = useState(false)
   const [result, setResult] = useState<{
     eventId: string
     event: EventDetails | null
@@ -46,6 +50,8 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
   const [friendsError, setFriendsError] = useState('')
   const [now, setNow] = useState(() => Date.now())
   const [addingFriendId, setAddingFriendId] = useState<string | null>(null)
+  const [isApplying, setIsApplying] = useState(false)
+  const [applyError, setApplyError] = useState('')
   const { user } = useAuth()
   const currentUserId = user?.id
 
@@ -79,6 +85,30 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
   const canCancelRequest = !isCreator && isEventActive && event?.my_application_status === 'pending'
 
   const canLeaveEvent = !isCreator && isEventActive && event?.my_application_status === 'accepted'
+
+  const canApply =
+    event !== null &&
+    !isCreator &&
+    isEventActive &&
+    event.status === 'open' &&
+    new Date(event.starts_at).getTime() > now &&
+    (event.my_application_status === null || event.my_application_status === 'withdrawn')
+
+  const canInviteFriends =
+    event !== null &&
+    event.status === 'open' &&
+    new Date(event.starts_at).getTime() > now &&
+    (isCreator ||
+      event.my_application_status === 'accepted' ||
+      event.my_application_status === 'pending')
+
+  const invitableFriends = event
+    ? friends.filter(
+        (friend) =>
+          friend.id !== event.creator.id &&
+          !event.accepted_members.some((member) => member.id === friend.id),
+      )
+    : []
 
   const currentApplications = applicationsResult?.eventId === eventId ? applicationsResult : null
 
@@ -342,6 +372,27 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
     }
   }
 
+  async function handleApply() {
+    if (!event || !canApply || isApplying) return
+
+    setIsApplying(true)
+    setApplyError('')
+
+    try {
+      await applyToEvent(event.id)
+
+      refreshEventData()
+    } catch (err) {
+      setApplyError(err instanceof Error ? err.message : 'Failed to send your application.')
+
+      if (err instanceof ApiError && err.statusCode === 409) {
+        refreshEventData()
+      }
+    } finally {
+      setIsApplying(false)
+    }
+  }
+
   return (
     <main className="mx-auto max-w-[1440px] px-2 pb-2 mt-2">
       <div
@@ -382,8 +433,17 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
                 canLeaveEvent={canLeaveEvent}
                 isWithdrawing={isWithdrawing}
                 onWithdrawApplication={handleWithdrawApplication}
+                canInviteFriends={canInviteFriends}
+                onInviteFriends={() => setIsInviteModalOpen(true)}
+                canApply={canApply}
+                isApplying={isApplying}
+                onApply={handleApply}
               />
-
+              {applyError && (
+                <p role="alert" className="px-4 text-sm text-red-500">
+                  {applyError}
+                </p>
+              )}
               <div
                 className="grid grid-cols-1 items-start gap-4
                 xl:min-h-0 xl:flex-1 xl:grid-cols-2 xl:items-stretch"
@@ -423,6 +483,17 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
           ) : null}
         </div>
       </div>
+      {eventId && (
+        <InviteFriendsModal
+          isOpen={isInviteModalOpen}
+          onClose={() => setIsInviteModalOpen(false)}
+          eventId={eventId}
+          friends={invitableFriends}
+          isFriendsLoading={isFriendsLoading}
+          friendsError={friendsError}
+          canInvite={canInviteFriends}
+        />
+      )}
     </main>
   )
 }

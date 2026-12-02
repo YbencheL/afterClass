@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Menu, X, Bell, UsersRound } from 'lucide-react'
+import { Menu, X, UsersRound } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '../../auth/hooks/useAuth'
+import NotificationBell from '../../notifications/components/NotificationBell'
 
 type LandingNavbarProps = {
   onOpenProfile: () => void
@@ -26,14 +27,17 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
     <header className="landing-nav relative z-20">
       <nav
         aria-label="Main navigation"
-        className="flex min-h-12 flex-wrap items-center justify-between gap-3 rounded-[32px] border-2 border-[#E5E1ED] bg-white shadow-xl px-5 py-2 md:px-7"
+        className="flex min-h-12 flex-wrap items-center
+        justify-between gap-2 rounded-[32px]
+        border-2 border-[#E5E1ED] bg-white
+        px-3 py-2 shadow-xl sm:gap-3 sm:px-5 xl:px-7"
       >
         <Link to="/" className="brand brand-font text-lg">
           afterClass
         </Link>
         <button
           type="button"
-          className="grid size-10 place-items-center rounded-full hover:bg-violet-100 md:hidden"
+          className="order-3 grid size-10 shrink-0 place-items-center rounded-full hover:bg-violet-100 xl:hidden"
           aria-label={isOpen ? 'Close navigation' : 'Open navigation'}
           aria-expanded={isOpen}
           aria-controls="landing-navigation"
@@ -43,9 +47,9 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
         </button>
         <div
           id="landing-navigation"
-          className={`${isOpen ? 'flex' : 'hidden'} w-full flex-col gap-4 pb-3 md:contents`}
+          className={`${isOpen ? 'flex' : 'hidden'} order-last w-full flex-col gap-4 pb-3 xl:contents`}
         >
-          <div className="flex flex-col gap-2 md:absolute md:left-1/2 md:-translate-x-1/2 md:flex-row md:gap-5">
+          <div className="flex flex-col gap-2 xl:absolute xl:left-1/2 xl:-translate-x-1/2 xl:flex-row xl:gap-5">
             {status === 'loading' ? null : isAuthenticated ? (
               <>
                 <Link
@@ -61,6 +65,13 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
                   onClick={() => setIsOpen(false)}
                 >
                   My events
+                </Link>
+                <Link
+                  to="/friends"
+                  className={`${linkClass(pathname === '/friends')} xl:hidden`}
+                  onClick={() => setIsOpen(false)}
+                >
+                  Friend zone
                 </Link>
               </>
             ) : (
@@ -88,71 +99,76 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
             )}
           </div>
 
-          <div className="flex items-center justify-center gap-1 text-sm">
-            {status === 'loading' ? null : isAuthenticated && user ? (
-              <div className="flex items-center gap-3">
-                <Link
-                  to={'/friends'}
-                  className="items-center gap-2 rounded-full border-4 border-[#e9e3f8] bg-white px-2 py-1 flex"
-                >
-                  <div className="flex -space-x-2">
-                    <span className="grid size-8 place-items-center rounded-full border-2 border-white bg-[#d7c9f2]">
-                      <UsersRound size={16} />
-                    </span>
-                    <span className="grid size-8 place-items-center rounded-full border-2 border-white bg-[#b3c5f0]">
-                      <UsersRound size={16} />
-                    </span>
-                  </div>
+          {/* Register and Login - guests only */}
+          {status !== 'loading' && !isAuthenticated && (
+            <div className="flex items-center justify-center gap-1 text-sm">
+              <Link
+                to="/register"
+                onClick={() => setIsOpen(false)}
+                className={linkClass(pathname === '/register')}
+              >
+                Register
+              </Link>
 
-                  <span className="px-2 text-sm font-medium">Friend zone</span>
-                </Link>
+              <Link
+                to="/login"
+                onClick={() => setIsOpen(false)}
+                className={linkClass(pathname === '/login')}
+              >
+                Login
+              </Link>
+            </div>
+          )}
+        </div>
 
-                <button
-                  type="button"
-                  onClick={onOpenProfile}
-                  aria-label="Open my profile"
-                  aria-haspopup="dialog"
-                  className="cursor-pointer grid size-11 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-[#e9e3f8] bg-[#dcd4f0]"
-                >
-                  {user.avatar_url ? (
-                    <img src={user.avatar_url} alt="" className="size-full object-cover" />
-                  ) : (
-                    <span className="text-lg font-medium text-[#59555f]">
-                      {user.display_name?.charAt(0).toUpperCase() || 'U'}
-                    </span>
-                  )}
-                </button>
+        {/* Authenticated user controls */}
+        {isAuthenticated && user && (
+          <div
+            className="order-2 ml-auto flex shrink-0
+            items-center gap-2 sm:gap-3"
+          >
+            {/* Friend zone - desktop only */}
+            <Link
+              to="/friends"
+              className="hidden items-center gap-2 rounded-full
+                border-4 border-[#e9e3f8] bg-white px-2 py-1 xl:flex"
+            >
+              <div className="flex -space-x-2">
+                <span className="grid size-8 place-items-center rounded-full border-2 border-white bg-[#d7c9f2]">
+                  <UsersRound size={16} />
+                </span>
 
-                {/* Notifications - visual placeholder */}
-                <span
-                  title="Notifications coming soon"
-                  aria-label="Notifications coming soon"
-                  className="cursor-pointer grid size-11 shrink-0 place-items-center rounded-full bg-[#e3dcf7] text-[#29282b]"
-                >
-                  <Bell size={21} />
+                <span className="grid size-8 place-items-center rounded-full border-2 border-white bg-[#b3c5f0]">
+                  <UsersRound size={16} />
                 </span>
               </div>
-            ) : (
-              <>
-                <Link
-                  to="/register"
-                  onClick={() => setIsOpen(false)}
-                  className={linkClass(pathname === '/register')}
-                >
-                  Register
-                </Link>
 
-                <Link
-                  to="/login"
-                  onClick={() => setIsOpen(false)}
-                  className={linkClass(pathname === '/login')}
-                >
-                  Login
-                </Link>
-              </>
-            )}
+              <span className="px-2 text-sm font-medium">Friend zone</span>
+            </Link>
+
+            {/* Profile button */}
+            <button
+              type="button"
+              onClick={onOpenProfile}
+              aria-label="Open my profile"
+              aria-haspopup="dialog"
+              className="cursor-pointer grid size-11 shrink-0
+                place-items-center overflow-hidden rounded-full
+                border-4 border-[#e9e3f8] bg-[#dcd4f0]"
+            >
+              {user.avatar_url ? (
+                <img src={user.avatar_url} alt="" className="size-full object-cover" />
+              ) : (
+                <span className="text-lg font-medium text-[#59555f]">
+                  {user.display_name?.charAt(0).toUpperCase() || 'U'}
+                </span>
+              )}
+            </button>
+
+            {/* Notifications */}
+            <NotificationBell key={user.id} />
           </div>
-        </div>
+        )}
       </nav>
     </header>
   )

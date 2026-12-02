@@ -2,6 +2,7 @@ import { CalendarDays, MapPin, UsersRound } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import type { Event } from '../types/event.types'
 import { categoryImages } from '../utils/categoryImages'
+import { Link } from 'react-router'
 
 type EventCardProps = {
   event: Event
@@ -75,7 +76,8 @@ export default function EventCard({
     (joinStatus && statusColors[joinStatus]) || 'bg-[#d5c5ef] text-[#442477] border-[#b8a0df]'
 
   return (
-    <article
+    <Link
+      to={`/events/${event.id}`}
       className="
     relative flex w-full min-w-0 flex-col
     rounded-3xl border border-white/70
@@ -198,6 +200,6 @@ export default function EventCard({
           </p>
         )}
       </div>
-    </article>
+    </Link>
   )
 }
