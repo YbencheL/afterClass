@@ -76,8 +76,7 @@ export default function EventCard({
     (joinStatus && statusColors[joinStatus]) || 'bg-[#d5c5ef] text-[#442477] border-[#b8a0df]'
 
   return (
-    <Link
-      to={`/events/${event.id}`}
+    <main
       className="
     relative flex w-full min-w-0 flex-col
     rounded-3xl border border-white/70
@@ -90,7 +89,10 @@ export default function EventCard({
     motion-reduce:hover:scale-100
   "
     >
-      <div className="relative aspect-[2.17/1] min-h-28 max-h-64 overflow-hidden rounded-[1.2rem] bg-linear-to-br from-[#eee8fa] via-[#ded6f2] to-[#d0daf7]">
+      <Link
+        to={`/events/${event.id}`}
+        className="relative aspect-[2.17/1] min-h-28 max-h-64 overflow-hidden rounded-[1.2rem] bg-linear-to-br from-[#eee8fa] via-[#ded6f2] to-[#d0daf7]"
+      >
         <CardImage
           key={event.cover_image_url}
           src={event.cover_image_url}
@@ -119,7 +121,7 @@ export default function EventCard({
             </span>
           </span>
         </div>
-      </div>
+      </Link>
       <div className="flex flex-1 flex-col px-3.5 pt-2.5 pb-7">
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 text-sm leading-snug text-zinc-600">
           <div className="flex items-start gap-1">
@@ -200,6 +202,6 @@ export default function EventCard({
           </p>
         )}
       </div>
-    </Link>
+    </main>
   )
 }
