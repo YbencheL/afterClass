@@ -7,6 +7,7 @@ import prisma from './../db.js';
 import {PublicUser} from './../services/userService.js';
 import codes from './../utils/errorCodes.js';
 import { invited } from '../services/notifService.js';
+import { isOnline } from '../realtime/connectionRegistry.js';
 
 const addFriendController = catchAsync(async function(req, res) {
     if (req.user.id === req.params.userId)
@@ -66,15 +67,26 @@ const friendsController = catchAsync(async function(req, res) {
         throw new AppError('user not found', 404);
     
     const friends = await prisma.friendship.findMany({
-        where: { 
-            user_id: req.user.id
-        },
+        where: { user_id: req.user.id },
         include: {
-            friend: true
-        }
+            friend: {
+                include: req.body.eventId ? {
+                    notifications: {
+                        where: { type: 'invited', event_id: req.body.eventId },
+                        select: { id: true },
+                        take: 1,
+                    },
+                }
+                : undefined,
+            },
+        },
     });
 
-    const myFriends = friends.map(row => ({...PublicUser(row.friend), is_online: false}));
+    const myFriends = friends.map(({ friend }) => ({
+        ...PublicUser(friend),
+        already_invited: req.body.eventId ? friend.notifications.length > 0 : false,
+        is_online: isOnline(req.user.id)
+    }));
 
     res.status(200).json({
         status: 'success',
@@ -132,7 +144,7 @@ const friendsInviteController = catchAsync(async function(req, res) {
         });
     }else
     {
-        res.status(200).json({
+        res.status(409).json({
             status: 'success',
             message: 'invite already sent'
         });

@@ -104,7 +104,7 @@ export async function postMessage(roomId, userId, content) {
     // Validate here because websockets will reuse this service
     if (typeof content !== 'string' || content.trim().length < 1 ||
         content.trim().length > 2000) {
-            throw new AppError('Message must conatain 1 to 2000 characters', 400, codes.VALIDATION_ERROR);
+            throw new AppError('Message must contain 1 to 2000 characters', 400, codes.VALIDATION_ERROR);
     }
 
     //find the event associated with this room .
@@ -232,8 +232,7 @@ export async function listRooms(userId) {
 
         const readOnly = room.event.status === 'cancelled' || room.event.status === 'passed' || isPast;
 
-        const state = room.event.status === 'cancelled' ? 'cancelled' : isPast ? 'past' : room.event.status;
-
+        const state = room.event.status === 'cancelled' ? 'cancelled' : isPast ? 'passed' : room.event.status;
         return {
             id: room.id,
             event_id: room.event_id,
@@ -243,6 +242,7 @@ export async function listRooms(userId) {
             },
             read_only: readOnly,
             unread_count: unreadCount,
+            last_read_message_id: lastReadId,
 
             last_message: lastMessage
                 ? {

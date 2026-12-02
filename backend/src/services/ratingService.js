@@ -5,59 +5,64 @@ import AppError from '../utils/AppError.js';
 import codes from '../utils/errorCodes.js';
 
 export async function createRating(eventId, userId, data) {
-    const event = await prisma.event.findUnique({
-        where: {id: eventId},
-        select: {
-            id: true,
-            creator_id: true,
-            status: true,
-            ends_at: true
-        }
-    });
-
-    if (!event || event.status === 'cancelled') {
-        throw new AppError('Event not found', 404, codes.NOT_FOUND);
-    }
-
-    const now = clock();
-
-    if (event.ends_at > now) {
-        throw new AppError('Event has not ended', 409, codes.EVENT_NOT_ENDED);
-    }
-
-    // 7 day accepted
-    if (!isRatingWindowOpen(event, now)) {
-        throw new AppError('Rating window is closed', 409, codes.RATING_WINDOW_CLOSED);
-    }
-
-    if (event.creator_id === userId) {
-        throw new AppError('Creator cannot rate their own event', 403, codes.FORBIDDEN);
-    }
-
-    const application = await prisma.application.findUnique({
-        where: {
-            event_id_applicant_id: {
-                event_id: eventId,
-                applicant_id: userId
-            }
-        },
-        select: {status: true}
-    });
-
-    if (application?.status !== 'accepted') {
-        throw new AppError('Only accepted participants can rate an event', 403, codes.FORBIDDEN);
-    }
-
     try {
-        //the database unique constraint prevents duplicate rating
-        // including when two requests arrive at the same time
-        const rating = await prisma.rating.create({
-            data: {
-                event_id: eventId,
-                rater_id: userId,
-                score: Number(data.score),
-                comment: data.comment ?? null
+        const rating = await runTransaction(async (tx) => {
+
+            // Lock this event to prevent cancellation during rating creation.
+            await lockRow(tx, 'events', eventId);
+
+            const event = await tx.event.findUnique({
+                where: {id: eventId},
+                select: {
+                    id: true,
+                    creator_id: true,
+                    status: true,
+                    ends_at: true
+                }
+            });
+
+            if (!event || event.status === 'cancelled') {
+                throw new AppError('Event not found', 404, codes.NOT_FOUND);
             }
+
+            const now = clock();
+
+            if (event.ends_at > now) {
+                throw new AppError('Event has not ended', 409, codes.EVENT_NOT_ENDED);
+            }
+
+            // Rating is allowed for 7 days after the event ends.
+            if (!isRatingWindowOpen(event, now)) {
+                throw new AppError('Rating window is closed', 409, codes.RATING_WINDOW_CLOSED);
+            }
+
+            if (event.creator_id === userId) {
+                throw new AppError('Creator cannot rate their own event', 403, codes.FORBIDDEN);
+            }
+
+            const application = await tx.application.findUnique({
+                where: {
+                    event_id_applicant_id: {
+                        event_id: eventId,
+                        applicant_id: userId
+                    }
+                },
+                select: {status: true}
+            });
+
+            if (application?.status !== 'accepted') {
+                throw new AppError('Only accepted participants can rate an event',403, codes.FORBIDDEN);
+            }
+
+            // The unique database constraint also prevents duplicate ratings.
+            return await tx.rating.create({
+                data: {
+                    event_id: eventId,
+                    rater_id: userId,
+                    score: Number(data.score),
+                    comment: data.comment ?? null
+                }
+            });
         });
 
         return {
@@ -72,7 +77,6 @@ export async function createRating(eventId, userId, data) {
         if (error.code === 'P2002') {
             throw new AppError('You already rated this event', 409, codes.CONFLICT);
         }
-
         throw error;
     }
 }
