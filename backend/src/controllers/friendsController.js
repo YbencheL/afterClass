@@ -8,6 +8,7 @@ import {PublicUser} from './../services/userService.js';
 import codes from './../utils/errorCodes.js';
 import { invited } from '../services/notifService.js';
 import { isOnline } from '../realtime/connectionRegistry.js';
+import { matchedData } from 'express-validator';
 
 const addFriendController = catchAsync(async function(req, res) {
     if (req.user.id === req.params.userId)
@@ -63,16 +64,25 @@ const DeleteFirendController = catchAsync(async function(req, res) {
 });
 
 const friendsController = catchAsync(async function(req, res) {
+    const { eventId } = matchedData(req, { locations: ['query'] });
     if (!req.user || req.user.deleted_at)
         throw new AppError('user not found', 404);
+
+    if (eventId) {
+        const event = await prisma.event.findUnique({
+            where: { id: eventId }
+        });
+        if (!event)
+            throw new AppError('event not found', 404);
+    }
     
     const friends = await prisma.friendship.findMany({
         where: { user_id: req.user.id },
         include: {
             friend: {
-                include: req.body.eventId ? {
+                include: eventId ? {
                     notifications: {
-                        where: { type: 'invited', event_id: req.body.eventId },
+                        where: { type: 'invited', event_id: eventId },
                         select: { id: true },
                         take: 1,
                     },
@@ -84,8 +94,8 @@ const friendsController = catchAsync(async function(req, res) {
 
     const myFriends = friends.map(({ friend }) => ({
         ...PublicUser(friend),
-        already_invited: req.body.eventId ? friend.notifications.length > 0 : false,
-        is_online: isOnline(req.user.id)
+        already_invited: eventId ? friend.notifications.length > 0 : false,
+        is_online: isOnline(friend.id)
     }));
 
     res.status(200).json({
@@ -95,8 +105,8 @@ const friendsController = catchAsync(async function(req, res) {
 });
 
 const friendsInviteController = catchAsync(async function(req, res) {
+    const { eventId } = matchedData(req, { locations: ['body'] });
     const friendId = req.params.userId;
-    const eventId = req.body.eventId;
     const userId = req.user.id;
 
     const notifVal = await runTransaction(async (tx) => {
