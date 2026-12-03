@@ -43,17 +43,25 @@ export default function GroupMembersPanel({ creator, members }: GroupMembersPane
               key={member.id}
               className="grid grid-cols-[48px_1fr_80px] items-center gap-3 rounded-2xl bg-[#ebe7ff] p-3"
             >
-              {member.avatar_url ? (
-                <img
-                  src={member.avatar_url}
-                  alt={member.display_name}
-                  className="size-12 rounded-full object-cover"
+              <div className="relative w-fit">
+                {member.avatar_url ? (
+                  <img
+                    src={member.avatar_url}
+                    alt={member.display_name}
+                    className="size-12 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="flex size-12 items-center justify-center rounded-full bg-[#ffffff]">
+                    {member.display_name.charAt(0).toUpperCase()}
+                  </div>
+                )}
+
+                <span
+                  className={`absolute bottom-0 right-0 size-3.5
+      rounded-full border-2 border-white ${member.is_online ? 'bg-green-500' : 'bg-gray-400'}`}
+                  title={member.is_online ? 'Online' : 'Offline'}
                 />
-              ) : (
-                <div className="flex size-12 items-center justify-center rounded-full bg-[#ffffff]">
-                  {member.display_name.charAt(0).toUpperCase()}
-                </div>
-              )}
+              </div>
 
               <p className="min-w-0 truncate font-medium">
                 {member.id === currentUserId ? 'You' : member.display_name}
