@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Search, X, UserRound, LoaderCircle } from 'lucide-react'
 import { inviteFriend } from '../../friends/api/friends.api'
 import type { Friend } from '../../friends/types/friend.types'
+import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 
 type InviteFriendsModalProps = {
   isOpen: boolean
@@ -138,7 +139,7 @@ export default function InviteFriendsModal({
                 >
                   {friend.avatar_url ? (
                     <img
-                      src={friend.avatar_url}
+                      src={resolveImageUrl(friend.avatar_url)}
                       alt={friend.display_name}
                       className="size-10 shrink-0 rounded-full
                 object-cover sm:size-14"

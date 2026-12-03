@@ -1,5 +1,6 @@
 import type { EventDetails } from '../../events/types/event.types'
 import { useAuth } from '../../auth/hooks/useAuth'
+import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 
 type GroupMembersPanelProps = {
   creator: EventDetails['creator']
@@ -46,7 +47,7 @@ export default function GroupMembersPanel({ creator, members }: GroupMembersPane
               <div className="relative w-fit">
                 {member.avatar_url ? (
                   <img
-                    src={member.avatar_url}
+                    src={resolveImageUrl(member.avatar_url)}
                     alt={member.display_name}
                     className="size-12 rounded-full object-cover"
                   />

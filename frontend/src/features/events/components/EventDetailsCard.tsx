@@ -135,7 +135,7 @@ export default function EventDetailsCard({
         <div className="flex items-center gap-3">
           {event.creator.avatar_url ? (
             <img
-              src={event.creator.avatar_url}
+              src={resolveImageUrl(event.creator.avatar_url)}
               alt={event.creator.display_name}
               className="size-12 shrink-0 sm:size-16 rounded-full object-cover"
             />

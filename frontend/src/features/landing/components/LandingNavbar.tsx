@@ -3,6 +3,7 @@ import { Menu, X, UsersRound } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '../../auth/hooks/useAuth'
 import NotificationBell from '../../notifications/components/NotificationBell'
+import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 
 type LandingNavbarProps = {
   onOpenProfile: () => void
@@ -157,7 +158,11 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
                 border-4 border-[#e9e3f8] bg-[#dcd4f0]"
             >
               {user.avatar_url ? (
-                <img src={user.avatar_url} alt="" className="size-full object-cover" />
+                <img
+                  src={resolveImageUrl(user.avatar_url)}
+                  alt=""
+                  className="size-full object-cover"
+                />
               ) : (
                 <span className="text-lg font-medium text-[#59555f]">
                   {user.display_name?.charAt(0).toUpperCase() || 'U'}

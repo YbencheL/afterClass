@@ -1,3 +1,4 @@
+import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import type { ChatMessage } from '../types/chat.types'
 
 type MessageItemProps = {
@@ -39,7 +40,7 @@ export default function MessageItem({ message, currentUserId, creatorId }: Messa
         {!isOwnMessage &&
           (sender?.avatar_url ? (
             <img
-              src={sender.avatar_url}
+              src={resolveImageUrl(sender.avatar_url)}
               alt={sender.display_name}
               className="size-8 rounded-full object-cover"
             />

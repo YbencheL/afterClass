@@ -1,3 +1,4 @@
+import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import type { Friend } from '../types/friend.types'
 import { UserRound, LoaderCircle } from 'lucide-react'
 
@@ -60,7 +61,7 @@ export default function FriendsList({
               <div className="relative w-fit">
                 {friend.avatar_url ? (
                   <img
-                    src={friend.avatar_url}
+                    src={resolveImageUrl(friend.avatar_url)}
                     alt={friend.display_name}
                     className="size-10 sm:size-14 rounded-full object-cover"
                   />

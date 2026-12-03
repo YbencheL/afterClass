@@ -5,6 +5,7 @@ import type { ChatMessage, UnreadSnapshot } from '../types/chat.types'
 import { getChatMessages, markChatAsRead, listChatRooms } from '../api/chat.api'
 import MessageList from './MessageList'
 import { useWebSocket } from '../../../shared/realtime/useWebSocket'
+import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 
 type ChatPanelProps = {
   creator: EventDetails['creator']
@@ -224,7 +225,7 @@ export default function ChatPanel({ creator, roomId }: ChatPanelProps) {
         <div className="ml-4 flex min-h-[96px] items-center gap-5 px-4 py-6">
           {creator.avatar_url ? (
             <img
-              src={creator.avatar_url}
+              src={resolveImageUrl(creator.avatar_url)}
               alt={creator.display_name}
               className="size-12 shrink-0 rounded-full object-cover"
             />

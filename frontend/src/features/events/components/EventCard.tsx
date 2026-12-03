@@ -155,7 +155,7 @@ export default function EventCard({
           <div className="flex min-w-0 items-center gap-2.5">
             <CardImage
               key={event.creator.avatar_url}
-              src={event.creator.avatar_url}
+              src={resolveImageUrl(event.creator.avatar_url) ?? null}
               className="size-10 shrink-0 rounded-full object-cover"
               fallback={
                 <span
