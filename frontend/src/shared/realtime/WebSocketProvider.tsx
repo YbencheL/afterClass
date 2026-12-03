@@ -10,6 +10,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
   const [isConnected, setIsConnected] = useState(false)
 
   const listeners = useRef(new Set<(message: WebSocketMessage) => void>())
+  const socketRef = useRef<WebSocket | null>(null)
 
   const subscribe = useCallback((listener: (message: WebSocketMessage) => void) => {
     listeners.current.add(listener)
@@ -19,10 +20,25 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const send = useCallback((message: WebSocketMessage): boolean => {
+    const socket = socketRef.current
+
+    if (!socket || socket.readyState !== WebSocket.OPEN) {
+      return false
+    }
+
+    try {
+      socket.send(JSON.stringify(message))
+      return true
+    } catch (error) {
+      console.error('Failed to send WebSocket message:', error)
+      return false
+    }
+  }, [])
+
   useEffect(() => {
     if (!userId) return
 
-    let socket: WebSocket | undefined
     let reconnectTimer: number | undefined
     let shouldReconnect = true
 
@@ -34,16 +50,14 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
       wsUrl.protocol = apiUrl.protocol === 'https:' ? 'wss:' : 'ws:'
 
       const connection = new WebSocket(wsUrl.toString())
-      socket = connection
+      socketRef.current = connection
 
       connection.onopen = () => {
         setIsConnected(true)
-        console.log('WebSocket connected')
       }
 
       connection.onclose = (event) => {
         setIsConnected(false)
-        console.log('WebSocket disconnected')
 
         if (shouldReconnect && event.code !== 1008) {
           reconnectTimer = window.setTimeout(connect, 3000)
@@ -73,6 +87,8 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
 
       window.clearTimeout(reconnectTimer)
 
+      const socket = socketRef.current
+
       if (socket) {
         socket.onopen = null
         socket.onclose = null
@@ -80,12 +96,14 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
         socket.close()
       }
 
+      socketRef.current = null
+
       setIsConnected(false)
     }
   }, [userId])
 
   return (
-    <WebSocketContext.Provider value={{ isConnected, subscribe }}>
+    <WebSocketContext.Provider value={{ isConnected, subscribe, send }}>
       {children}
     </WebSocketContext.Provider>
   )

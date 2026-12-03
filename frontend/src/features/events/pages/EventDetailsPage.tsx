@@ -438,6 +438,7 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
                 canApply={canApply}
                 isApplying={isApplying}
                 onApply={handleApply}
+                eventId={event.id}
               />
               {applyError && (
                 <p role="alert" className="px-4 text-sm text-red-500">

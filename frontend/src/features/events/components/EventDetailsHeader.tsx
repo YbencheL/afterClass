@@ -18,9 +18,11 @@ type EventDetailsHeaderProps = {
   canApply: boolean
   isApplying: boolean
   onApply: () => Promise<void>
+  eventId: string
 }
 
 export default function EventDetailsHeader({
+  eventId,
   isCreator,
   applicationStatus,
   canCancelEvent,
@@ -106,7 +108,11 @@ export default function EventDetailsHeader({
         )}
 
         {(isCreator || applicationStatus === 'accepted') && (
-          <button type="button" className={actionButtonStyle}>
+          <button
+            type="button"
+            className={actionButtonStyle}
+            onClick={() => navigate(`/events/${eventId}/chat`)}
+          >
             Group chat
           </button>
         )}
