@@ -8,6 +8,7 @@ import {PublicUser} from './../services/userService.js';
 import codes from './../utils/errorCodes.js';
 import { invited } from '../services/notifService.js';
 import { isOnline } from '../realtime/connectionRegistry.js';
+import { matchedData } from 'express-validator';
 
 const addFriendController = catchAsync(async function(req, res) {
     if (req.user.id === req.params.userId)
@@ -66,6 +67,14 @@ const friendsController = catchAsync(async function(req, res) {
     const { eventId } = matchedData(req, { locations: ['query'] });
     if (!req.user || req.user.deleted_at)
         throw new AppError('user not found', 404);
+
+    if (eventId) {
+        const event = await prisma.event.findUnique({
+            where: { id: eventId }
+        });
+        if (!event)
+            throw new AppError('event not found', 404);
+    }
     
     const friends = await prisma.friendship.findMany({
         where: { user_id: req.user.id },
