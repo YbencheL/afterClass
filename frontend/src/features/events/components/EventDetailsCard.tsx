@@ -1,6 +1,7 @@
 import { CalendarDays, MapPin, Users, UserRound } from 'lucide-react'
 import { categoryImages } from '../utils/categoryImages'
 import type { ApplicationStatus, EventDetails } from '../types/event.types'
+import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 
 type EventDetailsCardProps = {
   event: EventDetails
@@ -85,7 +86,11 @@ export default function EventDetailsCard({
     >
       <div className="relative shrink-0 overflow-hidden rounded-2xl">
         <img
-          src={event.cover_image_url || categoryImages[event.category] || categoryImages.other}
+          src={
+            resolveImageUrl(event.cover_image_url) ||
+            categoryImages[event.category] ||
+            categoryImages.other
+          }
           alt={event.title}
           className="aspect-video w-full object-cover rounded-2xl"
         />

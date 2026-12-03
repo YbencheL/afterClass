@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import type { Event } from '../types/event.types'
 import { categoryImages } from '../utils/categoryImages'
 import { Link } from 'react-router'
+import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 
 type EventCardProps = {
   event: Event
@@ -95,7 +96,7 @@ export default function EventCard({
       >
         <CardImage
           key={event.cover_image_url}
-          src={event.cover_image_url}
+          src={resolveImageUrl(event.cover_image_url) ?? null}
           className="absolute inset-0 size-full object-cover"
           fallback={
             <img

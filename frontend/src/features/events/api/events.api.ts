@@ -14,17 +14,6 @@ import type {
   EventApplicationsResponse,
 } from '../types/event.types'
 
-// async function fetchEventData<T>(path: string, errorMessage: string, options?: RequestInit) {
-//   const response = await apiFetch(path, options)
-
-//   if (!response.ok) {
-//     const error = await response.json().catch(() => null)
-//     throw new Error(error?.message || errorMessage)
-//   }
-
-//   return (await response.json()) as T
-// }
-
 async function fetchEventData<T>(path: string, errorMessage: string, options?: RequestInit) {
   const response = await apiFetch(path, options)
 
@@ -163,4 +152,22 @@ export async function withdrawApplication(eventId: string) {
     'Failed to withdraw your application.',
     { method: 'DELETE' },
   )
+}
+
+export async function uploadEventCover(eventId: string, file: File) {
+  const formData = new FormData()
+
+  formData.append('file', file)
+
+  const { data } = await fetchEventData<{
+    status: 'success'
+    data: {
+      cover_image_url: string
+    }
+  }>(`/uploads/events/${encodeURIComponent(eventId)}/cover`, 'Failed to upload event cover.', {
+    method: 'POST',
+    body: formData,
+  })
+
+  return data.cover_image_url
 }

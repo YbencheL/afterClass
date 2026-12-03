@@ -3,6 +3,7 @@ import { CalendarDays, ExternalLink, SearchX } from 'lucide-react'
 import type { MyEventsFilters, JoinedEvent, ApplicationStatus } from '../types/event.types'
 import { matchesDateFilter } from '../utils/eventDateFilter'
 import { Link } from 'react-router'
+import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 
 const statusStyles: Record<ApplicationStatus, string> = {
   pending: 'bg-[#FFF2CC] border-[#E9D18B] text-[#947322]',
@@ -103,7 +104,9 @@ export default function JoinedEvents({ filters, events }: JoinedEventsProps) {
               >
                 <img
                   src={
-                    event.cover_image_url || categoryImages[event.category] || categoryImages.other
+                    resolveImageUrl(event.cover_image_url) ||
+                    categoryImages[event.category] ||
+                    categoryImages.other
                   }
                   alt={event.title}
                   className="h-20 w-full rounded-lg object-cover"
