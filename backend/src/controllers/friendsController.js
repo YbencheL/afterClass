@@ -63,6 +63,7 @@ const DeleteFirendController = catchAsync(async function(req, res) {
 });
 
 const friendsController = catchAsync(async function(req, res) {
+    const { eventId } = matchedData(req, { locations: ['query'] });
     if (!req.user || req.user.deleted_at)
         throw new AppError('user not found', 404);
     
@@ -70,9 +71,9 @@ const friendsController = catchAsync(async function(req, res) {
         where: { user_id: req.user.id },
         include: {
             friend: {
-                include: req.body.eventId ? {
+                include: eventId ? {
                     notifications: {
-                        where: { type: 'invited', event_id: req.body.eventId },
+                        where: { type: 'invited', event_id: eventId },
                         select: { id: true },
                         take: 1,
                     },
@@ -84,8 +85,8 @@ const friendsController = catchAsync(async function(req, res) {
 
     const myFriends = friends.map(({ friend }) => ({
         ...PublicUser(friend),
-        already_invited: req.body.eventId ? friend.notifications.length > 0 : false,
-        is_online: isOnline(req.user.id)
+        already_invited: eventId ? friend.notifications.length > 0 : false,
+        is_online: isOnline(friend.id)
     }));
 
     res.status(200).json({

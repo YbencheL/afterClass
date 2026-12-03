@@ -7,29 +7,29 @@ import {
     friendsInviteController
 } from "../controllers/friendsController.js"
 import validate from "../middleware/validate.middleware.js";
-import { param, body } from "express-validator";
+import { body, param, query } from "express-validator";
 
 const router = express.Router();
 
 const friendsRule = [
     param('userId')
         .isUUID().withMessage('The friend id must be written as a UUID'),
-    body('eventId')
-        .isUUID().withMessage('The event id must be a UUID')
-        .optional()
-]
-
-const invitesRule = [
-    param('userId')
-        .isUUID().withMessage('The friend id must be written as a UUID'),
 ]
 
 const listRule = [
+    query('eventId')
+        .optional()
+        .isString().withMessage('The event id must be a string').bail()
+        .isUUID().withMessage('The event id must be a UUID'),
+];
+
+const inviteRule = [
+    param('userId')
+        .isUUID().withMessage('The friend id must be written as a UUID'),
     body('eventId')
-    .isString().withMessage('Only a string is valid').bail()
-    .notEmpty().withMessage('The event id is messing').bail()
-    .isUUID().withMessage('The event id must be a UUID')
-]
+        .isString().withMessage('The event id must be a string').bail()
+        .isUUID().withMessage('The event id must be a UUID'),
+];
 
 router.post('/:userId', requireAuth, friendsRule, validate, addFriendController);
 
@@ -37,6 +37,6 @@ router.delete('/:userId', requireAuth, friendsRule, validate, DeleteFirendContro
 
 router.get('/', requireAuth, listRule, validate, friendsController);
 
-router.post('/:userId/invite', requireAuth, invitesRule, validate, friendsInviteController);
+router.post('/:userId/invite', requireAuth, inviteRule, validate, friendsInviteController);
 
 export default router;
