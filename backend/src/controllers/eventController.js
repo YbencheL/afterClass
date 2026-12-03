@@ -4,6 +4,7 @@ import { createEvent , getEvents, getEventById, cancelEvent, getMyEventsByRole }
 import {publishSystemMessage, publishMemberRemoved, 
     publishNotifications
 } from '../realtime/publisher.js';
+import { isOnline } from '../realtime/connectionRegistry.js';
 
 export const createEventController = catchAsync(async (req, res) => {
     const data = matchedData(req, { location: ['body'] });
@@ -48,10 +49,15 @@ export const getEventsController = catchAsync(async(req, res) => {
 });
 
 export const getEventByIdController = catchAsync(async (req, res) => {
-    const event = await getEventById(
-        req.params.id,
-        req.user.id
-    );
+    const event = await getEventById(req.params.id, req.user.id);
+
+    // add online status to the event creator
+    event.creator.is_online = isOnline(event.creator.id);
+
+    //add online status to every accepted member
+    for (const member of event.accepted_members) {
+        member.is_online = isOnline(member.id);
+    }
 
     res.status(200).json({
         status: 'success',
