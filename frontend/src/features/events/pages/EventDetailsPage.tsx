@@ -325,8 +325,7 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
 
     async function loadFriends() {
       try {
-        const data = await listFriends(controller.signal)
-
+        const data = await listFriends(controller.signal, eventId)
         if (!controller.signal.aborted) {
           setFriends(data)
         }
@@ -344,7 +343,7 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
     loadFriends()
 
     return () => controller.abort()
-  }, [])
+  }, [eventId])
 
   async function handleAddFriend(userId: string) {
     if (
@@ -363,7 +362,7 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
     try {
       await addFriend(userId)
 
-      const updatedFriends = await listFriends()
+      const updatedFriends = await listFriends(undefined, eventId)
       setFriends(updatedFriends)
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to add friend.')

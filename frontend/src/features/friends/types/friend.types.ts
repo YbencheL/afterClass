@@ -6,6 +6,7 @@ export type Friend = {
   bio: string | null
   created_at: string
   is_online: boolean
+  already_invited: boolean
 }
 
 export type FriendsResponse = {

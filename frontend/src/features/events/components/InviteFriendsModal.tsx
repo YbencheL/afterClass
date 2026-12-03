@@ -37,8 +37,16 @@ export default function InviteFriendsModal({
   )
 
   async function handleInviteFriend(friendId: string) {
-    if (!canInvite || invitingFriendId !== null || invitedFriendIds.includes(friendId)) return
+    const friend = friends.find((friend) => friend.id === friendId)
 
+    if (
+      !canInvite ||
+      !friend ||
+      invitingFriendId !== null ||
+      friend.already_invited ||
+      invitedFriendIds.includes(friendId)
+    )
+      return
     setInvitingFriendId(friendId)
     setError('')
 
@@ -121,8 +129,7 @@ export default function InviteFriendsModal({
         ) : (
           <div className="flex min-h-0 flex-col gap-3 overflow-y-auto">
             {filteredFriends.map((friend) => {
-              const isInvited = invitedFriendIds.includes(friend.id)
-
+              const isInvited = friend.already_invited || invitedFriendIds.includes(friend.id)
               return (
                 <div
                   key={friend.id}
