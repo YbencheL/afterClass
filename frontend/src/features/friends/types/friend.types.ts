@@ -17,3 +17,17 @@ export type FriendActionResponse = {
   status: 'success'
   message: string
 }
+
+export type PublicUser = {
+  id: string
+  username: string
+  display_name: string
+  avatar_url: string | null
+  bio: string | null
+  created_at: string
+}
+
+export type PublicUserResponse = {
+  status: 'success'
+  data: PublicUser
+}

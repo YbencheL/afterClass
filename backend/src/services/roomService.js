@@ -242,6 +242,7 @@ export async function listRooms(userId) {
             },
             read_only: readOnly,
             unread_count: unreadCount,
+            last_read_message_id: lastReadId,
 
             last_message: lastMessage
                 ? {

@@ -1,6 +1,10 @@
 import { apiFetch } from '../../../shared/api/apiFetch'
 import { ApiError } from '../../../shared/api/ApiError'
-import type { FriendsResponse, FriendActionResponse } from '../types/friend.types'
+import type {
+  FriendsResponse,
+  FriendActionResponse,
+  PublicUserResponse,
+} from '../types/friend.types'
 
 async function fetchFriendData<T>(path: string, errorMessage: string, options?: RequestInit) {
   const response = await apiFetch(path, options)
@@ -39,5 +43,28 @@ export async function removeFriend(userId: string) {
     `/friends/${encodeURIComponent(userId)}`,
     'Failed to remove friend.',
     { method: 'DELETE' },
+  )
+}
+
+export async function findUserByUsername(username: string) {
+  const response = await fetchFriendData<PublicUserResponse>(
+    `/users/${encodeURIComponent(username.trim())}`,
+    'Failed to find user.',
+  )
+
+  return response.data
+}
+
+export async function inviteFriend(userId: string, eventId: string) {
+  return fetchFriendData<FriendActionResponse>(
+    `/friends/${encodeURIComponent(userId)}/invite`,
+    'Failed to invite friend.',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ eventId }),
+    },
   )
 }
