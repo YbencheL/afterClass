@@ -105,8 +105,8 @@ const friendsController = catchAsync(async function(req, res) {
 });
 
 const friendsInviteController = catchAsync(async function(req, res) {
+    const { eventId } = matchedData(req, { locations: ['body'] });
     const friendId = req.params.userId;
-    const eventId = req.body.eventId;
     const userId = req.user.id;
 
     const notifVal = await runTransaction(async (tx) => {
