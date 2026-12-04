@@ -9,6 +9,7 @@ import GeneralInfoForm from './GeneralInfoForm'
 import ProfilePicture from './ProfilePicture'
 import TwoFactorSettings from './TwoFactorSettings'
 import type { ProfileAction } from './TwoFactorSettings'
+import PrivacySettings from './PrivacySettings'
 
 type ProfileModalProps = {
   onClose: () => void
@@ -295,6 +296,16 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
                 )}
               </div>
               <TwoFactorSettings pending={pending} setPending={setPending} />
+              <PrivacySettings
+                user={user}
+                pending={pending}
+                setPending={setPending}
+                onAccountDeleted={() => {
+                  setUser(null)
+                  onClose()
+                  navigate('/', { replace: true })
+                }}
+              />{' '}
             </div>
           )}
         </div>

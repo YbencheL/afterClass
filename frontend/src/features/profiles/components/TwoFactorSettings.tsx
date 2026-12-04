@@ -10,7 +10,16 @@ import {
 import { useAuth } from '../../auth/hooks/useAuth'
 
 export type ProfileAction =
-  'setup' | 'confirm' | 'disable' | 'logout' | 'save' | 'avatar-upload' | 'avatar-delete' | null
+  | 'setup'
+  | 'confirm'
+  | 'disable'
+  | 'logout'
+  | 'save'
+  | 'avatar-upload'
+  | 'avatar-delete'
+  | 'export-data'
+  | 'delete-account'
+  | null
 
 type TwoFactorSettingsProps = {
   pending: ProfileAction
