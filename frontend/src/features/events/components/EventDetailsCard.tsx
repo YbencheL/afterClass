@@ -2,6 +2,7 @@ import { CalendarDays, MapPin, Users, UserRound } from 'lucide-react'
 import { categoryImages } from '../utils/categoryImages'
 import type { ApplicationStatus, EventDetails } from '../types/event.types'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
+import EventRatingsSection from './EventRatingsSection'
 
 type EventDetailsCardProps = {
   event: EventDetails
@@ -201,6 +202,13 @@ export default function EventDetailsCard({
           {event.description || 'No description provided.'}
         </p>
       </div>
+      {lifecycleStatus === 'completed' && now >= new Date(event.ends_at).getTime() && (
+        <>
+          <div className="mx-2 border-t border-[#E5E5E5]" />
+
+          <EventRatingsSection key={event.id} event={event} now={now} />
+        </>
+      )}
     </div>
   )
 }

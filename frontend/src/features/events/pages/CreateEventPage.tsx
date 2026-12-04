@@ -358,7 +358,7 @@ export default function CreateEventPage() {
                           clearError('startTime')
                           clearError('endTime')
                         }}
-                        className={`w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
+                        className={`[&::-webkit-calendar-picker-indicator]:hidden w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
                           errors.startTime
                             ? 'border-red-500'
                             : 'border-[#D4D4D4] focus:border-violet-400'
@@ -384,7 +384,7 @@ export default function CreateEventPage() {
                           }))
                           clearError('endTime')
                         }}
-                        className={`w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
+                        className={`[&::-webkit-calendar-picker-indicator]:hidden w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
                           errors.endTime
                             ? 'border-red-500'
                             : 'border-[#D4D4D4] focus:border-violet-400'
