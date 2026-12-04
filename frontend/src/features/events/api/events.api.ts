@@ -13,6 +13,11 @@ import type {
   EventDetailsResponse,
   EventApplicationsResponse,
 } from '../types/event.types'
+import type {
+  CreateRatingRequest,
+  CreateRatingResponse,
+  EventRatingsResponse,
+} from '../types/rating.types'
 
 async function fetchEventData<T>(path: string, errorMessage: string, options?: RequestInit) {
   const response = await apiFetch(path, options)
@@ -170,4 +175,30 @@ export async function uploadEventCover(eventId: string, file: File) {
   })
 
   return data.cover_image_url
+}
+
+export async function getEventRatings(eventId: string, signal?: AbortSignal) {
+  const { data } = await fetchEventData<EventRatingsResponse>(
+    `/events/${encodeURIComponent(eventId)}/ratings`,
+    'Failed to load event ratings.',
+    { signal },
+  )
+
+  return data
+}
+
+export async function createRating(eventId: string, payload: CreateRatingRequest) {
+  const { data } = await fetchEventData<CreateRatingResponse>(
+    `/events/${encodeURIComponent(eventId)}/ratings`,
+    'Failed to submit rating.',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    },
+  )
+
+  return data.rating
 }
