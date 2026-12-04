@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Search, X, UserRound, LoaderCircle } from 'lucide-react'
 import { inviteFriend } from '../../friends/api/friends.api'
 import type { Friend } from '../../friends/types/friend.types'
+import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 
 type InviteFriendsModalProps = {
   isOpen: boolean
@@ -37,8 +38,16 @@ export default function InviteFriendsModal({
   )
 
   async function handleInviteFriend(friendId: string) {
-    if (!canInvite || invitingFriendId !== null || invitedFriendIds.includes(friendId)) return
+    const friend = friends.find((friend) => friend.id === friendId)
 
+    if (
+      !canInvite ||
+      !friend ||
+      invitingFriendId !== null ||
+      friend.already_invited ||
+      invitedFriendIds.includes(friendId)
+    )
+      return
     setInvitingFriendId(friendId)
     setError('')
 
@@ -121,8 +130,7 @@ export default function InviteFriendsModal({
         ) : (
           <div className="flex min-h-0 flex-col gap-3 overflow-y-auto">
             {filteredFriends.map((friend) => {
-              const isInvited = invitedFriendIds.includes(friend.id)
-
+              const isInvited = friend.already_invited || invitedFriendIds.includes(friend.id)
               return (
                 <div
                   key={friend.id}
@@ -131,7 +139,7 @@ export default function InviteFriendsModal({
                 >
                   {friend.avatar_url ? (
                     <img
-                      src={friend.avatar_url}
+                      src={resolveImageUrl(friend.avatar_url)}
                       alt={friend.display_name}
                       className="size-10 shrink-0 rounded-full
                 object-cover sm:size-14"

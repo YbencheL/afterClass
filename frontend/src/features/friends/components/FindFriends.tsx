@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Search, UserRound, LoaderCircle } from 'lucide-react'
 import { findUserByUsername } from '../api/friends.api'
 import type { PublicUser, Friend } from '../types/friend.types'
+import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 
 type FindFriendsProps = {
   friends: Friend[]
@@ -112,7 +113,7 @@ export default function FindFriends({
         >
           {foundUser.avatar_url ? (
             <img
-              src={foundUser.avatar_url}
+              src={resolveImageUrl(foundUser.avatar_url)}
               alt={foundUser.display_name}
               className="size-10 rounded-full object-cover sm:size-14"
             />

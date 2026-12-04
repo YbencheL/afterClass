@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { LogOut, X } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { logoutUser, getCurrentUser } from '../../auth/api/auth.api'
-import { updateProfile, changePassword } from '../api/profile.api'
+import { updateProfile, changePassword, uploadAvatar, deleteAvatar } from '../api/profile.api'
 import { useAuth } from '../../auth/hooks/useAuth'
 import ChangePasswordForm from './ChangePasswordForm'
 import GeneralInfoForm from './GeneralInfoForm'
@@ -131,16 +131,66 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
     }
   }
 
+  async function handleAvatarChange(file: File | null) {
+    if (!user || pending) return
+
+    setSaveError('')
+    setSaveSuccess('')
+
+    if (file) {
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+
+      if (!allowedTypes.includes(file.type)) {
+        setSaveError('Only JPG, PNG, WEBP and GIF images are allowed.')
+        return
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        setSaveError('Image size must not exceed 5 MB.')
+        return
+      }
+    }
+
+    setPending(file ? 'avatar-upload' : 'avatar-delete')
+
+    try {
+      if (file) {
+        const avatarUrl = await uploadAvatar(file)
+
+        setUser({
+          ...user,
+          avatar_url: avatarUrl,
+        })
+
+        setSaveSuccess('Profile picture updated successfully!')
+      } else {
+        await deleteAvatar()
+
+        setUser({
+          ...user,
+          avatar_url: null,
+        })
+
+        setSaveSuccess('Profile picture removed successfully!')
+      }
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Failed to update profile picture.')
+    } finally {
+      setPending(null)
+    }
+  }
+
   return (
     <dialog
       ref={dialogRef}
       aria-labelledby="profile-modal-title"
       onCancel={(event) => {
+        if (event.target !== event.currentTarget) return
         event.preventDefault()
         onClose()
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose()
+        if (event.target === event.currentTarget && !pending) onClose()
       }}
       className="fixed inset-0 m-auto h-fit max-h-none w-[calc(100%-2rem)] max-w-[1248px] overflow-visible border-0 bg-transparent p-0 text-[#242424] backdrop:bg-[#21202c]/40 backdrop:backdrop-blur-[5px] xl:w-[calc(100%-8rem)]"
     >
@@ -148,8 +198,9 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
         ref={closeButtonRef}
         type="button"
         onClick={onClose}
+        disabled={!!pending}
         aria-label="Close profile"
-        className="absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full border-2 border-current text-[#59555f] hover:bg-[#dcd4ee] focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-current sm:top-[18px] sm:right-5 xl:top-1 xl:right-[calc(100%+21px)] xl:size-[42px] xl:border-4 xl:text-white xl:hover:bg-white/20"
+        className="disabled:cursor-not-allowed disabled:opacity-50 absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full border-2 border-current text-[#59555f] hover:bg-[#dcd4ee] focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-current sm:top-[18px] sm:right-5 xl:top-1 xl:right-[calc(100%+21px)] xl:size-[42px] xl:border-4 xl:text-white xl:hover:bg-white/20"
       >
         <X size={22} strokeWidth={3} aria-hidden="true" />
       </button>
@@ -200,7 +251,7 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
           {user && (
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1.74fr)_minmax(0,1fr)] xl:gap-[31px]">
               <div className="min-w-0 space-y-2">
-                <ProfilePicture user={user} />
+                <ProfilePicture user={user} pending={pending} onAvatarChange={handleAvatarChange} />
                 <GeneralInfoForm
                   user={user}
                   username={draft.username}

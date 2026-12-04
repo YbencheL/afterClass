@@ -2,6 +2,7 @@ import { UserRound, LoaderCircle } from 'lucide-react'
 import type { EventApplication, EventMember } from '../types/event.types'
 import { useState } from 'react'
 import type { Friend } from '../../friends/types/friend.types'
+import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 
 type EventParticipantsPanelProps = {
   acceptedCount: number
@@ -177,7 +178,7 @@ export default function EventParticipantsPanel({
                   {/* Image */}
                   {request.applicant.avatar_url ? (
                     <img
-                      src={request.applicant.avatar_url}
+                      src={resolveImageUrl(request.applicant.avatar_url)}
                       alt={request.applicant.display_name}
                       className="size-14 rounded-full object-cover"
                     />
@@ -247,7 +248,7 @@ export default function EventParticipantsPanel({
                   {/* Image */}
                   {member.avatar_url ? (
                     <img
-                      src={member.avatar_url}
+                      src={resolveImageUrl(member.avatar_url)}
                       alt={member.display_name}
                       className="size-14 rounded-full object-cover"
                     />
