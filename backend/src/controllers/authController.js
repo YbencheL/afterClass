@@ -132,7 +132,7 @@ const refreshController = catchAsync(async function (req, res) {
         await refreshTokenRow(refreshToken, req.user.id, tx);
     })
     setAuthCookies(res, { accessToken, refreshToken });
-    closeSessionSockets(req.user.id, payload.jti);
+    closeSessionSockets(req.user.id, payload.jti, 4001, 'Token refreshed');
     res.status(200).json({message: 'token refreshed'});
 });
 
