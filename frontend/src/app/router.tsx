@@ -13,6 +13,8 @@ import GuestOnlyRoute from '../features/auth/components/GuestOnlyRoute'
 import EventDetailsPage from '../features/events/pages/EventDetailsPage'
 import FriendsPage from '../features/friends/page/FriendsPage'
 import GroupChatPage from '../features/chat/pages/GroupChatPage'
+import PrivacyPolicyPage from '../features/legal/pages/PrivacyPolicyPage'
+import TermsOfServicePage from '../features/legal/pages/TermsOfServicePage'
 
 export default function AppRouter() {
   return (
@@ -23,7 +25,8 @@ export default function AppRouter() {
 
           {/* Public pages */}
           <Route path="/" element={<LandingPage />} />
-
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/terms-of-service" element={<TermsOfServicePage />} />
           {/* Guest-only pages */}
           <Route element={<GuestOnlyRoute />}>
             <Route path="/login" element={<LoginPage />} />

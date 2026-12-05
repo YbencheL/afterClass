@@ -18,7 +18,7 @@ export default function LandingFooter() {
         <a href="#features" className="hover:text-[#7967bf]">
           Platform features
         </a>
-        <Link to="/explore" className="hover:text-[#7967bf]">
+        <Link to="/explore" className="">
           Explore activities
         </Link>
       </nav>
@@ -26,7 +26,18 @@ export default function LandingFooter() {
         <a href="#contact" className="hover:text-[#7967bf]">
           Contact us
         </a>
-        <span className="text-sm text-[#77717f]">Privacy policy coming soon</span>
+        <span>
+          <Link to="/privacy-policy" className="hover:text-[#7967bf] underline underline-offset-2">
+            Privacy policy
+          </Link>
+          {' & '}
+          <Link
+            to="/terms-of-service"
+            className="hover:text-[#7967bf] underline underline-offset-2"
+          >
+            Terms of service
+          </Link>
+        </span>
       </div>
     </footer>
   )
