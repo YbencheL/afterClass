@@ -15,6 +15,8 @@ import FriendsPage from '../features/friends/page/FriendsPage'
 import GroupChatPage from '../features/chat/pages/GroupChatPage'
 import PrivacyPolicyPage from '../features/legal/pages/PrivacyPolicyPage'
 import TermsOfServicePage from '../features/legal/pages/TermsOfServicePage'
+import AdminRoute from '../features/auth/components/AdminRoute'
+import AdminPage from '../features/admin/pages/AdminPage'
 
 export default function AppRouter() {
   return (
@@ -46,6 +48,9 @@ export default function AppRouter() {
             <Route path="/events/:eventId/chat" element={<GroupChatPage />} />
             <Route path="/profile" element={<ExplorePage />} />
             <Route path="/friends" element={<FriendsPage />} />
+            <Route element={<AdminRoute />}>
+              <Route path="/admin" element={<AdminPage />} />
+            </Route>
           </Route>
 
           {/* Not found */}
