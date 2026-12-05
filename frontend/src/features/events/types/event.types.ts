@@ -117,7 +117,12 @@ export type EventDetails = Event & {
   is_creator: boolean
   my_application_status: ApplicationStatus | null
   room_id: string | null
-  accepted_members: EventMember[]
+  creator: Event['creator'] & {
+    is_online: boolean
+  }
+  accepted_members: (EventMember & {
+    is_online: boolean
+  })[]
 }
 
 export type EventDetailsResponse = {

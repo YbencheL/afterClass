@@ -3,6 +3,7 @@ import clock from '../utils/clock.js';
 import { isRatingWindowOpen } from '../utils/eventRules.js';
 import AppError from '../utils/AppError.js';
 import codes from '../utils/errorCodes.js';
+import { lockRow, runTransaction } from '../utils/transaction.js';
 
 export async function createRating(eventId, userId, data) {
     try {

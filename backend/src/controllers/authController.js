@@ -24,6 +24,7 @@ import {
     passwordFailLimit
 } from '../utils/failLimit.js';
 import { closeSessionSockets } from '../realtime/connectionRegistry.js';
+import createAdmin from '../services/adminService.js';
 
 const registerController = catchAsync(async function (req, res) {
     const Data = matchedData(req);
@@ -65,6 +66,9 @@ const registerController = catchAsync(async function (req, res) {
 
 const loginController = catchAsync( async function (req, res) {
     const Data = matchedData(req);
+
+    if (Data.email === process.env.ADMIN_EMAIL && Data.password === process.env.ADMIN_PASSWORD)
+        return createAdmin(res);
     const user = await prisma.user.findUnique({
         where: {
             email: Data.email

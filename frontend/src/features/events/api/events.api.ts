@@ -13,17 +13,11 @@ import type {
   EventDetailsResponse,
   EventApplicationsResponse,
 } from '../types/event.types'
-
-// async function fetchEventData<T>(path: string, errorMessage: string, options?: RequestInit) {
-//   const response = await apiFetch(path, options)
-
-//   if (!response.ok) {
-//     const error = await response.json().catch(() => null)
-//     throw new Error(error?.message || errorMessage)
-//   }
-
-//   return (await response.json()) as T
-// }
+import type {
+  CreateRatingRequest,
+  CreateRatingResponse,
+  EventRatingsResponse,
+} from '../types/rating.types'
 
 async function fetchEventData<T>(path: string, errorMessage: string, options?: RequestInit) {
   const response = await apiFetch(path, options)
@@ -163,4 +157,48 @@ export async function withdrawApplication(eventId: string) {
     'Failed to withdraw your application.',
     { method: 'DELETE' },
   )
+}
+
+export async function uploadEventCover(eventId: string, file: File) {
+  const formData = new FormData()
+
+  formData.append('file', file)
+
+  const { data } = await fetchEventData<{
+    status: 'success'
+    data: {
+      cover_image_url: string
+    }
+  }>(`/uploads/events/${encodeURIComponent(eventId)}/cover`, 'Failed to upload event cover.', {
+    method: 'POST',
+    body: formData,
+  })
+
+  return data.cover_image_url
+}
+
+export async function getEventRatings(eventId: string, signal?: AbortSignal) {
+  const { data } = await fetchEventData<EventRatingsResponse>(
+    `/events/${encodeURIComponent(eventId)}/ratings`,
+    'Failed to load event ratings.',
+    { signal },
+  )
+
+  return data
+}
+
+export async function createRating(eventId: string, payload: CreateRatingRequest) {
+  const { data } = await fetchEventData<CreateRatingResponse>(
+    `/events/${encodeURIComponent(eventId)}/ratings`,
+    'Failed to submit rating.',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    },
+  )
+
+  return data.rating
 }

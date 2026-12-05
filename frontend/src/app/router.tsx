@@ -12,6 +12,7 @@ import TwoFactorPage from '../features/auth/pages/TwoFactorPage'
 import GuestOnlyRoute from '../features/auth/components/GuestOnlyRoute'
 import EventDetailsPage from '../features/events/pages/EventDetailsPage'
 import FriendsPage from '../features/friends/page/FriendsPage'
+import GroupChatPage from '../features/chat/pages/GroupChatPage'
 
 export default function AppRouter() {
   return (
@@ -39,6 +40,7 @@ export default function AppRouter() {
             <Route path="/my-events" element={<MyEventsPage />} />
             <Route path="/events/new" element={<CreateEventPage />} />
             <Route path="/events/:eventId" element={<EventDetailsPage />} />
+            <Route path="/events/:eventId/chat" element={<GroupChatPage />} />
             <Route path="/profile" element={<ExplorePage />} />
             <Route path="/friends" element={<FriendsPage />} />
           </Route>

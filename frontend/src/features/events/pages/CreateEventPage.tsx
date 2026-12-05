@@ -11,7 +11,7 @@ import {
 import '../../landing/landing.css'
 import { useState, type ChangeEvent, useEffect, useRef, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { createEvent } from '../api/events.api'
+import { createEvent, uploadEventCover } from '../api/events.api'
 import type { CreateEventRequest } from '../types/event.types'
 
 export default function CreateEventPage() {
@@ -116,12 +116,24 @@ export default function CreateEventPage() {
     setSubmitError('')
 
     try {
-      await createEvent(payload)
+      const createdEvent = await createEvent(payload)
+
+      let successMessage = 'Your event has been created successfully!'
+
+      if (image) {
+        try {
+          await uploadEventCover(createdEvent.id, image)
+        } catch (error) {
+          successMessage = 'Your event was created, but the cover image could not be uploaded.'
+
+          console.error('Failed to upload event cover:', error)
+        }
+      }
 
       navigate('/my-events', {
         replace: true,
         state: {
-          successMessage: 'Your event has been created successfully!',
+          successMessage,
         },
       })
     } catch (error) {
@@ -139,16 +151,16 @@ export default function CreateEventPage() {
 
     setImageError('')
 
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 
     if (!allowedTypes.includes(file.type)) {
-      setImageError('Only JPG, PNG and WEBP images are allowed.')
+      setImageError('Only JPG, PNG, WEBP and GIF images are allowed.')
       event.target.value = ''
       return
     }
 
-    if (file.size > 2 * 1024 * 1024) {
-      setImageError('Image size must not exceed 2 MB.')
+    if (file.size > 5 * 1024 * 1024) {
+      setImageError('Image size must not exceed 5 MB.')
       event.target.value = ''
       return
     }
@@ -346,7 +358,7 @@ export default function CreateEventPage() {
                           clearError('startTime')
                           clearError('endTime')
                         }}
-                        className={`w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
+                        className={`[&::-webkit-calendar-picker-indicator]:hidden w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
                           errors.startTime
                             ? 'border-red-500'
                             : 'border-[#D4D4D4] focus:border-violet-400'
@@ -372,7 +384,7 @@ export default function CreateEventPage() {
                           }))
                           clearError('endTime')
                         }}
-                        className={`w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
+                        className={`[&::-webkit-calendar-picker-indicator]:hidden w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
                           errors.endTime
                             ? 'border-red-500'
                             : 'border-[#D4D4D4] focus:border-violet-400'
@@ -488,7 +500,7 @@ export default function CreateEventPage() {
                     type="file"
                     ref={imageInputRef}
                     id="event-image"
-                    accept="image/jpeg,image/png,image/webp"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
                     className="hidden"
                     onChange={handleImageChange}
                   />
@@ -509,7 +521,7 @@ export default function CreateEventPage() {
                           <p>Upload an image</p>
                         </div>
                         <h5 className="text-[12px] text-[#68687C] font-inter">
-                          JPG, PNG or WEBP, up to 2 MB
+                          JPG, PNG, WEBP or GIF, up to 5 MB
                         </h5>
                       </>
                     )}

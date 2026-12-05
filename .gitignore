@@ -7,3 +7,4 @@ MODULES.md
 .devcontainer
 PREP.md
 TODO-containerization.md
+infra/nginx/certs/*

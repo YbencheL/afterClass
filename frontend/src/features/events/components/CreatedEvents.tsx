@@ -4,6 +4,7 @@ import { matchesDateFilter } from '../utils/eventDateFilter'
 import type { MyEventsFilters, CreatedEvent } from '../types/event.types'
 import { Link } from 'react-router'
 import { useEffect, useState } from 'react'
+import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 
 type CreatedEventsProps = {
   filters: MyEventsFilters
@@ -128,7 +129,9 @@ export default function CreatedEvents({ filters, events }: CreatedEventsProps) {
               >
                 <img
                   src={
-                    event.cover_image_url || categoryImages[event.category] || categoryImages.other
+                    resolveImageUrl(event.cover_image_url) ||
+                    categoryImages[event.category] ||
+                    categoryImages.other
                   }
                   alt={event.title}
                   className="h-20 w-full rounded-lg object-cover"

@@ -22,8 +22,10 @@ async function fetchFriendData<T>(path: string, errorMessage: string, options?: 
   return (await response.json()) as T
 }
 
-export async function listFriends(signal?: AbortSignal) {
-  const response = await fetchFriendData<FriendsResponse>('/friends', 'Failed to load friends.', {
+export async function listFriends(signal?: AbortSignal, eventId?: string) {
+  const path = eventId ? `/friends?eventId=${encodeURIComponent(eventId)}` : '/friends'
+
+  const response = await fetchFriendData<FriendsResponse>(path, 'Failed to load friends.', {
     signal,
   })
 

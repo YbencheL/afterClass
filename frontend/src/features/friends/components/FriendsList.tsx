@@ -1,3 +1,4 @@
+import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import type { Friend } from '../types/friend.types'
 import { UserRound, LoaderCircle } from 'lucide-react'
 
@@ -57,20 +58,28 @@ export default function FriendsList({
             items-center gap-3 rounded-2xl bg-white p-2
             sm:grid-cols-[64px_minmax(0,1fr)_160px]"
             >
-              {friend.avatar_url ? (
-                <img
-                  src={friend.avatar_url}
-                  alt={friend.display_name}
-                  className="size-10 sm:size-14 rounded-full object-cover"
+              <div className="relative w-fit">
+                {friend.avatar_url ? (
+                  <img
+                    src={resolveImageUrl(friend.avatar_url)}
+                    alt={friend.display_name}
+                    className="size-10 sm:size-14 rounded-full object-cover"
+                  />
+                ) : (
+                  <div
+                    className="flex size-10 sm:size-14 items-center
+                    justify-center rounded-full bg-[#E8E3F5]"
+                  >
+                    <UserRound size={24} className="text-[#81719F]" />
+                  </div>
+                )}
+
+                <span
+                  className={`absolute bottom-0 right-0 size-3.5 rounded-full
+                border-2 border-white ${friend.is_online ? 'bg-green-500' : 'bg-gray-400'}`}
+                  title={friend.is_online ? 'Online' : 'Offline'}
                 />
-              ) : (
-                <div
-                  className="flex size-10 sm:size-14 items-center
-                          justify-center rounded-full bg-[#E8E3F5]"
-                >
-                  <UserRound size={24} className="text-[#81719F]" />
-                </div>
-              )}
+              </div>
 
               <div className="min-w-0">
                 <p className="truncate text-sm text-[#222222] sm:text-lg">{friend.display_name}</p>

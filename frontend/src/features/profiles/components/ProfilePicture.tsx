@@ -1,7 +1,19 @@
 import { Upload } from 'lucide-react'
 import type { LoginResponse } from '../../auth/types/auth.types'
+import { useRef } from 'react'
+import type { ProfileAction } from './TwoFactorSettings'
+import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 
-export default function ProfilePicture({ user }: { user: LoginResponse }) {
+export default function ProfilePicture({
+  user,
+  pending,
+  onAvatarChange,
+}: {
+  user: LoginResponse
+  pending: ProfileAction
+  onAvatarChange: (file: File | null) => Promise<void>
+}) {
+  const imageInputRef = useRef<HTMLInputElement>(null)
   const name = user.display_name || user.username
 
   return (
@@ -11,7 +23,11 @@ export default function ProfilePicture({ user }: { user: LoginResponse }) {
     >
       <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-[#ece9f8] bg-[#e0daf2] text-4xl text-[#59555f] sm:size-36 xl:size-[158px]">
         {user.avatar_url ? (
-          <img src={user.avatar_url} alt={name} className="size-full object-cover" />
+          <img
+            src={resolveImageUrl(user.avatar_url)}
+            alt={name}
+            className="size-full object-cover"
+          />
         ) : (
           <span aria-hidden="true">{name?.charAt(0).toUpperCase() || 'U'}</span>
         )}
@@ -26,24 +42,42 @@ export default function ProfilePicture({ user }: { user: LoginResponse }) {
             <span className="break-all text-sm text-[#606060]">{user.display_name}</span>
           )} */}
         </div>
+        <input
+          ref={imageInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          className="hidden"
+          disabled={!!pending}
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+
+            event.target.value = ''
+
+            if (file) {
+              void onAvatarChange(file)
+            }
+          }}
+        />
         <div className="flex flex-wrap gap-2 sm:gap-4">
           <button
             type="button"
-            disabled
-            className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-[#e0daf2] px-4 text-[#606060] xl:px-6 xl:text-xl"
+            disabled={!!pending}
+            onClick={() => imageInputRef.current?.click()}
+            className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 inline-flex min-h-12 items-center gap-3 rounded-xl bg-[#e0daf2] px-4 text-[#606060] xl:px-6 xl:text-xl"
           >
             <Upload size={22} aria-hidden="true" />
-            Replace image
+            {pending === 'avatar-upload' ? 'Uploading...' : 'Replace image'}
           </button>
           <button
             type="button"
-            disabled
-            className="min-h-12 rounded-xl bg-[#e7e7e7] px-4 text-[#606060] xl:px-6 xl:text-xl"
+            disabled={!!pending || !user.avatar_url}
+            onClick={() => void onAvatarChange(null)}
+            className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 min-h-12 rounded-xl bg-[#e7e7e7] px-4 text-[#606060] xl:px-6 xl:text-xl"
           >
-            Remove
+            {pending === 'avatar-delete' ? 'Removing...' : 'Remove'}
           </button>
         </div>
-        <p className="mt-2 text-sm text-[#606060] xl:text-base">JPG, PNG or WEBP, up to 2 MB</p>
+        <p className="mt-2 text-sm text-[#606060] xl:text-base">JPG, PNG or WEBP, up to 5 MB</p>
       </div>
     </section>
   )

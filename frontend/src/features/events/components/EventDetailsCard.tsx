@@ -1,6 +1,8 @@
 import { CalendarDays, MapPin, Users, UserRound } from 'lucide-react'
 import { categoryImages } from '../utils/categoryImages'
 import type { ApplicationStatus, EventDetails } from '../types/event.types'
+import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
+import EventRatingsSection from './EventRatingsSection'
 
 type EventDetailsCardProps = {
   event: EventDetails
@@ -85,7 +87,11 @@ export default function EventDetailsCard({
     >
       <div className="relative shrink-0 overflow-hidden rounded-2xl">
         <img
-          src={event.cover_image_url || categoryImages[event.category] || categoryImages.other}
+          src={
+            resolveImageUrl(event.cover_image_url) ||
+            categoryImages[event.category] ||
+            categoryImages.other
+          }
           alt={event.title}
           className="aspect-video w-full object-cover rounded-2xl"
         />
@@ -130,7 +136,7 @@ export default function EventDetailsCard({
         <div className="flex items-center gap-3">
           {event.creator.avatar_url ? (
             <img
-              src={event.creator.avatar_url}
+              src={resolveImageUrl(event.creator.avatar_url)}
               alt={event.creator.display_name}
               className="size-12 shrink-0 sm:size-16 rounded-full object-cover"
             />
@@ -196,6 +202,13 @@ export default function EventDetailsCard({
           {event.description || 'No description provided.'}
         </p>
       </div>
+      {lifecycleStatus === 'completed' && now >= new Date(event.ends_at).getTime() && (
+        <>
+          <div className="mx-2 border-t border-[#E5E5E5]" />
+
+          <EventRatingsSection key={event.id} event={event} now={now} />
+        </>
+      )}
     </div>
   )
 }
