@@ -58,8 +58,7 @@ export default function ExplorePage() {
   const currentResult = result?.query === query ? result : null
   const data = currentResult && 'data' in currentResult ? currentResult.data : null
   const { filters } = query
-  const visibleEvents =
-    data?.events.filter((event) => !filters.freeSpotsOnly || event.free_slots > 0) ?? []
+  const visibleEvents = data?.events ?? []
   const hasFilters = Boolean(
     filters.category || filters.place || filters.date !== 'any' || filters.freeSpotsOnly,
   )
@@ -78,6 +77,7 @@ export default function ExplorePage() {
             category: filters.category,
             place: filters.place,
             sort: filters.sort,
+            free_slots: filters.freeSpotsOnly ? 'true' : undefined,
             ...getDateRange(filters.date),
           },
           signal,
