@@ -5,6 +5,7 @@ import { updateAdminUser } from '../api/admin.api'
 import type { AdminUser, UpdateAdminUserRequest } from '../types/admin.types'
 import type { UserRole } from '../../auth/types/auth.types'
 import Textarea from '../../../shared/ui/Textarea'
+import Select from '../../../shared/ui/Select'
 
 type EditUserModalProps = {
   user: AdminUser
@@ -183,15 +184,14 @@ export default function EditUserModal({
 
           <label className="flex flex-col gap-2 text-sm">
             Role
-            <select
+            <Select
               value={role}
               onChange={(event) => setRole(event.target.value as UserRole)}
               disabled={isOwnAccount}
-              className={inputClass}
             >
               <option value="user">Regular user</option>
               <option value="admin">Administrator</option>
-            </select>
+            </Select>
             {isOwnAccount && (
               <span className="text-xs text-[#777777]">You cannot change your own role here.</span>
             )}

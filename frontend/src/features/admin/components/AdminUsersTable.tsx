@@ -5,6 +5,7 @@ import type { UserRole } from '../../auth/types/auth.types'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import IconButton from '../../../shared/ui/IconButton'
 import Input from '../../../shared/ui/Input'
+import Select from '../../../shared/ui/Select'
 
 type AdminUsersTableProps = {
   users: AdminUser[]
@@ -53,16 +54,17 @@ export default function AdminUsersTable({
           />
         </div>
 
-        <select
-          aria-label="Filter users by role"
-          value={roleFilter}
-          onChange={(event) => setRoleFilter(event.target.value as UserRole | 'all')}
-          className="rounded-xl border border-[#E0D9EE] bg-[#F8F7FC] px-4 py-3 outline-none focus:border-[#9281C4]"
-        >
-          <option value="all">All roles</option>
-          <option value="user">Regular users</option>
-          <option value="admin">Administrators</option>
-        </select>
+        <div className="shrink-0">
+          <Select
+            aria-label="Filter users by role"
+            value={roleFilter}
+            onChange={(event) => setRoleFilter(event.target.value as UserRole | 'all')}
+          >
+            <option value="all">All roles</option>
+            <option value="user">Regular users</option>
+            <option value="admin">Administrators</option>
+          </Select>
+        </div>
       </div>
 
       <p className="mb-4 text-sm text-[#777777]" aria-live="polite">
