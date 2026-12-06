@@ -1,8 +1,9 @@
-import { UserRound, LoaderCircle } from 'lucide-react'
+import { UserRound } from 'lucide-react'
 import type { EventApplication, EventMember } from '../types/event.types'
 import { useState } from 'react'
 import type { Friend } from '../../friends/types/friend.types'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
+import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 
 type EventParticipantsPanelProps = {
   acceptedCount: number
@@ -153,7 +154,7 @@ export default function EventParticipantsPanel({
           <div className="flex flex-col gap-3">
             {isRequestsLoading ? (
               <div className="flex justify-center py-16">
-                <LoaderCircle size={32} className="animate-spin text-[#9281C4]" />
+                <LoadingSpinner size={32} className=" text-[#9281C4]" />
               </div>
             ) : requestsError ? (
               <p className="py-16 text-center text-red-500">{requestsError}</p>

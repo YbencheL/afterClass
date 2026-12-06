@@ -2,10 +2,11 @@ import { useNavigate, useParams } from 'react-router'
 import { useEffect, useState } from 'react'
 import { getEventDetails } from '../../events/api/events.api'
 import type { EventDetails } from '../../events/types/event.types'
-import { ChevronLeft, LoaderCircle, AlertCircle, LockKeyhole } from 'lucide-react'
+import { ChevronLeft, AlertCircle, LockKeyhole } from 'lucide-react'
 import ChatPanel from '../components/ChatPanel'
 import GroupMembersPanel from '../components/GroupMembersPanel'
 import { useWebSocket } from '../../../shared/realtime/useWebSocket'
+import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 
 export default function GroupChatPage() {
   const { eventId } = useParams()
@@ -37,7 +38,7 @@ function GroupChatFeedback({ title, message, type = 'error' }: GroupChatFeedback
           bg-[#FFFFFF82] p-6 text-center"
         >
           {type === 'loading' ? (
-            <LoaderCircle size={40} className="animate-spin text-[#9281C4]" />
+            <LoadingSpinner size={40} className="text-[#9281C4]" />
           ) : type === 'access' ? (
             <LockKeyhole size={40} className="text-[#9281C4]" />
           ) : (

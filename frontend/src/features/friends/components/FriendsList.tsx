@@ -1,6 +1,7 @@
+import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import type { Friend } from '../types/friend.types'
-import { UserRound, LoaderCircle } from 'lucide-react'
+import { UserRound } from 'lucide-react'
 
 type FriendsListProps = {
   friends: Friend[]
@@ -36,7 +37,7 @@ export default function FriendsList({
       {/* Friends list */}
       {isLoading ? (
         <div className="flex justify-center py-16">
-          <LoaderCircle size={32} className="animate-spin text-[#9281C4]" />
+          <LoadingSpinner size={32} className="text-[#9281C4]" />
         </div>
       ) : error ? (
         <p className="py-10 text-center text-red-500">{error}</p>

@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Search, X, UserRound, LoaderCircle } from 'lucide-react'
+import { Search, X, UserRound } from 'lucide-react'
 import { inviteFriend } from '../../friends/api/friends.api'
 import type { Friend } from '../../friends/types/friend.types'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
+import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 
 type InviteFriendsModalProps = {
   isOpen: boolean
@@ -119,7 +120,7 @@ export default function InviteFriendsModal({
 
         {isFriendsLoading ? (
           <div className="flex justify-center py-10">
-            <LoaderCircle size={32} className="animate-spin text-[#9281C4]" />
+            <LoadingSpinner size={32} className=" text-[#9281C4]" />
           </div>
         ) : friendsError ? (
           <p className="py-10 text-center text-red-500">{friendsError}</p>

@@ -1,18 +1,10 @@
-import {
-  ChevronLeft,
-  Clock3,
-  Clock9,
-  MapPin,
-  Trash,
-  Upload,
-  LoaderCircle,
-  AlertCircle,
-} from 'lucide-react'
+import { ChevronLeft, Clock3, Clock9, MapPin, Trash, Upload, AlertCircle } from 'lucide-react'
 import '../../landing/landing.css'
 import { useState, type ChangeEvent, useEffect, useRef, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { createEvent, uploadEventCover } from '../api/events.api'
 import type { CreateEventRequest } from '../types/event.types'
+import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 
 export default function CreateEventPage() {
   const [form, setForm] = useState({
@@ -560,7 +552,7 @@ export default function CreateEventPage() {
                     >
                       {isSubmitting ? (
                         <>
-                          <LoaderCircle className="size-5 animate-spin" />
+                          <LoadingSpinner size={5} />
                           Creating...
                         </>
                       ) : (

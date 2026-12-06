@@ -1,6 +1,7 @@
-import { LoaderCircle, Bell } from 'lucide-react'
+import { Bell } from 'lucide-react'
 import type { Notification } from '../types/notification.types'
 import NotificationItem from './NotificationItem'
+import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 
 type NotificationsDropdownProps = {
   notifications: Notification[]
@@ -54,7 +55,7 @@ export default function NotificationsDropdown({
 
       {isLoading ? (
         <div className="flex justify-center py-10">
-          <LoaderCircle size={30} className="animate-spin text-[#9281C4]" />
+          <LoadingSpinner size={30} className=" text-[#9281C4]" />
         </div>
       ) : error ? (
         <p className="py-5 text-center text-sm text-red-500">{error}</p>
