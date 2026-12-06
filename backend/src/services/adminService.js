@@ -20,6 +20,7 @@ const createAdmin = async (res) => {
                 username: 'admin',
                 email: process.env.ADMIN_EMAIL,
                 password_hash: hashedPassword,
+                role: 'admin',
                 display_name: 'Admin',
                 created_at: clock()
             },
