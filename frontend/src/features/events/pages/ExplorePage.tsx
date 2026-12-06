@@ -8,6 +8,7 @@ import ExploreFilters, { type EventFilters } from '../components/ExploreFilters'
 import type { ApplicationStatus, Event, EventsResponse } from '../types/event.types'
 
 import '../../landing/landing.css'
+import Button from '../../../shared/ui/Button'
 
 const pageSize = 6
 const defaultFilters: EventFilters = {
@@ -24,8 +25,6 @@ const applicationLabels = {
   withdrawn: undefined,
 }
 const gridClass = 'grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:gap-7'
-const secondaryButtonClass =
-  'cursor-pointer rounded-full border border-[#d7c9f0] bg-[#e9e0f8] px-4 py-2 text-sm font-medium text-violet-950 hover:bg-violet-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600'
 
 type ExploreQuery = { filters: EventFilters; page: number }
 type ApplicationStatuses = Partial<Record<string, ApplicationStatus | null>>
@@ -230,16 +229,15 @@ export default function ExplorePage() {
                 <p className="mt-2 text-sm text-zinc-700">{currentResult.error}</p>
               </div>
               <div>
-                <button
-                  type="button"
+                <Button
                   onClick={() => {
                     setResult(null)
                     setReload((value) => value + 1)
                   }}
-                  className={`mt-5 ${secondaryButtonClass}`}
+                  className="mt-5"
                 >
                   Try again
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -251,16 +249,15 @@ export default function ExplorePage() {
               </h2>
               {hasFilters && (
                 <div>
-                  <button
-                    type="button"
+                  <Button
                     onClick={() => {
                       setPlaceInput('')
                       changeFilters({ ...defaultFilters, sort: filters.sort })
                     }}
-                    className={`mt-5 ${secondaryButtonClass} `}
+                    className="mt-5"
                   >
                     Clear filters
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
