@@ -8,6 +8,7 @@ import type { EventDetails } from '../types/event.types'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { ApiError } from '../../../shared/api/ApiError'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
+import Textarea from '../../../shared/ui/Textarea'
 
 type EventRatingsSectionProps = {
   event: EventDetails
@@ -179,7 +180,7 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
                 <span className="text-sm text-[#777777]">{score}/5</span>
               </div>
 
-              <textarea
+              <Textarea
                 value={comment}
                 onChange={(event) => setComment(event.target.value)}
                 placeholder="Share your experience (optional)..."
@@ -187,7 +188,7 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
                 maxLength={500}
                 rows={3}
                 disabled={isSubmitting}
-                className="w-full resize-none rounded-xl border border-[#E5DFF3] bg-white p-3 text-sm outline-none focus:border-[#9281C4]"
+                className="resize-none text-sm"
               />
 
               <span className="text-right text-xs text-[#777777]">{comment.length}/500</span>

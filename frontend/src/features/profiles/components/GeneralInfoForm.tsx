@@ -1,3 +1,4 @@
+import Textarea from '../../../shared/ui/Textarea'
 import type { LoginResponse } from '../../auth/types/auth.types'
 
 const inputClass =
@@ -61,13 +62,13 @@ export default function GeneralInfoForm({
         </label>
         <label className="sm:col-span-2">
           <span className="mb-1.5 block px-2 text-base xl:text-xl">Biography</span>
-          <textarea
+          <Textarea
             value={bio}
             onChange={(event) => onBioChange(event.target.value)}
             placeholder="Type something..."
             maxLength={500}
             rows={2}
-            className="block min-h-[92px] w-full resize-none rounded-xl border border-[#d0d0d0] bg-white px-4 py-3 text-base placeholder:text-[#777] xl:text-xl"
+            className="block min-h-[92px] resize-none text-base placeholder:text-[#777] xl:text-xl"
           />
         </label>
       </div>

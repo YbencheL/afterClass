@@ -6,6 +6,7 @@ import { createEvent, uploadEventCover } from '../api/events.api'
 import type { CreateEventRequest } from '../types/event.types'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 import Input from '../../../shared/ui/Input'
+import Textarea from '../../../shared/ui/Textarea'
 
 export default function CreateEventPage() {
   const [form, setForm] = useState({
@@ -442,10 +443,10 @@ export default function CreateEventPage() {
                 <h2 className="text-xl font-medium text-[#222222]">Extra info</h2>
 
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="event-members" className="block text-lg  text-[#333333]">
+                  <label htmlFor="event-description" className="block text-lg text-[#333333]">
                     Event description
                   </label>
-                  <textarea
+                  <Textarea
                     id="event-description"
                     placeholder="Type something..."
                     value={form.description}
@@ -458,11 +459,7 @@ export default function CreateEventPage() {
                       clearError('description')
                     }}
                     rows={3}
-                    className={`w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
-                      errors.description
-                        ? 'border-red-500'
-                        : 'border-[#D4D4D4] focus:border-violet-400'
-                    }`}
+                    invalid={Boolean(errors.description)}
                   />
                   {errors.description && (
                     <p className="text-sm text-red-500">{errors.description}</p>

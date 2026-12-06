@@ -4,6 +4,7 @@ import { X } from 'lucide-react'
 import { updateAdminUser } from '../api/admin.api'
 import type { AdminUser, UpdateAdminUserRequest } from '../types/admin.types'
 import type { UserRole } from '../../auth/types/auth.types'
+import Textarea from '../../../shared/ui/Textarea'
 
 type EditUserModalProps = {
   user: AdminUser
@@ -170,12 +171,12 @@ export default function EditUserModal({
 
           <label className="flex flex-col gap-2 text-sm">
             Biography
-            <textarea
+            <Textarea
               value={bio}
               onChange={(event) => setBio(event.target.value)}
               maxLength={500}
               rows={4}
-              className={`${inputClass} resize-none`}
+              className="resize-none"
             />
             <span className="text-right text-xs text-[#777777]">{bio.length}/500</span>
           </label>
