@@ -1,6 +1,6 @@
 COMPOSE = docker compose --env-file .env -f infra/docker-compose.yml
 
-up:
+up: cert
 	$(COMPOSE) up -d --build
 
 cert:
@@ -12,7 +12,7 @@ cert:
 		-addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
 
 down:
-	$(COMPOSE) down
+	$(COMPOSE) down -v
 
 rebuild:
 	$(COMPOSE) up -d --build --force-recreate
@@ -22,7 +22,3 @@ logs:
 
 status:
 	$(COMPOSE) ps
-
-reset-db:
-	$(COMPOSE) down -v
-	$(COMPOSE) up -d --build

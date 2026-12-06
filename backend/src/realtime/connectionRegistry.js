@@ -98,7 +98,7 @@ export function startHeartbeat() {
 }
 
 
-export function closeSessionSockets(userId, sessionId) {
+export function closeSessionSockets(userId, sessionId, code = 1008, reason = 'Session revoked') {
     const sockets = connections.get(userId);
 
     if (!sockets || !sessionId)
@@ -106,7 +106,7 @@ export function closeSessionSockets(userId, sessionId) {
 
     for (const ws of sockets) {
         if (ws.sessionId === sessionId && ws.readyState === WebSocket.OPEN) {
-            ws.close(1008, 'Session revoked');
+            ws.close(code, reason);
         }
     }
 }
