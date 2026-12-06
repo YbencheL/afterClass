@@ -26,11 +26,14 @@ export interface LoginRequest {
   password: string
 }
 
+export type UserRole = 'user' | 'admin'
+
 export interface LoginResponse extends RegisteredUser {
   avatar_url: string | null
   bio: string | null
   oauth_provider: string | null
   two_fa_enabled: boolean
+  role: UserRole
 }
 
 export type TwoFactorPendingResponse = {

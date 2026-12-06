@@ -29,6 +29,7 @@ export type EventListQuery = {
   from?: string
   to?: string
   sort?: EventSort
+  free_slots?: 'true' | 'false'
 }
 
 export type ApplicationStatus = 'pending' | 'accepted' | 'rejected' | 'withdrawn'
