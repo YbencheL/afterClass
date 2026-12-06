@@ -6,6 +6,7 @@ import AdminUsersTable from '../components/AdminUsersTable'
 import UserDetailsModal from '../components/UserDetailsModal'
 import EditUserModal from '../components/EditUserModal'
 import { useAuth } from '../../auth/hooks/useAuth'
+import Button from '../../../shared/ui/Button'
 
 export default function AdminPage() {
   const { user: currentUser, setUser } = useAuth()
@@ -139,13 +140,7 @@ export default function AdminPage() {
             <div className="flex flex-col items-center gap-4 py-10">
               <p className="text-center text-red-600">{error}</p>
 
-              <button
-                type="button"
-                onClick={() => setRefreshKey((prev) => prev + 1)}
-                className="rounded-xl bg-[#D8CFEE] px-5 py-2"
-              >
-                Try again
-              </button>
+              <Button onClick={() => setRefreshKey((prev) => prev + 1)}>Try again</Button>
             </div>
           ) : users.length === 0 ? (
             <p className="py-10 text-center text-[#777777]">No users found.</p>

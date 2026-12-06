@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Search, UserRound, LoaderCircle } from 'lucide-react'
+import { Search, UserRound } from 'lucide-react'
 import { findUserByUsername } from '../api/friends.api'
 import type { PublicUser, Friend } from '../types/friend.types'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
+import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 
 type FindFriendsProps = {
   friends: Friend[]
@@ -102,7 +103,7 @@ export default function FindFriends({
       {/* Search result */}
       {isSearching ? (
         <div className="flex justify-center py-16">
-          <LoaderCircle size={32} className="animate-spin text-[#9281C4]" />
+          <LoadingSpinner size={32} className="text-[#9281C4]" />{' '}
         </div>
       ) : error ? (
         <p className="py-10 text-center text-red-500">{error}</p>

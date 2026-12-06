@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { LoaderCircle, Star, UserRound } from 'lucide-react'
+import { Star, UserRound } from 'lucide-react'
 import type { EventRatingsData } from '../types/rating.types'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import StarRating from './StarRating'
@@ -7,6 +7,7 @@ import { getEventRatings, createRating } from '../api/events.api'
 import type { EventDetails } from '../types/event.types'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { ApiError } from '../../../shared/api/ApiError'
+import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 
 type EventRatingsSectionProps = {
   event: EventDetails
@@ -126,7 +127,7 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
 
       {isLoading ? (
         <div className="flex items-center justify-center gap-2 py-6">
-          <LoaderCircle size={22} className="animate-spin text-[#9281C4]" />
+          <LoadingSpinner size={22} className=" text-[#9281C4]" />
           <span className="text-sm text-[#777777]">Loading ratings...</span>
         </div>
       ) : error ? (
