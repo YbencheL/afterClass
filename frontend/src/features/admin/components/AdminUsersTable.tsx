@@ -3,6 +3,7 @@ import { Search, UserRound, Eye, Pencil, Trash2 } from 'lucide-react'
 import type { AdminUser } from '../types/admin.types'
 import type { UserRole } from '../../auth/types/auth.types'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
+import IconButton from '../../../shared/ui/IconButton'
 
 type AdminUsersTableProps = {
   users: AdminUser[]
@@ -137,36 +138,31 @@ export default function AdminUsersTable({
                 </td>
                 <td className="px-4 py-4">
                   <div className="flex items-center justify-end gap-2">
-                    <button
-                      type="button"
+                    <IconButton
+                      label={`View ${user.display_name}`}
                       title="View user"
-                      aria-label={`View ${user.display_name}`}
                       onClick={() => onView(user.id)}
-                      className="rounded-lg p-2 text-[#81719F] transition-colors hover:bg-[#EDEAF8]"
                     >
-                      <Eye size={20} />
-                    </button>
-                    <button
-                      type="button"
+                      <Eye size={20} aria-hidden="true" />
+                    </IconButton>
+                    <IconButton
+                      label={`Edit ${user.display_name}`}
                       title="Edit user"
-                      aria-label={`Edit ${user.display_name}`}
                       onClick={() => onEdit(user)}
-                      className="rounded-lg p-2 text-[#81719F] transition-colors hover:bg-[#EDEAF8]"
                     >
-                      <Pencil size={20} />
-                    </button>
-                    <button
-                      type="button"
+                      <Pencil size={20} aria-hidden="true" />
+                    </IconButton>
+                    <IconButton
+                      label={`Delete ${user.display_name}`}
                       title={
                         user.role === 'admin' ? 'Administrators cannot be deleted' : 'Delete user'
                       }
-                      aria-label={`Delete ${user.display_name}`}
+                      variant="danger"
                       disabled={user.role === 'admin' || deletingUserId !== null}
                       onClick={() => onDelete(user)}
-                      className="rounded-lg p-2 text-red-500 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-30"
                     >
-                      <Trash2 size={20} />
-                    </button>
+                      <Trash2 size={20} aria-hidden="true" />
+                    </IconButton>
                   </div>
                 </td>
               </tr>

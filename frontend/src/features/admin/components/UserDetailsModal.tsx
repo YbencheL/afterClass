@@ -3,6 +3,7 @@ import { X, UserRound } from 'lucide-react'
 import { getAdminUser } from '../api/admin.api'
 import type { AdminUser } from '../types/admin.types'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
+import IconButton from '../../../shared/ui/IconButton'
 
 type UserDetailsModalProps = {
   userId: string
@@ -113,14 +114,9 @@ export default function UserDetailsModal({ userId, onClose }: UserDetailsModalPr
             User details
           </h2>
 
-          <button
-            type="button"
-            aria-label="Close user details"
-            onClick={onClose}
-            className="rounded-full p-2 text-[#777777] hover:bg-[#EDEAF8]"
-          >
-            <X size={22} />
-          </button>
+          <IconButton label="Close user details" onClick={onClose}>
+            <X size={22} aria-hidden="true" />
+          </IconButton>
         </div>
 
         {isLoading ? (
