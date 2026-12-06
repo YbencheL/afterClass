@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router'
 import { createEvent, uploadEventCover } from '../api/events.api'
 import type { CreateEventRequest } from '../types/event.types'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
+import Input from '../../../shared/ui/Input'
 
 export default function CreateEventPage() {
   const [form, setForm] = useState({
@@ -222,7 +223,7 @@ export default function CreateEventPage() {
                       <label htmlFor="event-title" className="block text-lg  text-[#222222]">
                         Event title<span className="text-red-700 text-[16px]"> *</span>
                       </label>
-                      <input
+                      <Input
                         type="text"
                         id="event-title"
                         placeholder="Enter event title"
@@ -236,11 +237,7 @@ export default function CreateEventPage() {
 
                           clearError('title')
                         }}
-                        className={`w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
-                          errors.title
-                            ? 'border-red-500'
-                            : 'border-[#D4D4D4] focus:border-violet-400'
-                        }`}
+                        invalid={Boolean(errors.title)}
                       />
                       {errors.title && <p className="text-sm text-red-500">{errors.title}</p>}
                     </div>
@@ -287,7 +284,7 @@ export default function CreateEventPage() {
                         Event location<span className="text-red-700 text-[16px]"> *</span>
                       </label>
 
-                      <input
+                      <Input
                         type="text"
                         id="event-place"
                         placeholder="Enter event location"
@@ -300,11 +297,8 @@ export default function CreateEventPage() {
                           }))
                           clearError('place')
                         }}
-                        className={`w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
-                          errors.place
-                            ? 'border-red-500'
-                            : 'border-[#D4D4D4] focus:border-violet-400'
-                        }`}
+                        invalid={Boolean(errors.place)}
+                        className="pr-12"
                       />
                       {errors.place && <p className="text-sm text-red-500">{errors.place}</p>}
                       <MapPin className="absolute top-12 right-4 w-5" />
@@ -314,7 +308,7 @@ export default function CreateEventPage() {
                         Event date<span className="text-red-700 text-[16px]"> *</span>
                       </label>
 
-                      <input
+                      <Input
                         id="event-date"
                         type="date"
                         value={form.date}
@@ -326,11 +320,7 @@ export default function CreateEventPage() {
                           clearError('date')
                           clearError('startTime')
                         }}
-                        className={`w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
-                          errors.date
-                            ? 'border-red-500'
-                            : 'border-[#D4D4D4] focus:border-violet-400'
-                        }`}
+                        invalid={Boolean(errors.date)}
                       />
                       {errors.date && <p className="text-sm text-red-500">{errors.date}</p>}
                     </div>
@@ -338,7 +328,7 @@ export default function CreateEventPage() {
                       <label htmlFor="event-start-time" className="block text-lg">
                         Event start time<span className="text-red-700 text-[16px]"> *</span>
                       </label>
-                      <input
+                      <Input
                         id="event-start-time"
                         type="time"
                         value={form.startTime}
@@ -350,11 +340,8 @@ export default function CreateEventPage() {
                           clearError('startTime')
                           clearError('endTime')
                         }}
-                        className={`[&::-webkit-calendar-picker-indicator]:hidden w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
-                          errors.startTime
-                            ? 'border-red-500'
-                            : 'border-[#D4D4D4] focus:border-violet-400'
-                        }`}
+                        invalid={Boolean(errors.startTime)}
+                        className="pr-12 [&::-webkit-calendar-picker-indicator]:hidden"
                       />
                       {errors.startTime && (
                         <p className="text-sm text-red-500">{errors.startTime}</p>
@@ -365,7 +352,7 @@ export default function CreateEventPage() {
                       <label htmlFor="event-end-time" className="block text-lg">
                         Event end time<span className="text-red-700 text-[16px]"> *</span>
                       </label>
-                      <input
+                      <Input
                         id="event-end-time"
                         type="time"
                         value={form.endTime}
@@ -376,11 +363,8 @@ export default function CreateEventPage() {
                           }))
                           clearError('endTime')
                         }}
-                        className={`[&::-webkit-calendar-picker-indicator]:hidden w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
-                          errors.endTime
-                            ? 'border-red-500'
-                            : 'border-[#D4D4D4] focus:border-violet-400'
-                        }`}
+                        invalid={Boolean(errors.endTime)}
+                        className="pr-12 [&::-webkit-calendar-picker-indicator]:hidden"
                       />
                       {errors.endTime && <p className="text-sm text-red-500">{errors.endTime}</p>}
                       <Clock9 className="absolute top-12 right-4 w-5" />
@@ -552,7 +536,7 @@ export default function CreateEventPage() {
                     >
                       {isSubmitting ? (
                         <>
-                          <LoadingSpinner size={5} />
+                          <LoadingSpinner size={20} />
                           Creating...
                         </>
                       ) : (

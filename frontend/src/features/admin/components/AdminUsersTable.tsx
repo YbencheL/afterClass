@@ -4,6 +4,7 @@ import type { AdminUser } from '../types/admin.types'
 import type { UserRole } from '../../auth/types/auth.types'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import IconButton from '../../../shared/ui/IconButton'
+import Input from '../../../shared/ui/Input'
 
 type AdminUsersTableProps = {
   users: AdminUser[]
@@ -42,13 +43,13 @@ export default function AdminUsersTable({
         <div className="relative flex-1">
           <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#81719F]" />
 
-          <input
+          <Input
             type="search"
             aria-label="Search users"
             placeholder="Search users..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            className="w-full rounded-xl border border-[#E0D9EE] bg-[#F8F7FC] py-3 pl-12 pr-4 outline-none focus:border-[#9281C4]"
+            className="pl-12"
           />
         </div>
 
