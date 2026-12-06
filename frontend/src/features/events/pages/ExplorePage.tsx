@@ -224,40 +224,44 @@ export default function ExplorePage() {
             </>
           )}
           {currentResult && 'error' in currentResult && (
-            <div className="rounded-3xl border border-white bg-white/75 px-5 py-12 text-center">
+            <div className="rounded-3xl border border-white bg-white/75 px-5 py-12 text-center h-full flex flex-col mt-6 justify-center">
               <div role="alert">
                 <h2 className="text-xl font-medium">Couldn’t load events</h2>
                 <p className="mt-2 text-sm text-zinc-700">{currentResult.error}</p>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setResult(null)
-                  setReload((value) => value + 1)
-                }}
-                className={`mt-5 ${secondaryButtonClass}`}
-              >
-                Try again
-              </button>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResult(null)
+                    setReload((value) => value + 1)
+                  }}
+                  className={`mt-5 ${secondaryButtonClass}`}
+                >
+                  Try again
+                </button>
+              </div>
             </div>
           )}
           {data && visibleEvents.length === 0 && (
-            <div className="rounded-3xl border border-white bg-white/75 px-5 py-12 text-center">
+            <div className="rounded-3xl border border-white bg-white/75 px-5 py-12 text-center mt-6 h-full flex flex-col justify-center">
               <CalendarX2 aria-hidden="true" className="mx-auto mb-3 size-8 text-violet-700" />
               <h2 className="text-xl font-medium">
                 {hasFilters ? 'No events match these filters' : 'No upcoming events'}
               </h2>
               {hasFilters && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPlaceInput('')
-                    changeFilters({ ...defaultFilters, sort: filters.sort })
-                  }}
-                  className={`mt-5 ${secondaryButtonClass}`}
-                >
-                  Clear filters
-                </button>
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPlaceInput('')
+                      changeFilters({ ...defaultFilters, sort: filters.sort })
+                    }}
+                    className={`mt-5 ${secondaryButtonClass} `}
+                  >
+                    Clear filters
+                  </button>
+                </div>
               )}
             </div>
           )}
