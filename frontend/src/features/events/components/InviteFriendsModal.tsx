@@ -105,6 +105,8 @@ export default function InviteFriendsModal({
 
           <input
             type="text"
+            name="invite-friends-search"
+            aria-label="Search friends to invite"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search friends..."

@@ -87,6 +87,7 @@ export default function MyEventsHeader({
           />
 
           <select
+            name="my-events-date"
             value={filters.date}
             onChange={(e) => updateFilter('date', e.target.value)}
             aria-label="Filter by date"
@@ -112,13 +113,14 @@ export default function MyEventsHeader({
 
           <input
             type="text"
+            name="my-events-location"
             placeholder="All locations"
             value={filters.location}
             onChange={(e) => updateFilter('location', e.target.value)}
             aria-label="Filter by location"
             className="w-full min-w-0 rounded-full bg-transparent
             py-3 pl-9 pr-3 text-xs outline-none
-            placeholder:text-[#333333] sm:text-sm
+            placeholder:text-ac-text sm:text-sm
             min-[1350px]:w-40 min-[1350px]:pl-11"
           />
         </div>
@@ -127,6 +129,7 @@ export default function MyEventsHeader({
           <Tag size={18} className="pointer-events-none absolute left-3 min-[1350px]:left-4" />
 
           <select
+            name="my-events-category"
             value={filters.category}
             onChange={(e) => updateFilter('category', e.target.value)}
             aria-label="Filter by category"
@@ -156,6 +159,7 @@ export default function MyEventsHeader({
             className="pointer-events-none absolute left-3 min-[1350px]:left-4"
           />
           <select
+            name="my-events-status"
             value={filters.status}
             onChange={(e) => updateFilter('status', e.target.value)}
             aria-label="Filter by status"

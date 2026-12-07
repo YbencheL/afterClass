@@ -182,6 +182,7 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
               </div>
 
               <Textarea
+                name="rating-comment"
                 value={comment}
                 onChange={(event) => setComment(event.target.value)}
                 placeholder="Share your experience (optional)..."

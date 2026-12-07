@@ -149,8 +149,6 @@ export default function NotificationBell() {
   useEffect(() => {
     const unsubscribe = subscribe((message) => {
       if (message.event === 'notification.new') {
-        console.log('New notification received', message)
-
         setRefreshVersion((previous) => previous + 1)
       }
     })

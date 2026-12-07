@@ -179,6 +179,8 @@ export default function PrivacySettings({
               Email address
               <input
                 type="email"
+                name="delete-account-email"
+                autoComplete="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="Confirm your email"
@@ -193,6 +195,7 @@ export default function PrivacySettings({
                 Password
                 <input
                   type="password"
+                  name="delete-account-password"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   placeholder="Enter your password"
@@ -209,6 +212,7 @@ export default function PrivacySettings({
                 Authentication code
                 <input
                   type="text"
+                  name="delete-account-code"
                   inputMode="numeric"
                   autoComplete="one-time-code"
                   value={code}

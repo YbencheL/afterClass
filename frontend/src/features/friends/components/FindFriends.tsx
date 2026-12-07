@@ -76,6 +76,8 @@ export default function FindFriends({
 
           <input
             type="text"
+            name="friend-username"
+            aria-label="Find friend by username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             placeholder="Enter a username..."

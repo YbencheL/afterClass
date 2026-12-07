@@ -47,6 +47,7 @@ export default function AdminUsersTable({
 
           <Input
             type="search"
+            name="admin-user-search"
             aria-label="Search users"
             placeholder="Search users..."
             value={search}
@@ -57,6 +58,7 @@ export default function AdminUsersTable({
 
         <div className="shrink-0">
           <Select
+            name="admin-role-filter"
             aria-label="Filter users by role"
             value={roleFilter}
             onChange={(event) => setRoleFilter(event.target.value as UserRole | 'all')}

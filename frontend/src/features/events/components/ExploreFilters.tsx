@@ -56,6 +56,7 @@ export default function ExploreFilters({
         <span className="sr-only">Date</span>
         <CalendarDays aria-hidden="true" className={iconClass} />
         <select
+          name="explore-date"
           value={filters.date}
           onChange={(event) =>
             onChange({ ...filters, date: event.target.value as EventFilters['date'] })
@@ -81,6 +82,7 @@ export default function ExploreFilters({
         <MapPin aria-hidden="true" className={iconClass} />
         <input
           type="search"
+          name="explore-location"
           aria-label="Filter by location"
           value={placeInput}
           placeholder="Any location"
@@ -103,6 +105,7 @@ export default function ExploreFilters({
         <span className="sr-only">Category</span>
         <Tag aria-hidden="true" className={iconClass} />
         <select
+          name="explore-category"
           value={filters.category}
           onChange={(event) => onChange({ ...filters, category: event.target.value })}
           className={selectClass}
@@ -148,6 +151,8 @@ export default function ExploreFilters({
       <label className="relative lg:ml-auto justify-center items-center">
         <ArrowDownWideNarrow aria-hidden="true" className={iconClass} />
         <select
+          name="explore-sort"
+          aria-label="Sort events"
           value={filters.sort}
           onChange={(event) => onChange({ ...filters, sort: event.target.value as EventSort })}
           className={selectClass}

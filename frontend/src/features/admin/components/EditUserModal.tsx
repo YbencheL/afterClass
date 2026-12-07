@@ -150,6 +150,8 @@ export default function EditUserModal({
             Username
             <input
               type="text"
+              name="username"
+              autoComplete="off"
               value={username}
               onChange={(event) => setUsername(event.target.value)}
               maxLength={30}
@@ -162,7 +164,9 @@ export default function EditUserModal({
             Display name
             <input
               type="text"
+              name="display-name"
               value={displayName}
+              autoComplete="off"
               onChange={(event) => setDisplayName(event.target.value)}
               maxLength={100}
               required
@@ -174,6 +178,8 @@ export default function EditUserModal({
             Biography
             <Textarea
               value={bio}
+              name="bio"
+              autoComplete="off"
               onChange={(event) => setBio(event.target.value)}
               maxLength={500}
               rows={4}
@@ -185,6 +191,7 @@ export default function EditUserModal({
           <label className="flex flex-col gap-2 text-sm">
             Role
             <Select
+              name="role"
               value={role}
               onChange={(event) => setRole(event.target.value as UserRole)}
               disabled={isOwnAccount}

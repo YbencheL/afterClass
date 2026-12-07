@@ -222,8 +222,8 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
               {pending === 'logout' ? 'Logging out...' : 'Logout'}
             </button>
             <button
-              type="button"
-              onClick={() => void handleSave()}
+              type="submit"
+              form="profile-settings-form"
               disabled={!!pending || (!hasProfileChanges && !hasPasswordChanges)}
               className="cursor-pointer min-h-[49px] rounded-xl bg-[#d8cfee] px-4 text-sm text-[#504a59] sm:px-6 sm:text-base xl:px-9 xl:text-xl"
             >
@@ -253,47 +253,58 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1.74fr)_minmax(0,1fr)] xl:gap-[31px]">
               <div className="min-w-0 space-y-2">
                 <ProfilePicture user={user} pending={pending} onAvatarChange={handleAvatarChange} />
-                <GeneralInfoForm
-                  user={user}
-                  username={draft.username}
-                  onUsernameChange={(value) =>
-                    setDraft((previous) => ({
-                      ...previous,
-                      username: value,
-                    }))
-                  }
-                  bio={draft.bio}
-                  onBioChange={(value) =>
-                    setDraft((previous) => ({
-                      ...previous,
-                      bio: value,
-                    }))
-                  }
+                <form
+                  id="profile-settings-form"
+                  className="space-y-2"
+                  noValidate
+                  onSubmit={(event) => {
+                    event.preventDefault()
+                    void handleSave()
+                  }}
+                >
+                  <GeneralInfoForm
+                    user={user}
+                    username={draft.username}
+                    onUsernameChange={(value) =>
+                      setDraft((previous) => ({
+                        ...previous,
+                        username: value,
+                      }))
+                    }
+                    bio={draft.bio}
+                    onBioChange={(value) =>
+                      setDraft((previous) => ({
+                        ...previous,
+                        bio: value,
+                      }))
+                    }
 
-                  displayName={draft.display_name}
-                  onDisplayNameChange={(value) =>
-                    setDraft((previous) => ({
-                      ...previous,
-                      display_name: value,
-                    }))
-                  }
-                />
-                {user?.oauth_provider === 'google' ? (
-                  <div>
-                    <h3>Password settings</h3>
-                    <p>
-                      Your account uses Google Sign-In. You cannot change your Google password here.
-                    </p>
-                    <p>To change your password, visit your Google Account settings.</p>
-                  </div>
-                ) : (
-                  <ChangePasswordForm
-                    currentPassword={currentPassword}
-                    newPassword={newPassword}
-                    onCurrentPasswordChange={setCurrentPassword}
-                    onNewPasswordChange={setNewPassword}
+                    displayName={draft.display_name}
+                    onDisplayNameChange={(value) =>
+                      setDraft((previous) => ({
+                        ...previous,
+                        display_name: value,
+                      }))
+                    }
                   />
-                )}
+                  {user?.oauth_provider === 'google' ? (
+                    <div>
+                      <h3>Password settings</h3>
+                      <p>
+                        Your account uses Google Sign-In. You cannot change your Google password
+                        here.
+                      </p>
+                      <p>To change your password, visit your Google Account settings.</p>
+                    </div>
+                  ) : (
+                    <ChangePasswordForm
+                      currentPassword={currentPassword}
+                      newPassword={newPassword}
+                      onCurrentPasswordChange={setCurrentPassword}
+                      onNewPasswordChange={setNewPassword}
+                    />
+                  )}
+                </form>
               </div>
               <TwoFactorSettings pending={pending} setPending={setPending} />
               <PrivacySettings
@@ -305,7 +316,7 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
                   onClose()
                   navigate('/', { replace: true })
                 }}
-              />{' '}
+              />
             </div>
           )}
         </div>

@@ -58,6 +58,7 @@ function CodeField({
           <input
             type="text"
             inputMode="numeric"
+            name="two-factor-code"
             autoComplete="one-time-code"
             pattern="[0-9]{6}"
             value={value}

@@ -462,7 +462,7 @@ export default function CreateEventPage() {
                   )}
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="event-members" className="block text-lg  text-ac-text">
+                  <label htmlFor="event-image" className="block text-lg  text-ac-text">
                     Event image
                   </label>
                   <input
