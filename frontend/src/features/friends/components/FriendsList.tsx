@@ -1,7 +1,6 @@
+import Avatar from '../../../shared/ui/Avatar'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
-import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import type { Friend } from '../types/friend.types'
-import { UserRound } from 'lucide-react'
 
 type FriendsListProps = {
   friends: Friend[]
@@ -53,27 +52,13 @@ export default function FriendsList({
           {filteredFriends.map((friend) => (
             <div
               key={friend.id}
-              //   className="flex items-center gap-4
-              //           rounded-2xl bg-[#F6F4FB] p-4"
+
               className="grid grid-cols-[40px_minmax(0,1fr)_110px]
             items-center gap-3 rounded-2xl bg-white p-2
             sm:grid-cols-[64px_minmax(0,1fr)_160px]"
             >
               <div className="relative w-fit">
-                {friend.avatar_url ? (
-                  <img
-                    src={resolveImageUrl(friend.avatar_url)}
-                    alt={friend.display_name}
-                    className="size-10 sm:size-14 rounded-full object-cover"
-                  />
-                ) : (
-                  <div
-                    className="flex size-10 sm:size-14 items-center
-                    justify-center rounded-full bg-[#E8E3F5]"
-                  >
-                    <UserRound size={24} className="text-[#81719F]" />
-                  </div>
-                )}
+                <Avatar src={friend.avatar_url} name={friend.display_name} size="responsive" />
 
                 <span
                   className={`absolute bottom-0 right-0 size-3.5 rounded-full

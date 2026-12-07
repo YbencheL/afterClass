@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Search, UserRound, Eye, Pencil, Trash2 } from 'lucide-react'
+import { Search, Eye, Pencil, Trash2 } from 'lucide-react'
 import type { AdminUser } from '../types/admin.types'
 import type { UserRole } from '../../auth/types/auth.types'
-import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import IconButton from '../../../shared/ui/IconButton'
 import Input from '../../../shared/ui/Input'
 import Select from '../../../shared/ui/Select'
 import StatusBadge from '../../../shared/ui/StatusBadge'
+import Avatar from '../../../shared/ui/Avatar'
 
 type AdminUsersTableProps = {
   users: AdminUser[]
@@ -103,18 +103,7 @@ export default function AdminUsersTable({
               <tr key={user.id} className="transition-colors hover:bg-[#FAF9FD]">
                 <td className="px-4 py-4">
                   <div className="flex items-center gap-3">
-                    {user.avatar_url ? (
-                      <img
-                        src={resolveImageUrl(user.avatar_url)}
-                        alt=""
-                        className="size-11 shrink-0 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#EDEAF8]">
-                        <UserRound size={22} className="text-[#81719F]" />
-                      </div>
-                    )}
-
+                    <Avatar src={user.avatar_url} size="xs" />
                     <div>
                       <p className="text-sm font-medium text-[#222222]">{user.display_name}</p>
 

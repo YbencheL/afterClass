@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Search, UserRound } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { findUserByUsername } from '../api/friends.api'
 import type { PublicUser, Friend } from '../types/friend.types'
-import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
+import Avatar from '../../../shared/ui/Avatar'
 
 type FindFriendsProps = {
   friends: Friend[]
@@ -112,20 +112,7 @@ export default function FindFriends({
           className="flex items-center gap-3 rounded-2xl
     bg-white p-3"
         >
-          {foundUser.avatar_url ? (
-            <img
-              src={resolveImageUrl(foundUser.avatar_url)}
-              alt={foundUser.display_name}
-              className="size-10 rounded-full object-cover sm:size-14"
-            />
-          ) : (
-            <div
-              className="flex size-10 items-center justify-center
-        rounded-full bg-[#E8E3F5] sm:size-14"
-            >
-              <UserRound size={24} className="text-[#81719F]" />
-            </div>
-          )}
+          <Avatar src={foundUser.avatar_url} name={foundUser.display_name} size="responsive" />
 
           <div className="min-w-0">
             <p className="truncate text-sm sm:text-lg">{foundUser.display_name}</p>

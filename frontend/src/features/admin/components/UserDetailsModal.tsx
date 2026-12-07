@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { X, UserRound } from 'lucide-react'
+import { X } from 'lucide-react'
 import { getAdminUser } from '../api/admin.api'
 import type { AdminUser } from '../types/admin.types'
-import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import IconButton from '../../../shared/ui/IconButton'
 import StatusBadge from '../../../shared/ui/StatusBadge'
+import Avatar from '../../../shared/ui/Avatar'
 
 type UserDetailsModalProps = {
   userId: string
@@ -137,17 +137,7 @@ export default function UserDetailsModal({ userId, onClose }: UserDetailsModalPr
         ) : user ? (
           <>
             <div className="mb-6 flex items-center gap-4">
-              {user.avatar_url ? (
-                <img
-                  src={resolveImageUrl(user.avatar_url)}
-                  alt=""
-                  className="size-20 shrink-0 rounded-full object-cover"
-                />
-              ) : (
-                <div className="flex size-20 shrink-0 items-center justify-center rounded-full bg-[#EDEAF8]">
-                  <UserRound size={36} className="text-[#81719F]" />
-                </div>
-              )}
+              <Avatar src={user.avatar_url} size="lg" />
 
               <div className="min-w-0">
                 <h3 className="break-words text-xl text-[#222222]">{user.display_name}</h3>
