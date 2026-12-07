@@ -186,7 +186,7 @@ export default function EventParticipantsPanel({
                   ) : (
                     <div
                       className="flex size-14 items-center
-            justify-center rounded-full bg-[#edeaf8]"
+            justify-center rounded-full bg-ac-background"
                     >
                       <UserRound size={24} className="text-[#81719F]" />
                     </div>
@@ -256,7 +256,7 @@ export default function EventParticipantsPanel({
                   ) : (
                     <div
                       className="flex size-14 items-center
-              justify-center rounded-full bg-[#edeaf8]"
+              justify-center rounded-full bg-ac-background"
                     >
                       <UserRound size={24} className="text-[#81719F]" />
                     </div>

@@ -175,7 +175,7 @@ export default function ExplorePage() {
 
   return (
     <main className="mx-auto min-h-[calc(100dvh-6rem)] max-w-[1440px] px-2 pb-2 mt-2">
-      <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-[2rem] border border-[#e0d9ee] bg-[#edeaf8] pt-20">
+      <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-[2rem] border border-[#e0d9ee] bg-ac-background pt-20">
         <div className="hero-rings" aria-hidden="true" />
         <div
           aria-hidden="true"

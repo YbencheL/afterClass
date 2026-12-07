@@ -158,7 +158,7 @@ export default function UserDetailsModal({ userId, onClose }: UserDetailsModalPr
                 <div key={detail.label} className="rounded-xl bg-[#F8F7FC] p-4">
                   <dt className="mb-1 text-xs text-[#777777]">{detail.label}</dt>
 
-                  <dd className="break-all text-sm text-[#333333]">{detail.value}</dd>
+                  <dd className="break-all text-sm text-ac-text">{detail.value}</dd>
                 </div>
               ))}
             </dl>

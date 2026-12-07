@@ -131,7 +131,7 @@ export default function EditUserModal({
             aria-label="Close edit user"
             onClick={onClose}
             disabled={isSubmitting}
-            className="rounded-full p-2 text-[#777777] hover:bg-[#EDEAF8] disabled:opacity-50"
+            className="rounded-full p-2 text-[#777777] hover:bg-ac-background disabled:opacity-50"
           >
             <X size={22} />
           </button>

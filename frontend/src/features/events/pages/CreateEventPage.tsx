@@ -199,7 +199,7 @@ export default function CreateEventPage() {
     image !== null
   return (
     <main className="mx-auto min-h-[calc(100dvh-6rem)] max-w-[1440px] px-2 pb-2 mt-2 ">
-      <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-4xl border border-[#e0d9ee] bg-[#edeaf8] pt-20 pb-2 px-2">
+      <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-4xl border border-[#e0d9ee] bg-ac-background pt-20 pb-2 px-2">
         <div className="hero-rings" aria-hidden="true" />
         <div className="bg-[#f6f5fd]/70 rounded-4xl flex-1 min-h-0 px-2 py-4 flex flex-col gap-4">
           <div className="flex items-center gap-2 px-6 py-1">
@@ -213,7 +213,7 @@ export default function CreateEventPage() {
             </button>
             <h1 className="text-2xl">Fill all fields to create the event</h1>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto rounded-4xl bg-[#f9f9fe] p-2">
+          <div className="min-h-0 flex-1 overflow-y-auto rounded-4xl bg-ac-surface p-2">
             <form
               className="grid grid-cols-1 gap-6 p-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]"
               onSubmit={handleSubmit}
@@ -371,11 +371,11 @@ export default function CreateEventPage() {
                   </div>
                 </section>
 
-                <section className="space-y-5 border-t border-[#e5e1ed] pt-6">
+                <section className="space-y-5 border-t border-ac-border pt-6">
                   <div>
                     <label
                       htmlFor="event-members"
-                      className="block text-lg font-medium text-[#333333]"
+                      className="block text-lg font-medium text-ac-text"
                     >
                       Event max members<span className="text-red-700 text-[16px]"> *</span>
                     </label>
@@ -396,7 +396,7 @@ export default function CreateEventPage() {
                               <span
                                 key={number}
                                 className={`size-1 rounded-full sm:size-2 ${
-                                  number <= form.needed_people ? 'bg-[#B7A5E4]' : 'bg-[#ded4f4]'
+                                  number <= form.needed_people ? 'bg-ac-primary' : 'bg-[#ded4f4]'
                                 }`}
                               />
                             )
@@ -439,7 +439,7 @@ export default function CreateEventPage() {
                 <h2 className="text-xl font-medium text-[#222222]">Extra info</h2>
 
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="event-description" className="block text-lg text-[#333333]">
+                  <label htmlFor="event-description" className="block text-lg text-ac-text">
                     Event description
                   </label>
                   <Textarea
@@ -462,7 +462,7 @@ export default function CreateEventPage() {
                   )}
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="event-members" className="block text-lg  text-[#333333]">
+                  <label htmlFor="event-members" className="block text-lg  text-ac-text">
                     Event image
                   </label>
                   <input
@@ -475,7 +475,7 @@ export default function CreateEventPage() {
                   />
                   <label
                     htmlFor="event-image"
-                    className="relative cursor-pointer w-full h-64 rounded-lg border border-[#D4D4D4] bg-[#ffffff]  text-[#333333] flex items-center justify-center flex-col gap-2"
+                    className="relative cursor-pointer w-full h-64 rounded-lg border border-[#D4D4D4] bg-[#ffffff]  text-ac-text flex items-center justify-center flex-col gap-2"
                   >
                     {imagePreview ? (
                       <img
@@ -489,7 +489,7 @@ export default function CreateEventPage() {
                           <Upload />
                           <p>Upload an image</p>
                         </div>
-                        <h5 className="text-[12px] text-[#68687C] font-inter">
+                        <h5 className="text-[12px] text-ac-muted font-inter">
                           JPG, PNG, WEBP or GIF, up to 5 MB
                         </h5>
                       </>

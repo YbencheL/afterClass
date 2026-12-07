@@ -28,13 +28,13 @@ export default function NotificationsDropdown({
   return (
     <div
       className="absolute inset-x-3 top-full z-50 mt-2
-      flex flex-col rounded-3xl border-2 border-[#E5E1ED]
+      flex flex-col rounded-3xl border-2 border-ac-border
       bg-[#F6F4FB] p-4 shadow-xl
       md:left-auto md:right-0 md:mt-5 md:w-[380px]
       xl:-right-7"
     >
       <div className="mb-4 flex shrink-0 items-center justify-between gap-2">
-        <h2 className="text-xl text-[#333333]">Notifications</h2>
+        <h2 className="text-xl text-ac-text">Notifications</h2>
 
         <button
           type="button"

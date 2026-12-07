@@ -100,7 +100,7 @@ export default function AdminPage() {
 
   return (
     <main className="mx-auto max-w-[1440px] px-2 pb-2 pt-28">
-      <div className="rounded-3xl border border-[#E0D9EE] bg-[#EDEAF8] p-4 sm:p-8">
+      <div className="rounded-3xl border border-[#E0D9EE] bg-ac-background p-4 sm:p-8">
         {/* Header */}
         <div className="mb-8 flex items-center gap-4">
           <div className="rounded-2xl bg-[#D8CFEE] p-4">
