@@ -1,4 +1,4 @@
-import { ChevronLeft, Clock3, Clock9, MapPin, Trash, Upload, AlertCircle } from 'lucide-react'
+import { ChevronLeft, Clock3, Clock9, MapPin, Trash, Upload } from 'lucide-react'
 import '../../landing/landing.css'
 import { useState, type ChangeEvent, useEffect, useRef, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
@@ -8,6 +8,7 @@ import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 import Input from '../../../shared/ui/Input'
 import Textarea from '../../../shared/ui/Textarea'
 import Select from '../../../shared/ui/Select'
+import Alert from '../../../shared/ui/Alert'
 
 export default function CreateEventPage() {
   const [form, setForm] = useState({
@@ -369,9 +370,7 @@ export default function CreateEventPage() {
                     </div>
                   </div>
                 </section>
-                {/* <section className="space-y-5 border-t border-[#D9D9D9] pt-6">
 
-              </section> */}
                 <section className="space-y-5 border-t border-[#e5e1ed] pt-6">
                   <div>
                     <label
@@ -538,12 +537,7 @@ export default function CreateEventPage() {
                       )}
                     </button>
                   </div>
-                  {submitError && (
-                    <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                      <AlertCircle className="size-5 shrink-0" />
-                      <p>{submitError}</p>
-                    </div>
-                  )}
+                  {submitError && <Alert variant="error">{submitError}</Alert>}
                 </div>
               </section>
             </form>

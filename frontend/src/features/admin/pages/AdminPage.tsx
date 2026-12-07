@@ -7,6 +7,7 @@ import UserDetailsModal from '../components/UserDetailsModal'
 import EditUserModal from '../components/EditUserModal'
 import { useAuth } from '../../auth/hooks/useAuth'
 import Button from '../../../shared/ui/Button'
+import Alert from '../../../shared/ui/Alert'
 
 export default function AdminPage() {
   const { user: currentUser, setUser } = useAuth()
@@ -147,9 +148,9 @@ export default function AdminPage() {
           ) : (
             <>
               {deleteError && (
-                <p role="alert" className="mb-4 text-sm text-red-600">
+                <Alert variant="error" className="mb-4">
                   {deleteError}
-                </p>
+                </Alert>
               )}
 
               <AdminUsersTable

@@ -9,6 +9,7 @@ import { useAuth } from '../../auth/hooks/useAuth'
 import { ApiError } from '../../../shared/api/ApiError'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 import Textarea from '../../../shared/ui/Textarea'
+import Alert from '../../../shared/ui/Alert'
 
 type EventRatingsSectionProps = {
   event: EventDetails
@@ -133,9 +134,7 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
         </div>
       ) : error ? (
         <div className="flex flex-col items-start gap-3">
-          <p role="alert" className="text-sm text-red-500">
-            {error}
-          </p>
+          <Alert variant="error">{error}</Alert>
 
           <button
             type="button"
@@ -159,9 +158,11 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
             </span>
           </div>
           {hasAlreadyRated ? (
-            <p className="rounded-xl bg-[#E5F5E6] p-3 text-sm text-[#397548]">
-              You have already rated this event.
-            </p>
+            <Alert variant="success">
+              {hasSubmitted
+                ? 'Your rating has been submitted successfully!'
+                : 'You have already rated this event.'}
+            </Alert>
           ) : canRate ? (
             <form
               className="flex flex-col gap-3 rounded-xl bg-[#F5F3FC] p-4"
@@ -194,16 +195,10 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
               <span className="text-right text-xs text-[#777777]">{comment.length}/500</span>
 
               {hasSubmitted && (
-                <p role="status" className="rounded-xl bg-[#E5F5E6] p-3 text-sm text-[#397548]">
-                  Your rating has been submitted successfully!
-                </p>
+                <Alert variant="success">Your rating has been submitted successfully!</Alert>
               )}
 
-              {submitError && !hasAlreadyRated && (
-                <p role="alert" className="text-sm text-red-500">
-                  {submitError}
-                </p>
-              )}
+              {submitError && !hasAlreadyRated && <Alert variant="error">{submitError}</Alert>}
 
               <button
                 type="submit"
