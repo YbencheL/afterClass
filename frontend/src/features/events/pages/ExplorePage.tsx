@@ -9,6 +9,7 @@ import type { ApplicationStatus, Event, EventsResponse } from '../types/event.ty
 
 import '../../landing/landing.css'
 import Button from '../../../shared/ui/Button'
+import EmptyState from '../../../shared/ui/EmptyState'
 
 const pageSize = 6
 const defaultFilters: EventFilters = {
@@ -242,25 +243,23 @@ export default function ExplorePage() {
             </div>
           )}
           {data && visibleEvents.length === 0 && (
-            <div className="rounded-3xl border border-white bg-white/75 px-5 py-12 text-center mt-6 h-full flex flex-col justify-center">
-              <CalendarX2 aria-hidden="true" className="mx-auto mb-3 size-8 text-violet-700" />
-              <h2 className="text-xl font-medium">
-                {hasFilters ? 'No events match these filters' : 'No upcoming events'}
-              </h2>
+            <EmptyState
+              icon={CalendarX2}
+              title={hasFilters ? 'No events match these filters' : 'No upcoming events'}
+              className="rounded-3xl border border-white bg-white/75 px-5 py-12 mt-6 h-full"
+            >
               {hasFilters && (
-                <div>
-                  <Button
-                    onClick={() => {
-                      setPlaceInput('')
-                      changeFilters({ ...defaultFilters, sort: filters.sort })
-                    }}
-                    className="mt-5"
-                  >
-                    Clear filters
-                  </Button>
-                </div>
+                <Button
+                  onClick={() => {
+                    setPlaceInput('')
+                    changeFilters({ ...defaultFilters, sort: filters.sort })
+                  }}
+                  className="mt-2"
+                >
+                  Clear filters
+                </Button>
               )}
-            </div>
+            </EmptyState>
           )}
           {currentResult && 'data' in currentResult && visibleEvents.length > 0 && (
             <>

@@ -1,4 +1,5 @@
 import Avatar from '../../../shared/ui/Avatar'
+import EmptyState from '../../../shared/ui/EmptyState'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 import type { Friend } from '../types/friend.types'
 
@@ -41,9 +42,9 @@ export default function FriendsList({
       ) : error ? (
         <p className="py-10 text-center text-red-500">{error}</p>
       ) : friends.length === 0 ? (
-        <p className="py-10 text-center text-[#777777]">You don't have any friends yet.</p>
+        <EmptyState message="You don't have any friends yet." />
       ) : filteredFriends.length === 0 ? (
-        <p className="py-10 text-center text-[#777777]">No friends match your search.</p>
+        <EmptyState message="No friends match your search." />
       ) : (
         <div
           className="flex min-h-0 flex-1 flex-col
