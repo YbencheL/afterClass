@@ -4,6 +4,7 @@ import type { Event } from '../types/event.types'
 import { categoryImages } from '../utils/categoryImages'
 import { Link } from 'react-router'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
+import StatusBadge from '../../../shared/ui/StatusBadge'
 
 type EventCardProps = {
   event: Event
@@ -61,20 +62,13 @@ export default function EventCard({
     .map((name) => name[0])
     .join('')
 
-  const statusColors: Record<string, string> = {
-    Joined: 'bg-[#a7e3ba] text-[#14532d] border-[#65bc8c]',
-
-    'Request pending': 'bg-[#f3d28a] text-[#78350f] border-[#d9a94d]',
-
-    'Request declined': 'bg-[#efb1bb] text-[#881337] border-[#d77c91]',
-
-    'Event full': 'bg-[#d2d5df] text-[#414552] border-[#aeb3c1]',
-
-    'Your event': 'bg-[#ccb8eb] text-[#4c1d95] border-[#a991d5]',
+  const statusVariants: Record<string, 'success' | 'warning' | 'danger' | 'neutral' | 'primary'> = {
+    Joined: 'success',
+    'Request pending': 'warning',
+    'Request declined': 'danger',
+    'Event full': 'neutral',
+    'Your event': 'primary',
   }
-
-  const buttonColors =
-    (joinStatus && statusColors[joinStatus]) || 'bg-[#d5c5ef] text-[#442477] border-[#b8a0df]'
 
   return (
     <main
@@ -179,9 +173,9 @@ export default function EventCard({
 
           <div className="flex items-center gap-x-2.5 gap-y-1">
             {joinStatus ? (
-              <span className={`rounded-full border px-3 py-2 text-sm font-medium ${buttonColors}`}>
+              <StatusBadge variant={statusVariants[joinStatus] ?? 'primary'} size="md">
                 {joinStatus}
-              </span>
+              </StatusBadge>
             ) : (
               <button
                 type="button"

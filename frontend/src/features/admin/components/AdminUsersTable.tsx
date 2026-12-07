@@ -6,6 +6,7 @@ import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import IconButton from '../../../shared/ui/IconButton'
 import Input from '../../../shared/ui/Input'
 import Select from '../../../shared/ui/Select'
+import StatusBadge from '../../../shared/ui/StatusBadge'
 
 type AdminUsersTableProps = {
   users: AdminUser[]
@@ -125,15 +126,12 @@ export default function AdminUsersTable({
                 <td className="px-4 py-4 text-sm text-[#585858]">{user.email}</td>
 
                 <td className="px-4 py-4">
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs capitalize ${
-                      user.role === 'admin'
-                        ? 'bg-[#D8CFEE] text-[#655384]'
-                        : 'bg-[#F0F0F0] text-[#666666]'
-                    }`}
+                  <StatusBadge
+                    variant={user.role === 'admin' ? 'primary' : 'neutral'}
+                    className="capitalize"
                   >
                     {user.role}
-                  </span>
+                  </StatusBadge>
                 </td>
 
                 <td className="whitespace-nowrap px-4 py-4 text-sm text-[#777777]">

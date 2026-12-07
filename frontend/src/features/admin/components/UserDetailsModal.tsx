@@ -4,6 +4,7 @@ import { getAdminUser } from '../api/admin.api'
 import type { AdminUser } from '../types/admin.types'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import IconButton from '../../../shared/ui/IconButton'
+import StatusBadge from '../../../shared/ui/StatusBadge'
 
 type UserDetailsModalProps = {
   userId: string
@@ -153,9 +154,12 @@ export default function UserDetailsModal({ userId, onClose }: UserDetailsModalPr
 
                 <p className="break-all text-sm text-[#777777]">@{user.username}</p>
 
-                <span className="mt-2 inline-block rounded-full bg-[#EDEAF8] px-3 py-1 text-xs text-[#81719F]">
+                <StatusBadge
+                  variant={user.role === 'admin' ? 'primary' : 'neutral'}
+                  className="mt-2"
+                >
                   {user.role === 'admin' ? 'Administrator' : 'Regular user'}
-                </span>
+                </StatusBadge>
               </div>
             </div>
 
