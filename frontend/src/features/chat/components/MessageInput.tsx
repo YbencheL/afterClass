@@ -32,6 +32,8 @@ export default function MessageInput({ onSend, isConnected }: MessageInputProps)
       <div className="flex items-center gap-3 rounded-2xl border border-[#DFE4F6] bg-[#F8F7FD] p-2">
         <input
           type="text"
+          name="message"
+          aria-label="Chat message"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Type something..."

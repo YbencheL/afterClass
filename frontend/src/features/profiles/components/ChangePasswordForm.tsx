@@ -31,6 +31,7 @@ export default function ChangePasswordForm({
             <span className="mb-2 block px-2 text-base xl:mb-3 xl:text-xl">{label}</span>
             <span className="relative block">
               <input
+                name={label === 'Current password' ? 'current-password' : 'new-password'}
                 type={
                   (label === 'Current password' ? showCurrentPassword : showNewPassword)
                     ? 'text'

@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { Search, UserRound, Eye, Pencil, Trash2 } from 'lucide-react'
+import { Search, Eye, Pencil, Trash2 } from 'lucide-react'
 import type { AdminUser } from '../types/admin.types'
 import type { UserRole } from '../../auth/types/auth.types'
-import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import IconButton from '../../../shared/ui/IconButton'
 import Input from '../../../shared/ui/Input'
+import Select from '../../../shared/ui/Select'
+import StatusBadge from '../../../shared/ui/StatusBadge'
+import Avatar from '../../../shared/ui/Avatar'
 
 type AdminUsersTableProps = {
   users: AdminUser[]
@@ -45,6 +47,7 @@ export default function AdminUsersTable({
 
           <Input
             type="search"
+            name="admin-user-search"
             aria-label="Search users"
             placeholder="Search users..."
             value={search}
@@ -53,16 +56,18 @@ export default function AdminUsersTable({
           />
         </div>
 
-        <select
-          aria-label="Filter users by role"
-          value={roleFilter}
-          onChange={(event) => setRoleFilter(event.target.value as UserRole | 'all')}
-          className="rounded-xl border border-[#E0D9EE] bg-[#F8F7FC] px-4 py-3 outline-none focus:border-[#9281C4]"
-        >
-          <option value="all">All roles</option>
-          <option value="user">Regular users</option>
-          <option value="admin">Administrators</option>
-        </select>
+        <div className="shrink-0">
+          <Select
+            name="admin-role-filter"
+            aria-label="Filter users by role"
+            value={roleFilter}
+            onChange={(event) => setRoleFilter(event.target.value as UserRole | 'all')}
+          >
+            <option value="all">All roles</option>
+            <option value="user">Regular users</option>
+            <option value="admin">Administrators</option>
+          </Select>
+        </div>
       </div>
 
       <p className="mb-4 text-sm text-[#777777]" aria-live="polite">
@@ -100,18 +105,7 @@ export default function AdminUsersTable({
               <tr key={user.id} className="transition-colors hover:bg-[#FAF9FD]">
                 <td className="px-4 py-4">
                   <div className="flex items-center gap-3">
-                    {user.avatar_url ? (
-                      <img
-                        src={resolveImageUrl(user.avatar_url)}
-                        alt=""
-                        className="size-11 shrink-0 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#EDEAF8]">
-                        <UserRound size={22} className="text-[#81719F]" />
-                      </div>
-                    )}
-
+                    <Avatar src={user.avatar_url} size="xs" />
                     <div>
                       <p className="text-sm font-medium text-[#222222]">{user.display_name}</p>
 
@@ -123,15 +117,12 @@ export default function AdminUsersTable({
                 <td className="px-4 py-4 text-sm text-[#585858]">{user.email}</td>
 
                 <td className="px-4 py-4">
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs capitalize ${
-                      user.role === 'admin'
-                        ? 'bg-[#D8CFEE] text-[#655384]'
-                        : 'bg-[#F0F0F0] text-[#666666]'
-                    }`}
+                  <StatusBadge
+                    variant={user.role === 'admin' ? 'primary' : 'neutral'}
+                    className="capitalize"
                   >
                     {user.role}
-                  </span>
+                  </StatusBadge>
                 </td>
 
                 <td className="whitespace-nowrap px-4 py-4 text-sm text-[#777777]">

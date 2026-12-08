@@ -2,6 +2,7 @@ import { Bell } from 'lucide-react'
 import type { Notification } from '../types/notification.types'
 import NotificationItem from './NotificationItem'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
+import EmptyState from '../../../shared/ui/EmptyState'
 
 type NotificationsDropdownProps = {
   notifications: Notification[]
@@ -27,13 +28,13 @@ export default function NotificationsDropdown({
   return (
     <div
       className="absolute inset-x-3 top-full z-50 mt-2
-      flex flex-col rounded-3xl border-2 border-[#E5E1ED]
+      flex flex-col rounded-3xl border-2 border-ac-border
       bg-[#F6F4FB] p-4 shadow-xl
       md:left-auto md:right-0 md:mt-5 md:w-[380px]
       xl:-right-7"
     >
       <div className="mb-4 flex shrink-0 items-center justify-between gap-2">
-        <h2 className="text-xl text-[#333333]">Notifications</h2>
+        <h2 className="text-xl text-ac-text">Notifications</h2>
 
         <button
           type="button"
@@ -60,13 +61,7 @@ export default function NotificationsDropdown({
       ) : error ? (
         <p className="py-5 text-center text-sm text-red-500">{error}</p>
       ) : notifications.length === 0 ? (
-        <div
-          className="flex flex-col items-center gap-3
-          py-10 text-[#969696]"
-        >
-          <Bell size={32} />
-          <p>You have no notifications yet.</p>
-        </div>
+        <EmptyState icon={Bell} message="You have no notifications yet." />
       ) : (
         <div
           className="flex max-h-[50dvh] flex-col

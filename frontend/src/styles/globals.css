@@ -25,7 +25,7 @@ body {
 
 /* Firefox */
 .custom-scrollbar {
-  scrollbar-width: 10px;
+  scrollbar-width: thin;
   scrollbar-color: #a99ac5 transparent;
 }
 

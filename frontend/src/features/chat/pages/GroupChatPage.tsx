@@ -26,7 +26,7 @@ function GroupChatFeedback({ title, message, type = 'error' }: GroupChatFeedback
       <div
         className="relative isolate flex min-h-[98dvh]
         flex-col overflow-hidden rounded-4xl
-        border border-[#e0d9ee] bg-[#edeaf8]
+        border border-[#e0d9ee] bg-ac-background
         pt-[90px] pb-2 px-2"
       >
         <div className="hero-rings" aria-hidden="true" />
@@ -45,7 +45,7 @@ function GroupChatFeedback({ title, message, type = 'error' }: GroupChatFeedback
             <AlertCircle size={40} className="text-[#C46B75]" />
           )}
 
-          <h2 className="text-xl text-[#333333] sm:text-2xl">{title}</h2>
+          <h2 className="text-xl text-ac-text sm:text-2xl">{title}</h2>
 
           {message && <p className="max-w-md text-sm text-[#777777]">{message}</p>}
         </div>
@@ -188,7 +188,7 @@ function GroupChatContent({ eventId }: { eventId: string | undefined }) {
       <div
         className="relative isolate flex min-h-[98dvh] flex-col
         overflow-hidden rounded-4xl border border-[#e0d9ee]
-        bg-[#edeaf8] pt-[90px] pb-2 px-2 xl:h-[98dvh]"
+        bg-ac-background pt-[90px] pb-2 px-2 xl:h-[98dvh]"
       >
         <div className="hero-rings" aria-hidden="true" />
 

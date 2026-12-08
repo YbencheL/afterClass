@@ -398,7 +398,7 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
       <div
         className="relative isolate flex min-h-[98dvh] flex-col
   overflow-hidden rounded-4xl border border-[#e0d9ee]
-  bg-[#edeaf8] pt-24 pb-2 px-2 xl:h-[98dvh]"
+  bg-ac-background pt-24 pb-2 px-2 xl:h-[98dvh]"
       >
         <div className="hero-rings" aria-hidden="true" />
 
@@ -416,7 +416,7 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
             <div className="flex flex-1 flex-col items-center justify-center gap-3">
               <AlertCircle size={36} className="text-[#C46B75]" />
 
-              <h3 className="text-lg text-[#333333]">Unable to load event details</h3>
+              <h3 className="text-lg text-ac-text">Unable to load event details</h3>
 
               <p className="text-sm text-[#777777]">{error}</p>
             </div>

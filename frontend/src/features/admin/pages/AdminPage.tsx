@@ -7,6 +7,7 @@ import UserDetailsModal from '../components/UserDetailsModal'
 import EditUserModal from '../components/EditUserModal'
 import { useAuth } from '../../auth/hooks/useAuth'
 import Button from '../../../shared/ui/Button'
+import Alert from '../../../shared/ui/Alert'
 
 export default function AdminPage() {
   const { user: currentUser, setUser } = useAuth()
@@ -99,7 +100,7 @@ export default function AdminPage() {
 
   return (
     <main className="mx-auto max-w-[1440px] px-2 pb-2 pt-28">
-      <div className="rounded-3xl border border-[#E0D9EE] bg-[#EDEAF8] p-4 sm:p-8">
+      <div className="rounded-3xl border border-[#E0D9EE] bg-ac-background p-4 sm:p-8">
         {/* Header */}
         <div className="mb-8 flex items-center gap-4">
           <div className="rounded-2xl bg-[#D8CFEE] p-4">
@@ -147,9 +148,9 @@ export default function AdminPage() {
           ) : (
             <>
               {deleteError && (
-                <p role="alert" className="mb-4 text-sm text-red-600">
+                <Alert variant="error" className="mb-4">
                   {deleteError}
-                </p>
+                </Alert>
               )}
 
               <AdminUsersTable

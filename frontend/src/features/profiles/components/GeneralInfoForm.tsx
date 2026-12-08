@@ -1,3 +1,4 @@
+import Textarea from '../../../shared/ui/Textarea'
 import type { LoginResponse } from '../../auth/types/auth.types'
 
 const inputClass =
@@ -33,6 +34,8 @@ export default function GeneralInfoForm({
           <span className="mb-1.5 block px-2 text-base xl:text-xl">Username</span>
           <input
             type="text"
+            name="username"
+            autoComplete="username"
             value={username}
             onChange={(event) => onUsernameChange(event.target.value)}
             className={`${inputClass} bg-white`}
@@ -42,7 +45,9 @@ export default function GeneralInfoForm({
           <span className="mb-1.5 block px-2 text-base xl:text-xl">Email</span>
           <input
             type="email"
+            name="email"
             value={user.email ?? ''}
+            autoComplete="off"
             readOnly
             className={`${inputClass} bg-[#f0f0f0] text-[#606060]`}
           />
@@ -51,6 +56,7 @@ export default function GeneralInfoForm({
           <span className="mb-1.5 block px-2 text-base xl:text-xl">Display name</span>
           <input
             type="text"
+            name="display-name"
             value={displayName}
             onChange={(event) => onDisplayNameChange(event.target.value)}
             minLength={2}
@@ -61,13 +67,14 @@ export default function GeneralInfoForm({
         </label>
         <label className="sm:col-span-2">
           <span className="mb-1.5 block px-2 text-base xl:text-xl">Biography</span>
-          <textarea
+          <Textarea
+            name="bio"
             value={bio}
             onChange={(event) => onBioChange(event.target.value)}
             placeholder="Type something..."
             maxLength={500}
             rows={2}
-            className="block min-h-[92px] w-full resize-none rounded-xl border border-[#d0d0d0] bg-white px-4 py-3 text-base placeholder:text-[#777] xl:text-xl"
+            className="block min-h-[92px] resize-none text-base placeholder:text-[#777] xl:text-xl"
           />
         </label>
       </div>

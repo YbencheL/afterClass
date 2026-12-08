@@ -110,6 +110,8 @@ export default function FriendsPage() {
 
                 <input
                   type="text"
+                  name="friends-search"
+                  aria-label="Search friends"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search friends..."

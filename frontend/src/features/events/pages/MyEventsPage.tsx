@@ -118,7 +118,7 @@ export default function MyEventsPage() {
       )}
 
       <main className="mx-auto max-w-[1440px] px-2 pb-2 mt-2">
-        <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-4xl border border-[#e0d9ee] bg-[#edeaf8] pt-24 pb-2 px-2">
+        <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-4xl border border-[#e0d9ee] bg-ac-background pt-24 pb-2 px-2">
           <div className="hero-rings" aria-hidden="true" />
 
           {/* Header and filters */}
@@ -132,7 +132,7 @@ export default function MyEventsPage() {
           />
 
           {/* Events list */}
-          <div className="min-h-0 flex-1 overflow-y-auto rounded-4xl bg-[#f9f9fe] p-4">
+          <div className="min-h-0 flex-1 overflow-y-auto rounded-4xl bg-ac-surface p-4">
             {isLoading ? (
               <div className="flex h-full flex-col items-center justify-center gap-3">
                 <LoadingSpinner size={36} className=" text-[#9281C4]" />
@@ -142,7 +142,7 @@ export default function MyEventsPage() {
               <div className="flex h-full flex-col items-center justify-center gap-3">
                 <AlertCircle size={36} className="text-[#C46B75]" />
 
-                <h3 className="text-lg text-[#333333]">Unable to load events</h3>
+                <h3 className="text-lg text-ac-text">Unable to load events</h3>
 
                 <p className="text-sm text-[#777777]">{error}</p>
               </div>

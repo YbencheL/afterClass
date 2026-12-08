@@ -4,6 +4,8 @@ import { X } from 'lucide-react'
 import { updateAdminUser } from '../api/admin.api'
 import type { AdminUser, UpdateAdminUserRequest } from '../types/admin.types'
 import type { UserRole } from '../../auth/types/auth.types'
+import Textarea from '../../../shared/ui/Textarea'
+import Select from '../../../shared/ui/Select'
 
 type EditUserModalProps = {
   user: AdminUser
@@ -129,7 +131,7 @@ export default function EditUserModal({
             aria-label="Close edit user"
             onClick={onClose}
             disabled={isSubmitting}
-            className="rounded-full p-2 text-[#777777] hover:bg-[#EDEAF8] disabled:opacity-50"
+            className="rounded-full p-2 text-[#777777] hover:bg-ac-background disabled:opacity-50"
           >
             <X size={22} />
           </button>
@@ -148,6 +150,8 @@ export default function EditUserModal({
             Username
             <input
               type="text"
+              name="username"
+              autoComplete="off"
               value={username}
               onChange={(event) => setUsername(event.target.value)}
               maxLength={30}
@@ -160,7 +164,9 @@ export default function EditUserModal({
             Display name
             <input
               type="text"
+              name="display-name"
               value={displayName}
+              autoComplete="off"
               onChange={(event) => setDisplayName(event.target.value)}
               maxLength={100}
               required
@@ -170,27 +176,29 @@ export default function EditUserModal({
 
           <label className="flex flex-col gap-2 text-sm">
             Biography
-            <textarea
+            <Textarea
               value={bio}
+              name="bio"
+              autoComplete="off"
               onChange={(event) => setBio(event.target.value)}
               maxLength={500}
               rows={4}
-              className={`${inputClass} resize-none`}
+              className="resize-none"
             />
             <span className="text-right text-xs text-[#777777]">{bio.length}/500</span>
           </label>
 
           <label className="flex flex-col gap-2 text-sm">
             Role
-            <select
+            <Select
+              name="role"
               value={role}
               onChange={(event) => setRole(event.target.value as UserRole)}
               disabled={isOwnAccount}
-              className={inputClass}
             >
               <option value="user">Regular user</option>
               <option value="admin">Administrator</option>
-            </select>
+            </Select>
             {isOwnAccount && (
               <span className="text-xs text-[#777777]">You cannot change your own role here.</span>
             )}
