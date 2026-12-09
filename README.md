@@ -6,7 +6,7 @@
 
 AfterClass is a web platform for students living on the same campus. Students find it hard to look for people who want to play chess, play football, study together, go for a walk or just chat. Today that happens through scattered social media posts that are easy to miss and impossible to organize.
 
-A student creates a timed event (category, place, start, end, number of people needed, photo, description). Other students browse and search events and apply. Applying puts the applicant in the event's chat room, where the creator and the applicants talk. The creator accepts or rejects each applicant, and the event locks when enough people are accepted. After it ends, accepted attendees can rate it.
+A student creates a timed event (category, place, start, end, number of people needed, photo, description). Other students browse and search events and apply. Applying puts the applicant in the event's chat room (once his application is accepted), where the creator and the applicants talk. The creator accepts or rejects each applicant, and the event locks when enough people are accepted. After it ends, accepted attendees can rate it.
 
 ### Key features
 
@@ -27,7 +27,7 @@ A student creates a timed event (category, place, start, end, number of people n
 ### Prerequisites
 
 - Docker and Docker Compose
-- `make` and `openssl`
+- `make`
 
 ### First run
 
@@ -46,20 +46,18 @@ All variables are listed in `.env.example`. The four secrets must be different r
 
 | Login | Role(s) | Responsibilities |
 |---|---|---|
-| ybenchel | Developer (backend) `[TODO: add PO / PM / Tech Lead if you hold it]` | Foundation, database and migrations, auth, 2FA, Google sign-in, profile, notifications, friends and invites, account deletion, GDPR, admin API |
+| ybenchel | Developer (backend) `PM` | Foundation, database and migrations, auth, 2FA, Google sign-in, profile, notifications, friends and invites, account deletion, GDPR, admin API |
 | iel-ouar | Developer (backend) `[TODO: add role]` | Events, applications, chat rooms, WebSocket gateway, uploads, search, My Events, ratings, workflow and concurrency tests |
 | okhourss | Developer (frontend logic) `[TODO: add role]` | Application logic, API integration, pages and state |
 | sdriouec | Developer (frontend styling and design) `[TODO: add role]` | Figma design, styling of the pages, design system components |
-
-The four required roles (Product Owner, Project Manager, Technical Lead, Developers) are shared across the team as follows: `[TODO: write who holds PO, PM and Tech Lead]`.
 
 Containerization (Docker Compose, nginx, HTTPS) was done as a group.
 
 ## Project Management
 
-- **Work organization:** the work was split by area between the two backend and the two frontend developers (see the table above). Each backend area was written as a task list with a "done when" condition, and shared decisions (error codes, lock order, result shape for real-time pushes) were written down once so both backend developers followed the same rules. Schema changes were merged by one person only, through pull requests. `[TODO: add how often you met and how tasks were assigned]`
-- **Tools:** Git and GitHub with pull requests, Figma for the design. `[TODO: add GitHub Issues / Trello if used]`
-- **Communication:** `[TODO: Discord / Slack / other]`
+- **Work organization:** the work was split by area between the two backend and the two frontend developers (see the table above). Each backend area was written as a task list with a "done when" condition, and shared decisions (error codes, lock order, result shape for real-time pushes) were written down once so both backend developers followed the same rules. Schema changes were merged by one person only, through pull requests.
+- **Tools:** Git and GitHub with pull requests, Figma for the design.
+- **Communication:** we used a discord group as our main communication hub.
 
 ## Technical Stack
 
@@ -73,7 +71,7 @@ Containerization (Docker Compose, nginx, HTTPS) was done as a group.
 
 ### Justification of major choices
 
-- **PostgreSQL:** strong relations and rules that must hold under concurrent actions. It gives real transactions, row-level locking and unique constraints.
+- **PostgreSQL:** strong relations and rules that must hold under concurrent actions. It gives real transactions, easy setup, useful features.
 - **Prisma:** schema, migrations and typed queries in one place, with raw SQL only for row locks.
 - **Express and React:** both count as frameworks, and one language family (JavaScript/TypeScript) across the stack.
 - **Nginx:** one HTTPS origin for the frontend, `/api` and `/ws`.

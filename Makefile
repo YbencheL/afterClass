@@ -5,13 +5,18 @@ up: cert
 
 cert:
 	mkdir -p infra/nginx/certs
-	openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
-		-keyout infra/nginx/certs/server.key \
-		-out infra/nginx/certs/server.crt \
-		-subj "/CN=localhost" \
-		-addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+	@if [ ! -f infra/nginx/certs/server.crt ] || [ ! -f infra/nginx/certs/server.key ]; then \\
+		openssl req -x509 -nodes -newkey rsa:2048 -days 365 \\
+			-keyout infra/nginx/certs/server.key \\
+			-out infra/nginx/certs/server.crt \\
+			-subj "/CN=localhost" \\
+			-addext "subjectAltName=DNS:localhost,IP:127.0.0.1"; \\
+	fi
 
 down:
+	$(COMPOSE) down
+
+reset:
 	$(COMPOSE) down -v
 
 rebuild:
@@ -22,3 +27,5 @@ logs:
 
 status:
 	$(COMPOSE) ps
+
+.PHONY: up cert down rebuild logs status
