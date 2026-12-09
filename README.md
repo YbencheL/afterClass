@@ -34,7 +34,6 @@ A student creates a timed event (category, place, start, end, number of people n
 ```bash
 cp .env.example .env     # then fill in the values (see below)
 make up                  # generates the self-signed certificate if missing, then builds and starts postgres, backend, frontend, nginx
-make seed                # loads the demo data
 ```
 
 Open `https://localhost:8443`. The browser will warn about the self-signed certificate; accept it to continue. HTTP requests are redirected to HTTPS.
@@ -160,8 +159,6 @@ All ids are UUID strings, except `Message.id` which is an auto-increment integer
 | Support for additional browsers | Minor | 1 |
 | Custom design system with reusable components | Minor | 1 |
 | **Total bonus** | | **5** |
-
-The bonus part only counts if all 14 required points are validated, and is capped at 5 points.
 
 - **Advanced permissions (2), ybenchel, okhourss:** an admin role with an admin area where administrators can view, edit and delete users and change roles. Regular users do not see the admin pages and the API refuses them. Two roles are used (admin and user). We kept a small role set on purpose, because the platform has no need for a guest or moderator.
 - **GDPR compliance (1), ybenchel:** users can export all their data (profile, events, applications, messages, ratings, friends, notifications) as one JSON file, built from fixed DTOs so no secret is exposed. The file is also sent to them by email. Account deletion needs the email, plus the password or a 2FA code when the account has them. It runs in one locked transaction that cancels the user's active event, withdraws their active application, anonymizes the profile and revokes all sessions, then a confirmation email is sent. Messages and ratings stay under "Deleted User". The privacy policy and terms pages document this.
