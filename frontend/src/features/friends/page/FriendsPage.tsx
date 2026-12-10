@@ -7,6 +7,7 @@ import FriendsHeader from '../components/FriendsHeader'
 import FriendsList from '../components/FriendsList'
 import FindFriends from '../components/FindFriends'
 import { useAuth } from '../../auth/hooks/useAuth'
+import FriendProfileModal from '../components/FriendProfileModal'
 
 export default function FriendsPage() {
   const [friends, setFriends] = useState<Friend[]>([])
@@ -16,6 +17,7 @@ export default function FriendsPage() {
   const [actionError, setActionError] = useState('')
   const [search, setSearch] = useState('')
   const [activeTab, setActiveTab] = useState<'list' | 'find'>('list')
+  const [selectedFriend, setSelectedFriend] = useState<Friend | null>(null)
   const { user } = useAuth()
 
   useEffect(() => {
@@ -130,6 +132,7 @@ export default function FriendsPage() {
                 error={error}
                 removingFriendId={removingFriendId}
                 onRemoveFriend={handleRemoveFriend}
+                onViewFriend={setSelectedFriend}
               />
             </>
           ) : (
@@ -142,6 +145,9 @@ export default function FriendsPage() {
           )}
         </div>
       </div>
+      {selectedFriend && (
+        <FriendProfileModal friend={selectedFriend} onClose={() => setSelectedFriend(null)} />
+      )}
     </main>
   )
 }
