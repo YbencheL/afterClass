@@ -1,4 +1,4 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router'
+import { BrowserRouter, Route, Routes } from 'react-router'
 import MainLayout from '../shared/layouts/MainLayout'
 import ExplorePage from '../features/events/pages/ExplorePage'
 import CreateEventPage from '../features/events/pages/CreateEventPage'
@@ -17,6 +17,7 @@ import PrivacyPolicyPage from '../features/legal/pages/PrivacyPolicyPage'
 import TermsOfServicePage from '../features/legal/pages/TermsOfServicePage'
 import AdminRoute from '../features/auth/components/AdminRoute'
 import AdminPage from '../features/admin/pages/AdminPage'
+import NotFoundPage from '../shared/pages/NotFoundPage'
 
 export default function AppRouter() {
   return (
@@ -54,15 +55,7 @@ export default function AppRouter() {
           </Route>
 
           {/* Not found */}
-          <Route
-            path="*"
-            element={
-              <section className="p-10">
-                <h1>Page not found</h1>
-                <Link to="/">Back to home</Link>
-              </section>
-            }
-          />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
