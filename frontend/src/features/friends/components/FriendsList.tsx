@@ -10,6 +10,7 @@ type FriendsListProps = {
   error: string
   removingFriendId: string | null
   onRemoveFriend: (friend: Friend) => Promise<void>
+  onViewFriend: (friend: Friend) => void
 }
 
 export default function FriendsList({
@@ -19,6 +20,7 @@ export default function FriendsList({
   error,
   removingFriendId,
   onRemoveFriend,
+  onViewFriend,
 }: FriendsListProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -73,19 +75,30 @@ export default function FriendsList({
 
                 <p className="truncate text-xs text-[#777777] sm:text-sm">@{friend.username}</p>
               </div>
-              <button
-                type="button"
-                onClick={() => onRemoveFriend(friend)}
-                disabled={removingFriendId !== null}
-                className="cursor-pointer rounded-xl
+              <div className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => onViewFriend(friend)}
+                  className="cursor-pointer rounded-xl border border-ac-primary
+                bg-ac-secondary px-3 py-2 text-xs text-ac-text
+                 transition-colors hover:bg-ac-primary sm:px-5 sm:py-3 sm:text-sm"
+                >
+                  View profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onRemoveFriend(friend)}
+                  disabled={removingFriendId !== null}
+                  className="cursor-pointer rounded-xl
                     border border-[#F5B9C0] bg-[#FDF1F1]
                     px-3 py-2 text-xs text-[#585858]
                     transition-colors hover:bg-[#FBE5E7]
                     disabled:cursor-not-allowed disabled:opacity-50
                     sm:px-5 sm:py-3 sm:text-sm"
-              >
-                {removingFriendId === friend.id ? 'Removing...' : 'Remove friend'}
-              </button>
+                >
+                  {removingFriendId === friend.id ? 'Removing...' : 'Remove friend'}
+                </button>
+              </div>
             </div>
           ))}
         </div>
