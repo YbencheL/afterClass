@@ -54,71 +54,75 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="mx-auto mt-20 max-w-md p-6">
-      <h1 className="mb-6 text-2xl font-bold">Register</h1>
+    <main className="mx-auto mt-20  w-4xl p-6 bg-red-200 flex rounded-2xl justify-between">
+      <div className="img w-100 h-100 bg-red-500 "></div>
+      <div className="content ">
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <input
-          type="text"
-          name="username"
-          placeholder="Username"
-          autoComplete="username"
-          required
-          className="rounded border p-2"
-        />
+        <h1 className="mb-6 text-2xl font-bold">Create your account</h1>
 
-        <input
-          type="text"
-          name="display_name"
-          placeholder="Display name"
-          autoComplete="nickname"
-          required
-          className="rounded border p-2"
-        />
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <input
+            type="text"
+            name="username"
+            placeholder="Username"
+            autoComplete="username"
+            required
+            className="rounded border p-2"
+          />
 
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          autoComplete="email"
-          required
-          className="rounded border p-2"
-        />
+          <input
+            type="text"
+            name="display_name"
+            placeholder="Display name"
+            autoComplete="nickname"
+            required
+            className="rounded border p-2"
+          />
 
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          autoComplete="new-password"
-          required
-          className="rounded border p-2"
-        />
+          <input
+            type="email"
+            name="email"
+            placeholder="Email"
+            autoComplete="email"
+            required
+            className="rounded border p-2"
+          />
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded bg-purple-500 p-2 text-white disabled:opacity-50"
+          <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            autoComplete="new-password"
+            required
+            className="rounded border p-2"
+          />
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="rounded bg-purple-500 p-2 text-white disabled:opacity-50"
+          >
+            {loading ? 'Registering...' : 'Register'}
+          </button>
+        </form>
+
+        <a
+          href={`${import.meta.env.VITE_API_BASE_URL}/auth/google`}
+          className="mt-4 block rounded-lg border border-purple-300 px-4 py-2.5 text-center font-medium text-purple-700 hover:bg-purple-50"
         >
-          {loading ? 'Registering...' : 'Register'}
-        </button>
-      </form>
+          Continue with Google
+        </a>
 
-      <a
-        href={`${import.meta.env.VITE_API_BASE_URL}/auth/google`}
-        className="mt-4 block rounded-lg border border-purple-300 px-4 py-2.5 text-center font-medium text-purple-700 hover:bg-purple-50"
-      >
-        Continue with Google
-      </a>
+        {error && (
+          <p role="alert" className="mt-4 text-red-600">
+            {error}
+          </p>
+        )}
 
-      {error && (
-        <p role="alert" className="mt-4 text-red-600">
-          {error}
-        </p>
-      )}
-
-      <Link to="/login" className="mt-4 block text-purple-600">
-        Already have an account? Login
-      </Link>
+        <Link to="/login" className="mt-4 block text-purple-600">
+          Already have an account? Login
+        </Link>
+      </div>
     </main>
   )
 }
