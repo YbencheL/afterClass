@@ -49,7 +49,7 @@ const loginRules = [
 const passwordRules = [
     body('new_password')
         .isString().withMessage('Only a string is valid').bail()
-        .isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
+        .isLength({ min: 8, max: 128 }).withMessage('Password must be at least 8 characters'),
     body('current_password')
         .isString().withMessage('Only a string is valid').bail()
         .notEmpty().withMessage('missing current password')

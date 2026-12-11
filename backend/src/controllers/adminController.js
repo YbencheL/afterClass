@@ -30,6 +30,9 @@ const userlistController = catchAsync(async function(req, res) {
         }
     });
 
+    if (!user || user.deleted_at) {
+        throw new AppError('User not found', 404);
+    }
     const safeUser = SafeUser(user);
     res.status(200).json({
         status: "success",

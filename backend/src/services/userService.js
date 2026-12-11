@@ -72,16 +72,20 @@ export const deleteUser = async function (userId, avatarUrl, req, res) {
     });
     if (event) await cancelEventInTransaction(tx, event.id, userId);
 
-    const application = await tx.application.findFirst({
+    const applications = await tx.application.findMany({
         where: {
-        applicant_id: userId,
-        status: { in: ['pending', 'accepted'] },
-        event: { ends_at: { gt: now } },
+            applicant_id: userId,
+            status: { in: ['pending', 'accepted'] },
+            event: { ends_at: { gt: now } },
         },
-        select: { event_id: true },
+            select: { event_id: true },
     });
-    if (application) await withdrawn(tx, application.event_id, userId);
 
+    if (applications)
+    {
+        for(const application of applications)
+            await withdrawn(tx, application.event_id, userId);
+    }
     await tx.user.update({
         where: { id: userId },
         data: GdprDeletedUserData(generatedNumbers(), clock()),

@@ -9,6 +9,7 @@ import codes from './../utils/errorCodes.js';
 import { invited } from '../services/notifService.js';
 import { isOnline } from '../realtime/connectionRegistry.js';
 import { matchedData } from 'express-validator';
+import { publishNotification } from '../realtime/publisher.js';
 
 const addFriendController = catchAsync(async function(req, res) {
     if (req.user.id === req.params.userId)
@@ -148,6 +149,7 @@ const friendsInviteController = catchAsync(async function(req, res) {
     });
     if (notifVal)
     {
+        publishNotification(notifVal);
         res.status(200).json({
             status: 'success',
             message: 'invite sent'
