@@ -149,7 +149,6 @@ const friendsInviteController = catchAsync(async function(req, res) {
     });
     if (notifVal)
     {
-        publishNotification(friendId, notifVal);
         res.status(200).json({
             status: 'success',
             message: 'invite sent'
