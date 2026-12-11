@@ -73,7 +73,7 @@ export async function getCurrentUser(): Promise<LoginResponse | null> {
     throw new Error('Failed to get current user')
   }
 
-  const result: { status: string; user: LoginResponse } = await response.json()
+  const result: { status: string; user: LoginResponse | null } = await response.json()
 
   return result.user
 }
