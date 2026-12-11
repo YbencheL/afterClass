@@ -73,6 +73,17 @@ const infoRules = [
         .optional()
 ];
 
+// to retrun 200 if the user is not signed in to avoid errors in console
+const amISignedIn = (req, res, next) => {
+    if (!req.signedCookies.refreshToken && !req.signedCookies.accessToken) {
+        return res.status(200).json({
+            status: 'success',
+            user: null
+        });
+    }
+    next();
+}
+
 router.get('/google',
     passport.authenticate('google', { scope: ['email', 'profile'] })
 );
@@ -91,7 +102,7 @@ router.post('/login', loginRules, validate, loginController);
 
 router.post('/refresh', refreshController);
 
-router.get('/me', requireAuth, meController);
+router.get('/me', amISignedIn, requireAuth, meController);
 
 router.put('/me', requireAuth, infoRules, validate, meUpdateInfo);
 
