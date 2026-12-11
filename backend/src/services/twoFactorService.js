@@ -26,8 +26,7 @@ const verifyCode = function(secret, code) {
     const isTokenValid = speakeasy.totp.verify({
         secret: secret,
         encoding: 'base32',
-        token: code,
-        window: 1
+        token: code
     });
 
     if (isTokenValid)
