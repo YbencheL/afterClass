@@ -6,6 +6,17 @@
   --font-sans: 'Poppins', sans-serif;
   --font-inter: 'Inter', sans-serif;
   --font-comfortaa: 'Comfortaa', sans-serif;
+
+  --color-ac-primary: #b7a5e4;
+  --color-ac-secondary: #e3dcf7;
+  --color-ac-background: #edeaf8;
+  --color-ac-surface: #f9f9fe;
+  --color-ac-border: #e5e1ed;
+  --color-ac-text: #333333;
+  --color-ac-muted: #68687c;
+  --color-ac-success: #15803d;
+  --color-ac-danger: #dc2626;
+  --color-ac-warning: #b45309;
 }
 
 body {
@@ -14,7 +25,7 @@ body {
 
 /* Firefox */
 .custom-scrollbar {
-  scrollbar-width: 10px;
+  scrollbar-width: thin;
   scrollbar-color: #a99ac5 transparent;
 }
 

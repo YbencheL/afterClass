@@ -1,6 +1,7 @@
-import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
+import Avatar from '../../../shared/ui/Avatar'
+import EmptyState from '../../../shared/ui/EmptyState'
+import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 import type { Friend } from '../types/friend.types'
-import { UserRound, LoaderCircle } from 'lucide-react'
 
 type FriendsListProps = {
   friends: Friend[]
@@ -9,6 +10,7 @@ type FriendsListProps = {
   error: string
   removingFriendId: string | null
   onRemoveFriend: (friend: Friend) => Promise<void>
+  onViewFriend: (friend: Friend) => void
 }
 
 export default function FriendsList({
@@ -18,6 +20,7 @@ export default function FriendsList({
   error,
   removingFriendId,
   onRemoveFriend,
+  onViewFriend,
 }: FriendsListProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -36,14 +39,14 @@ export default function FriendsList({
       {/* Friends list */}
       {isLoading ? (
         <div className="flex justify-center py-16">
-          <LoaderCircle size={32} className="animate-spin text-[#9281C4]" />
+          <LoadingSpinner size={32} className="text-[#9281C4]" />
         </div>
       ) : error ? (
         <p className="py-10 text-center text-red-500">{error}</p>
       ) : friends.length === 0 ? (
-        <p className="py-10 text-center text-[#777777]">You don't have any friends yet.</p>
+        <EmptyState message="You don't have any friends yet." />
       ) : filteredFriends.length === 0 ? (
-        <p className="py-10 text-center text-[#777777]">No friends match your search.</p>
+        <EmptyState message="No friends match your search." />
       ) : (
         <div
           className="flex min-h-0 flex-1 flex-col
@@ -52,27 +55,13 @@ export default function FriendsList({
           {filteredFriends.map((friend) => (
             <div
               key={friend.id}
-              //   className="flex items-center gap-4
-              //           rounded-2xl bg-[#F6F4FB] p-4"
+
               className="grid grid-cols-[40px_minmax(0,1fr)_110px]
             items-center gap-3 rounded-2xl bg-white p-2
             sm:grid-cols-[64px_minmax(0,1fr)_160px]"
             >
               <div className="relative w-fit">
-                {friend.avatar_url ? (
-                  <img
-                    src={resolveImageUrl(friend.avatar_url)}
-                    alt={friend.display_name}
-                    className="size-10 sm:size-14 rounded-full object-cover"
-                  />
-                ) : (
-                  <div
-                    className="flex size-10 sm:size-14 items-center
-                    justify-center rounded-full bg-[#E8E3F5]"
-                  >
-                    <UserRound size={24} className="text-[#81719F]" />
-                  </div>
-                )}
+                <Avatar src={friend.avatar_url} name={friend.display_name} size="responsive" />
 
                 <span
                   className={`absolute bottom-0 right-0 size-3.5 rounded-full
@@ -86,19 +75,30 @@ export default function FriendsList({
 
                 <p className="truncate text-xs text-[#777777] sm:text-sm">@{friend.username}</p>
               </div>
-              <button
-                type="button"
-                onClick={() => onRemoveFriend(friend)}
-                disabled={removingFriendId !== null}
-                className="cursor-pointer rounded-xl
+              <div className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => onViewFriend(friend)}
+                  className="cursor-pointer rounded-xl border border-ac-primary
+                bg-ac-secondary px-3 py-2 text-xs text-ac-text
+                 transition-colors hover:bg-ac-primary sm:px-5 sm:py-3 sm:text-sm"
+                >
+                  View profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onRemoveFriend(friend)}
+                  disabled={removingFriendId !== null}
+                  className="cursor-pointer rounded-xl
                     border border-[#F5B9C0] bg-[#FDF1F1]
                     px-3 py-2 text-xs text-[#585858]
                     transition-colors hover:bg-[#FBE5E7]
                     disabled:cursor-not-allowed disabled:opacity-50
                     sm:px-5 sm:py-3 sm:text-sm"
-              >
-                {removingFriendId === friend.id ? 'Removing...' : 'Remove friend'}
-              </button>
+                >
+                  {removingFriendId === friend.id ? 'Removing...' : 'Remove friend'}
+                </button>
+              </div>
             </div>
           ))}
         </div>

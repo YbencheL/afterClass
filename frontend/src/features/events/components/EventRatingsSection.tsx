@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { LoaderCircle, Star, UserRound } from 'lucide-react'
+import { Star, UserRound } from 'lucide-react'
 import type { EventRatingsData } from '../types/rating.types'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import StarRating from './StarRating'
@@ -7,6 +7,9 @@ import { getEventRatings, createRating } from '../api/events.api'
 import type { EventDetails } from '../types/event.types'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { ApiError } from '../../../shared/api/ApiError'
+import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
+import Textarea from '../../../shared/ui/Textarea'
+import Alert from '../../../shared/ui/Alert'
 
 type EventRatingsSectionProps = {
   event: EventDetails
@@ -126,14 +129,12 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
 
       {isLoading ? (
         <div className="flex items-center justify-center gap-2 py-6">
-          <LoaderCircle size={22} className="animate-spin text-[#9281C4]" />
+          <LoadingSpinner size={22} className=" text-[#9281C4]" />
           <span className="text-sm text-[#777777]">Loading ratings...</span>
         </div>
       ) : error ? (
         <div className="flex flex-col items-start gap-3">
-          <p role="alert" className="text-sm text-red-500">
-            {error}
-          </p>
+          <Alert variant="error">{error}</Alert>
 
           <button
             type="button"
@@ -157,9 +158,11 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
             </span>
           </div>
           {hasAlreadyRated ? (
-            <p className="rounded-xl bg-[#E5F5E6] p-3 text-sm text-[#397548]">
-              You have already rated this event.
-            </p>
+            <Alert variant="success">
+              {hasSubmitted
+                ? 'Your rating has been submitted successfully!'
+                : 'You have already rated this event.'}
+            </Alert>
           ) : canRate ? (
             <form
               className="flex flex-col gap-3 rounded-xl bg-[#F5F3FC] p-4"
@@ -178,7 +181,8 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
                 <span className="text-sm text-[#777777]">{score}/5</span>
               </div>
 
-              <textarea
+              <Textarea
+                name="rating-comment"
                 value={comment}
                 onChange={(event) => setComment(event.target.value)}
                 placeholder="Share your experience (optional)..."
@@ -186,22 +190,16 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
                 maxLength={500}
                 rows={3}
                 disabled={isSubmitting}
-                className="w-full resize-none rounded-xl border border-[#E5DFF3] bg-white p-3 text-sm outline-none focus:border-[#9281C4]"
+                className="resize-none text-sm"
               />
 
               <span className="text-right text-xs text-[#777777]">{comment.length}/500</span>
 
               {hasSubmitted && (
-                <p role="status" className="rounded-xl bg-[#E5F5E6] p-3 text-sm text-[#397548]">
-                  Your rating has been submitted successfully!
-                </p>
+                <Alert variant="success">Your rating has been submitted successfully!</Alert>
               )}
 
-              {submitError && !hasAlreadyRated && (
-                <p role="alert" className="text-sm text-red-500">
-                  {submitError}
-                </p>
-              )}
+              {submitError && !hasAlreadyRated && <Alert variant="error">{submitError}</Alert>}
 
               <button
                 type="submit"

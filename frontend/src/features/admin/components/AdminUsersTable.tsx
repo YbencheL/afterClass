@@ -1,0 +1,173 @@
+import { useState } from 'react'
+import { Search, Eye, Pencil, Trash2 } from 'lucide-react'
+import type { AdminUser } from '../types/admin.types'
+import type { UserRole } from '../../auth/types/auth.types'
+import IconButton from '../../../shared/ui/IconButton'
+import Input from '../../../shared/ui/Input'
+import Select from '../../../shared/ui/Select'
+import StatusBadge from '../../../shared/ui/StatusBadge'
+import Avatar from '../../../shared/ui/Avatar'
+
+type AdminUsersTableProps = {
+  users: AdminUser[]
+  onView: (userId: string) => void
+  onEdit: (user: AdminUser) => void
+  onDelete: (user: AdminUser) => void
+  deletingUserId: string | null
+}
+
+export default function AdminUsersTable({
+  users,
+  onView,
+  onEdit,
+  onDelete,
+  deletingUserId,
+}: AdminUsersTableProps) {
+  const [search, setSearch] = useState('')
+  const [roleFilter, setRoleFilter] = useState<UserRole | 'all'>('all')
+
+  const searchTerm = search.trim().toLowerCase()
+
+  const filteredUsers = users.filter((user) => {
+    const matchesSearch =
+      user.username.toLowerCase().includes(searchTerm) ||
+      user.display_name.toLowerCase().includes(searchTerm) ||
+      user.email.toLowerCase().includes(searchTerm)
+
+    const matchesRole = roleFilter === 'all' || user.role === roleFilter
+
+    return matchesSearch && matchesRole
+  })
+
+  return (
+    <div>
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row">
+        <div className="relative flex-1">
+          <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#81719F]" />
+
+          <Input
+            type="search"
+            name="admin-user-search"
+            aria-label="Search users"
+            placeholder="Search users..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            className="pl-12"
+          />
+        </div>
+
+        <div className="shrink-0">
+          <Select
+            name="admin-role-filter"
+            aria-label="Filter users by role"
+            value={roleFilter}
+            onChange={(event) => setRoleFilter(event.target.value as UserRole | 'all')}
+          >
+            <option value="all">All roles</option>
+            <option value="user">Regular users</option>
+            <option value="admin">Administrators</option>
+          </Select>
+        </div>
+      </div>
+
+      <p className="mb-4 text-sm text-[#777777]" aria-live="polite">
+        Showing {filteredUsers.length} of {users.length} users
+      </p>
+
+      {/* Users table */}
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[650px] text-left">
+          <thead className="bg-[#F5F3FC] text-sm text-[#81719F]">
+            <tr>
+              <th scope="col" className="rounded-l-xl px-4 py-4 font-medium">
+                User
+              </th>
+
+              <th scope="col" className="px-4 py-4 font-medium">
+                Email
+              </th>
+
+              <th scope="col" className="px-4 py-4 font-medium">
+                Role
+              </th>
+
+              <th scope="col" className=" px-4 py-4 font-medium">
+                Joined
+              </th>
+              <th scope="col" className="rounded-r-xl px-4 py-4 text-right font-medium">
+                Actions
+              </th>
+            </tr>
+          </thead>
+
+          <tbody className="divide-y divide-[#E5DFF3]">
+            {filteredUsers.map((user) => (
+              <tr key={user.id} className="transition-colors hover:bg-[#FAF9FD]">
+                <td className="px-4 py-4">
+                  <div className="flex items-center gap-3">
+                    <Avatar src={user.avatar_url} size="xs" />
+                    <div>
+                      <p className="text-sm font-medium text-[#222222]">{user.display_name}</p>
+
+                      <p className="text-xs text-[#777777]">@{user.username}</p>
+                    </div>
+                  </div>
+                </td>
+
+                <td className="px-4 py-4 text-sm text-[#585858]">{user.email}</td>
+
+                <td className="px-4 py-4">
+                  <StatusBadge
+                    variant={user.role === 'admin' ? 'primary' : 'neutral'}
+                    className="capitalize"
+                  >
+                    {user.role}
+                  </StatusBadge>
+                </td>
+
+                <td className="whitespace-nowrap px-4 py-4 text-sm text-[#777777]">
+                  {new Date(user.created_at).toLocaleDateString('en-GB')}
+                </td>
+                <td className="px-4 py-4">
+                  <div className="flex items-center justify-end gap-2">
+                    <IconButton
+                      label={`View ${user.display_name}`}
+                      title="View user"
+                      onClick={() => onView(user.id)}
+                    >
+                      <Eye size={20} aria-hidden="true" />
+                    </IconButton>
+                    <IconButton
+                      label={`Edit ${user.display_name}`}
+                      title="Edit user"
+                      onClick={() => onEdit(user)}
+                    >
+                      <Pencil size={20} aria-hidden="true" />
+                    </IconButton>
+                    <IconButton
+                      label={`Delete ${user.display_name}`}
+                      title={
+                        user.role === 'admin' ? 'Administrators cannot be deleted' : 'Delete user'
+                      }
+                      variant="danger"
+                      disabled={user.role === 'admin' || deletingUserId !== null}
+                      onClick={() => onDelete(user)}
+                    >
+                      <Trash2 size={20} aria-hidden="true" />
+                    </IconButton>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        {filteredUsers.length === 0 && (
+          <div className="py-12 text-center text-sm text-[#777777]">
+            No users match your search.
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

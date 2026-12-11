@@ -2,7 +2,7 @@ import EventDetailsHeader from '../components/EventDetailsHeader'
 import EventDetailsCard from '../components/EventDetailsCard'
 import { useParams } from 'react-router'
 import { useState, useEffect } from 'react'
-import { LoaderCircle, AlertCircle } from 'lucide-react'
+import { AlertCircle } from 'lucide-react'
 import InviteFriendsModal from '../components/InviteFriendsModal'
 import type { EventDetails, EventApplication } from '../types/event.types'
 import {
@@ -21,6 +21,7 @@ import { ApiError } from '../../../shared/api/ApiError'
 import { listFriends, addFriend } from '../../friends/api/friends.api'
 import type { Friend } from '../../friends/types/friend.types'
 import { useAuth } from '../../auth/hooks/useAuth'
+import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 
 export default function EventDetailsPage() {
   const { eventId } = useParams<{ eventId: string }>()
@@ -397,7 +398,7 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
       <div
         className="relative isolate flex min-h-[98dvh] flex-col
   overflow-hidden rounded-4xl border border-[#e0d9ee]
-  bg-[#edeaf8] pt-24 pb-2 px-2 xl:h-[98dvh]"
+  bg-ac-background pt-24 pb-2 px-2 xl:h-[98dvh]"
       >
         <div className="hero-rings" aria-hidden="true" />
 
@@ -407,7 +408,7 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
         >
           {isLoading ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3">
-              <LoaderCircle size={36} className="animate-spin text-[#9281C4]" />
+              <LoadingSpinner size={36} className=" text-[#9281C4]" />
 
               <p className="text-sm text-[#777777]">Loading event details...</p>
             </div>
@@ -415,7 +416,7 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
             <div className="flex flex-1 flex-col items-center justify-center gap-3">
               <AlertCircle size={36} className="text-[#C46B75]" />
 
-              <h3 className="text-lg text-[#333333]">Unable to load event details</h3>
+              <h3 className="text-lg text-ac-text">Unable to load event details</h3>
 
               <p className="text-sm text-[#777777]">{error}</p>
             </div>

@@ -8,6 +8,8 @@ import ExploreFilters, { type EventFilters } from '../components/ExploreFilters'
 import type { ApplicationStatus, Event, EventsResponse } from '../types/event.types'
 
 import '../../landing/landing.css'
+import Button from '../../../shared/ui/Button'
+import EmptyState from '../../../shared/ui/EmptyState'
 
 const pageSize = 6
 const defaultFilters: EventFilters = {
@@ -24,8 +26,6 @@ const applicationLabels = {
   withdrawn: undefined,
 }
 const gridClass = 'grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:gap-7'
-const secondaryButtonClass =
-  'cursor-pointer rounded-full border border-[#d7c9f0] bg-[#e9e0f8] px-4 py-2 text-sm font-medium text-violet-950 hover:bg-violet-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600'
 
 type ExploreQuery = { filters: EventFilters; page: number }
 type ApplicationStatuses = Partial<Record<string, ApplicationStatus | null>>
@@ -58,8 +58,7 @@ export default function ExplorePage() {
   const currentResult = result?.query === query ? result : null
   const data = currentResult && 'data' in currentResult ? currentResult.data : null
   const { filters } = query
-  const visibleEvents =
-    data?.events.filter((event) => !filters.freeSpotsOnly || event.free_slots > 0) ?? []
+  const visibleEvents = data?.events ?? []
   const hasFilters = Boolean(
     filters.category || filters.place || filters.date !== 'any' || filters.freeSpotsOnly,
   )
@@ -78,6 +77,7 @@ export default function ExplorePage() {
             category: filters.category,
             place: filters.place,
             sort: filters.sort,
+            free_slots: filters.freeSpotsOnly ? 'true' : undefined,
             ...getDateRange(filters.date),
           },
           signal,
@@ -175,7 +175,7 @@ export default function ExplorePage() {
 
   return (
     <main className="mx-auto min-h-[calc(100dvh-6rem)] max-w-[1440px] px-2 pb-2 mt-2">
-      <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-[2rem] border border-[#e0d9ee] bg-[#edeaf8] pt-20">
+      <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-[2rem] border border-[#e0d9ee] bg-ac-background pt-20">
         <div className="hero-rings" aria-hidden="true" />
         <div
           aria-hidden="true"
@@ -224,42 +224,42 @@ export default function ExplorePage() {
             </>
           )}
           {currentResult && 'error' in currentResult && (
-            <div className="rounded-3xl border border-white bg-white/75 px-5 py-12 text-center">
+            <div className="rounded-3xl border border-white bg-white/75 px-5 py-12 text-center h-full flex flex-col mt-6 justify-center">
               <div role="alert">
                 <h2 className="text-xl font-medium">Couldn’t load events</h2>
                 <p className="mt-2 text-sm text-zinc-700">{currentResult.error}</p>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setResult(null)
-                  setReload((value) => value + 1)
-                }}
-                className={`mt-5 ${secondaryButtonClass}`}
-              >
-                Try again
-              </button>
+              <div>
+                <Button
+                  onClick={() => {
+                    setResult(null)
+                    setReload((value) => value + 1)
+                  }}
+                  className="mt-5"
+                >
+                  Try again
+                </Button>
+              </div>
             </div>
           )}
           {data && visibleEvents.length === 0 && (
-            <div className="rounded-3xl border border-white bg-white/75 px-5 py-12 text-center">
-              <CalendarX2 aria-hidden="true" className="mx-auto mb-3 size-8 text-violet-700" />
-              <h2 className="text-xl font-medium">
-                {hasFilters ? 'No events match these filters' : 'No upcoming events'}
-              </h2>
+            <EmptyState
+              icon={CalendarX2}
+              title={hasFilters ? 'No events match these filters' : 'No upcoming events'}
+              className="rounded-3xl border border-white bg-white/75 px-5 py-12 mt-6 h-full"
+            >
               {hasFilters && (
-                <button
-                  type="button"
+                <Button
                   onClick={() => {
                     setPlaceInput('')
                     changeFilters({ ...defaultFilters, sort: filters.sort })
                   }}
-                  className={`mt-5 ${secondaryButtonClass}`}
+                  className="mt-2"
                 >
                   Clear filters
-                </button>
+                </Button>
               )}
-            </div>
+            </EmptyState>
           )}
           {currentResult && 'data' in currentResult && visibleEvents.length > 0 && (
             <>

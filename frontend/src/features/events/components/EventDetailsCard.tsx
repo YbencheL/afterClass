@@ -141,7 +141,7 @@ export default function EventDetailsCard({
               className="size-12 shrink-0 sm:size-16 rounded-full object-cover"
             />
           ) : (
-            <div className="flex size-12 shrink-0 sm:size-16 items-center justify-center rounded-full bg-[#edeaf8]">
+            <div className="flex size-12 shrink-0 sm:size-16 items-center justify-center rounded-full bg-ac-background">
               <UserRound size={24} className="text-[#81719F]" />
             </div>
           )}

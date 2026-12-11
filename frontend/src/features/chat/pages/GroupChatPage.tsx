@@ -2,10 +2,11 @@ import { useNavigate, useParams } from 'react-router'
 import { useEffect, useState } from 'react'
 import { getEventDetails } from '../../events/api/events.api'
 import type { EventDetails } from '../../events/types/event.types'
-import { ChevronLeft, LoaderCircle, AlertCircle, LockKeyhole } from 'lucide-react'
+import { ChevronLeft, AlertCircle, LockKeyhole } from 'lucide-react'
 import ChatPanel from '../components/ChatPanel'
 import GroupMembersPanel from '../components/GroupMembersPanel'
 import { useWebSocket } from '../../../shared/realtime/useWebSocket'
+import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 
 export default function GroupChatPage() {
   const { eventId } = useParams()
@@ -25,7 +26,7 @@ function GroupChatFeedback({ title, message, type = 'error' }: GroupChatFeedback
       <div
         className="relative isolate flex min-h-[98dvh]
         flex-col overflow-hidden rounded-4xl
-        border border-[#e0d9ee] bg-[#edeaf8]
+        border border-[#e0d9ee] bg-ac-background
         pt-[90px] pb-2 px-2"
       >
         <div className="hero-rings" aria-hidden="true" />
@@ -37,14 +38,14 @@ function GroupChatFeedback({ title, message, type = 'error' }: GroupChatFeedback
           bg-[#FFFFFF82] p-6 text-center"
         >
           {type === 'loading' ? (
-            <LoaderCircle size={40} className="animate-spin text-[#9281C4]" />
+            <LoadingSpinner size={40} className="text-[#9281C4]" />
           ) : type === 'access' ? (
             <LockKeyhole size={40} className="text-[#9281C4]" />
           ) : (
             <AlertCircle size={40} className="text-[#C46B75]" />
           )}
 
-          <h2 className="text-xl text-[#333333] sm:text-2xl">{title}</h2>
+          <h2 className="text-xl text-ac-text sm:text-2xl">{title}</h2>
 
           {message && <p className="max-w-md text-sm text-[#777777]">{message}</p>}
         </div>
@@ -187,7 +188,7 @@ function GroupChatContent({ eventId }: { eventId: string | undefined }) {
       <div
         className="relative isolate flex min-h-[98dvh] flex-col
         overflow-hidden rounded-4xl border border-[#e0d9ee]
-        bg-[#edeaf8] pt-[90px] pb-2 px-2 xl:h-[98dvh]"
+        bg-ac-background pt-[90px] pb-2 px-2 xl:h-[98dvh]"
       >
         <div className="hero-rings" aria-hidden="true" />
 

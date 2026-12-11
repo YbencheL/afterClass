@@ -38,13 +38,12 @@ export default function ProfilePicture({
           <h3 id="profile-picture-title" className="text-lg xl:text-xl">
             Personal picture
           </h3>
-          {/* {user.display_name && (
-            <span className="break-all text-sm text-[#606060]">{user.display_name}</span>
-          )} */}
         </div>
         <input
           ref={imageInputRef}
           type="file"
+          name="avatar"
+          aria-label="Upload profile picture"
           accept="image/jpeg,image/png,image/webp,image/gif"
           className="hidden"
           disabled={!!pending}

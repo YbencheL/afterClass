@@ -1,18 +1,14 @@
-import {
-  ChevronLeft,
-  Clock3,
-  Clock9,
-  MapPin,
-  Trash,
-  Upload,
-  LoaderCircle,
-  AlertCircle,
-} from 'lucide-react'
+import { ChevronLeft, MapPin, Trash, Upload } from 'lucide-react'
 import '../../landing/landing.css'
 import { useState, type ChangeEvent, useEffect, useRef, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { createEvent, uploadEventCover } from '../api/events.api'
 import type { CreateEventRequest } from '../types/event.types'
+import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
+import Input from '../../../shared/ui/Input'
+import Textarea from '../../../shared/ui/Textarea'
+import Select from '../../../shared/ui/Select'
+import Alert from '../../../shared/ui/Alert'
 
 export default function CreateEventPage() {
   const [form, setForm] = useState({
@@ -203,7 +199,7 @@ export default function CreateEventPage() {
     image !== null
   return (
     <main className="mx-auto min-h-[calc(100dvh-6rem)] max-w-[1440px] px-2 pb-2 mt-2 ">
-      <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-4xl border border-[#e0d9ee] bg-[#edeaf8] pt-20 pb-2 px-2">
+      <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-4xl border border-[#e0d9ee] bg-ac-background pt-20 pb-2 px-2">
         <div className="hero-rings" aria-hidden="true" />
         <div className="bg-[#f6f5fd]/70 rounded-4xl flex-1 min-h-0 px-2 py-4 flex flex-col gap-4">
           <div className="flex items-center gap-2 px-6 py-1">
@@ -217,7 +213,7 @@ export default function CreateEventPage() {
             </button>
             <h1 className="text-2xl">Fill all fields to create the event</h1>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto rounded-4xl bg-[#f9f9fe] p-2">
+          <div className="min-h-0 flex-1 overflow-y-auto rounded-4xl bg-ac-surface p-2">
             <form
               className="grid grid-cols-1 gap-6 p-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]"
               onSubmit={handleSubmit}
@@ -230,7 +226,7 @@ export default function CreateEventPage() {
                       <label htmlFor="event-title" className="block text-lg  text-[#222222]">
                         Event title<span className="text-red-700 text-[16px]"> *</span>
                       </label>
-                      <input
+                      <Input
                         type="text"
                         id="event-title"
                         placeholder="Enter event title"
@@ -244,11 +240,7 @@ export default function CreateEventPage() {
 
                           clearError('title')
                         }}
-                        className={`w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
-                          errors.title
-                            ? 'border-red-500'
-                            : 'border-[#D4D4D4] focus:border-violet-400'
-                        }`}
+                        invalid={Boolean(errors.title)}
                       />
                       {errors.title && <p className="text-sm text-red-500">{errors.title}</p>}
                     </div>
@@ -256,7 +248,7 @@ export default function CreateEventPage() {
                       <label htmlFor="event-category" className="block text-lg  text-[#222222]">
                         Choose category<span className="text-red-700 text-[16px]"> *</span>
                       </label>
-                      <select
+                      <Select
                         id="event-category"
                         value={form.category}
                         onChange={(event) => {
@@ -266,11 +258,7 @@ export default function CreateEventPage() {
                           }))
                           clearError('category')
                         }}
-                        className={`w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
-                          errors.category
-                            ? 'border-red-500'
-                            : 'border-[#D4D4D4] focus:border-violet-400'
-                        }`}
+                        invalid={Boolean(errors.category)}
                       >
                         <option value="">Drop down to choose</option>
                         <option value="sports">Sports</option>
@@ -281,7 +269,7 @@ export default function CreateEventPage() {
                         <option value="outdoors">Outdoors</option>
                         <option value="technology">Technology</option>
                         <option value="other">Other</option>
-                      </select>
+                      </Select>
                       {errors.category && <p className="text-sm text-red-500">{errors.category}</p>}
                     </div>
                   </div>
@@ -295,7 +283,7 @@ export default function CreateEventPage() {
                         Event location<span className="text-red-700 text-[16px]"> *</span>
                       </label>
 
-                      <input
+                      <Input
                         type="text"
                         id="event-place"
                         placeholder="Enter event location"
@@ -308,11 +296,8 @@ export default function CreateEventPage() {
                           }))
                           clearError('place')
                         }}
-                        className={`w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
-                          errors.place
-                            ? 'border-red-500'
-                            : 'border-[#D4D4D4] focus:border-violet-400'
-                        }`}
+                        invalid={Boolean(errors.place)}
+                        className="pr-12"
                       />
                       {errors.place && <p className="text-sm text-red-500">{errors.place}</p>}
                       <MapPin className="absolute top-12 right-4 w-5" />
@@ -322,7 +307,7 @@ export default function CreateEventPage() {
                         Event date<span className="text-red-700 text-[16px]"> *</span>
                       </label>
 
-                      <input
+                      <Input
                         id="event-date"
                         type="date"
                         value={form.date}
@@ -334,11 +319,7 @@ export default function CreateEventPage() {
                           clearError('date')
                           clearError('startTime')
                         }}
-                        className={`w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
-                          errors.date
-                            ? 'border-red-500'
-                            : 'border-[#D4D4D4] focus:border-violet-400'
-                        }`}
+                        invalid={Boolean(errors.date)}
                       />
                       {errors.date && <p className="text-sm text-red-500">{errors.date}</p>}
                     </div>
@@ -346,7 +327,7 @@ export default function CreateEventPage() {
                       <label htmlFor="event-start-time" className="block text-lg">
                         Event start time<span className="text-red-700 text-[16px]"> *</span>
                       </label>
-                      <input
+                      <Input
                         id="event-start-time"
                         type="time"
                         value={form.startTime}
@@ -358,22 +339,17 @@ export default function CreateEventPage() {
                           clearError('startTime')
                           clearError('endTime')
                         }}
-                        className={`[&::-webkit-calendar-picker-indicator]:hidden w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
-                          errors.startTime
-                            ? 'border-red-500'
-                            : 'border-[#D4D4D4] focus:border-violet-400'
-                        }`}
+                        invalid={Boolean(errors.startTime)}
                       />
                       {errors.startTime && (
                         <p className="text-sm text-red-500">{errors.startTime}</p>
                       )}
-                      <Clock3 className="absolute top-12 right-4 w-5" />
                     </div>
                     <div className="space-y-2 relative">
                       <label htmlFor="event-end-time" className="block text-lg">
                         Event end time<span className="text-red-700 text-[16px]"> *</span>
                       </label>
-                      <input
+                      <Input
                         id="event-end-time"
                         type="time"
                         value={form.endTime}
@@ -384,25 +360,18 @@ export default function CreateEventPage() {
                           }))
                           clearError('endTime')
                         }}
-                        className={`[&::-webkit-calendar-picker-indicator]:hidden w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
-                          errors.endTime
-                            ? 'border-red-500'
-                            : 'border-[#D4D4D4] focus:border-violet-400'
-                        }`}
+                        invalid={Boolean(errors.endTime)}
                       />
                       {errors.endTime && <p className="text-sm text-red-500">{errors.endTime}</p>}
-                      <Clock9 className="absolute top-12 right-4 w-5" />
                     </div>
                   </div>
                 </section>
-                {/* <section className="space-y-5 border-t border-[#D9D9D9] pt-6">
 
-              </section> */}
-                <section className="space-y-5 border-t border-[#e5e1ed] pt-6">
+                <section className="space-y-5 border-t border-ac-border pt-6">
                   <div>
                     <label
                       htmlFor="event-members"
-                      className="block text-lg font-medium text-[#333333]"
+                      className="block text-lg font-medium text-ac-text"
                     >
                       Event max members<span className="text-red-700 text-[16px]"> *</span>
                     </label>
@@ -423,7 +392,7 @@ export default function CreateEventPage() {
                               <span
                                 key={number}
                                 className={`size-1 rounded-full sm:size-2 ${
-                                  number <= form.needed_people ? 'bg-[#B7A5E4]' : 'bg-[#ded4f4]'
+                                  number <= form.needed_people ? 'bg-ac-primary' : 'bg-[#ded4f4]'
                                 }`}
                               />
                             )
@@ -466,10 +435,10 @@ export default function CreateEventPage() {
                 <h2 className="text-xl font-medium text-[#222222]">Extra info</h2>
 
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="event-members" className="block text-lg  text-[#333333]">
+                  <label htmlFor="event-description" className="block text-lg text-ac-text">
                     Event description
                   </label>
-                  <textarea
+                  <Textarea
                     id="event-description"
                     placeholder="Type something..."
                     value={form.description}
@@ -482,18 +451,14 @@ export default function CreateEventPage() {
                       clearError('description')
                     }}
                     rows={3}
-                    className={`w-full rounded-lg border border-[#D4D4D4] bg-[#ffffff] px-4 py-3 text-[#333333] outline-none transition-colors focus:border-violet-400  focus:border-2 focus:ring-2 focus:ring-violet-100 ${
-                      errors.description
-                        ? 'border-red-500'
-                        : 'border-[#D4D4D4] focus:border-violet-400'
-                    }`}
+                    invalid={Boolean(errors.description)}
                   />
                   {errors.description && (
                     <p className="text-sm text-red-500">{errors.description}</p>
                   )}
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="event-members" className="block text-lg  text-[#333333]">
+                  <label htmlFor="event-image" className="block text-lg  text-ac-text">
                     Event image
                   </label>
                   <input
@@ -506,7 +471,7 @@ export default function CreateEventPage() {
                   />
                   <label
                     htmlFor="event-image"
-                    className="relative cursor-pointer w-full h-64 rounded-lg border border-[#D4D4D4] bg-[#ffffff]  text-[#333333] flex items-center justify-center flex-col gap-2"
+                    className="relative cursor-pointer w-full h-64 rounded-lg border border-[#D4D4D4] bg-[#ffffff]  text-ac-text flex items-center justify-center flex-col gap-2"
                   >
                     {imagePreview ? (
                       <img
@@ -520,7 +485,7 @@ export default function CreateEventPage() {
                           <Upload />
                           <p>Upload an image</p>
                         </div>
-                        <h5 className="text-[12px] text-[#68687C] font-inter">
+                        <h5 className="text-[12px] text-ac-muted font-inter">
                           JPG, PNG, WEBP or GIF, up to 5 MB
                         </h5>
                       </>
@@ -560,7 +525,7 @@ export default function CreateEventPage() {
                     >
                       {isSubmitting ? (
                         <>
-                          <LoaderCircle className="size-5 animate-spin" />
+                          <LoadingSpinner size={20} />
                           Creating...
                         </>
                       ) : (
@@ -568,12 +533,7 @@ export default function CreateEventPage() {
                       )}
                     </button>
                   </div>
-                  {submitError && (
-                    <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                      <AlertCircle className="size-5 shrink-0" />
-                      <p>{submitError}</p>
-                    </div>
-                  )}
+                  {submitError && <Alert variant="error">{submitError}</Alert>}
                 </div>
               </section>
             </form>

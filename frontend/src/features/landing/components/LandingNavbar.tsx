@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Menu, X, UsersRound } from 'lucide-react'
+import { Menu, X, UsersRound, ShieldCheck } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '../../auth/hooks/useAuth'
 import NotificationBell from '../../notifications/components/NotificationBell'
@@ -74,6 +74,16 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
                 >
                   Friend zone
                 </Link>
+                {user?.role === 'admin' && (
+                  <Link
+                    to="/admin"
+                    className={`${linkClass(pathname === '/admin')} flex items-center justify-center gap-2`}
+                    onClick={() => setIsOpen(false)}
+                  >
+                    <ShieldCheck size={18} />
+                    Admin
+                  </Link>
+                )}
               </>
             ) : (
               <>
