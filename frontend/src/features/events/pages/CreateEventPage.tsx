@@ -1,4 +1,4 @@
-import { ChevronLeft, Clock3, Clock9, MapPin, Trash, Upload } from 'lucide-react'
+import { ChevronLeft, MapPin, Trash, Upload } from 'lucide-react'
 import '../../landing/landing.css'
 import { useState, type ChangeEvent, useEffect, useRef, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
@@ -340,12 +340,10 @@ export default function CreateEventPage() {
                           clearError('endTime')
                         }}
                         invalid={Boolean(errors.startTime)}
-                        className="pr-12 [&::-webkit-calendar-picker-indicator]:hidden"
                       />
                       {errors.startTime && (
                         <p className="text-sm text-red-500">{errors.startTime}</p>
                       )}
-                      <Clock3 className="absolute top-12 right-4 w-5" />
                     </div>
                     <div className="space-y-2 relative">
                       <label htmlFor="event-end-time" className="block text-lg">
@@ -363,10 +361,8 @@ export default function CreateEventPage() {
                           clearError('endTime')
                         }}
                         invalid={Boolean(errors.endTime)}
-                        className="pr-12 [&::-webkit-calendar-picker-indicator]:hidden"
                       />
                       {errors.endTime && <p className="text-sm text-red-500">{errors.endTime}</p>}
-                      <Clock9 className="absolute top-12 right-4 w-5" />
                     </div>
                   </div>
                 </section>
