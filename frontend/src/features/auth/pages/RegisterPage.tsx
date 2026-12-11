@@ -54,53 +54,69 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="mx-auto mt-20  w-4xl p-6 bg-red-200 flex rounded-2xl justify-between">
-      <div className="img w-100 h-100 bg-red-500 "></div>
-      <div className="content ">
+    <main className="mx-auto mt-40 w-fit box-border bg-gray-300 flex rounded-4xl justify-center relative 
+                     before:absolute before:w-[95%] before:h-1 before:bg-gray-300 before:-top-3 before:rounded
+                     after:absolute after:w-[95%] after:h-1 after:bg-gray-300 after:-bottom-3 after:rounded">
+      <div className="img w-2xl h-2xs bg-gray-500 m-2 rounded-3xl"></div>
+      <div className="content p-12">
+        <h1 className="text-3xl mb-1">Create your account</h1>
+        <p className="mb-4 text-center text-[15px] text-ac-muted">Please fill the following fields</p>
 
-        <h1 className="mb-6 text-2xl font-bold">Create your account</h1>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+          <div className="">
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <input
-            type="text"
-            name="username"
-            placeholder="Username"
-            autoComplete="username"
-            required
-            className="rounded border p-2"
-          />
+            <p className="text-sm pb-0.5 ml-1">Username</p>
+            <input
+              type="text"
+              name="username"
+              placeholder="Enter your username"
+              autoComplete="username"
+              required
+              className="w-full rounded-xl border p-2 pl-3 text-sm"
+            />
+          </div>
 
-          <input
-            type="text"
-            name="display_name"
-            placeholder="Display name"
-            autoComplete="nickname"
-            required
-            className="rounded border p-2"
-          />
+          <div className="">
 
-          <input
-            type="email"
-            name="email"
-            placeholder="Email"
-            autoComplete="email"
-            required
-            className="rounded border p-2"
-          />
+            <p className="text-sm pb-0.5 ml-1">Display name</p>
+            <input
+              type="text"
+              name="display_name"
+              placeholder="Enter your display name"
+              autoComplete="nickname"
+              required
+              className="w-full rounded-xl border p-2 pl-3 text-sm"
+            />
+          </div>
+          <div className="">
 
-          <input
-            type="password"
-            name="password"
-            placeholder="Password"
-            autoComplete="new-password"
-            required
-            className="rounded border p-2"
-          />
+            <p className="text-sm pb-0.5 ml-1">Email</p>
+            <input
+              type="email"
+              name="email"
+              placeholder="Enter your email"
+              autoComplete="email"
+              required
+              className="w-full rounded-xl border p-2 pl-3 text-sm"
+            />
+          </div>
+          <div className="">
+
+            <p className="text-sm pb-0.5 ml-1">Password</p>
+            <input
+              type="password"
+              name="password"
+              placeholder="Enter your password"
+              autoComplete="new-password"
+              required
+              className="w-full rounded-xl border p-2 pl-3 text-sm"
+            />
+          </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="rounded bg-purple-500 p-2 text-white disabled:opacity-50"
+            className= "mt-6 rounded-xl bg-purple-500 p-2 text-white disabled:opacity-50 cursor-pointer"
           >
             {loading ? 'Registering...' : 'Register'}
           </button>
@@ -108,7 +124,7 @@ export default function RegisterPage() {
 
         <a
           href={`${import.meta.env.VITE_API_BASE_URL}/auth/google`}
-          className="mt-4 block rounded-lg border border-purple-300 px-4 py-2.5 text-center font-medium text-purple-700 hover:bg-purple-50"
+          className="mt-4 block rounded-xl border border-purple-300 px-4 py-2.5 text-center font-medium text-purple-700 hover:bg-purple-50"
         >
           Continue with Google
         </a>
@@ -119,7 +135,7 @@ export default function RegisterPage() {
           </p>
         )}
 
-        <Link to="/login" className="mt-4 block text-purple-600">
+        <Link to="/login" className="mt-4 block text-purple-600 text-sm text-center underline">
           Already have an account? Login
         </Link>
       </div>
