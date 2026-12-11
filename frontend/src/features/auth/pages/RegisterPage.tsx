@@ -58,14 +58,14 @@ export default function RegisterPage() {
                      before:absolute before:w-[95%] before:h-1 before:bg-gray-300 before:-top-3 before:rounded
                      after:absolute after:w-[95%] after:h-1 after:bg-gray-300 after:-bottom-3 after:rounded">
       <div className="img w-2xl h-2xs bg-gray-500 m-2 rounded-3xl"></div>
-      <div className="content p-12">
-        <h1 className="text-3xl mb-1">Create your account</h1>
+      <div className="content p-12 px-22">
+        <h1 className="text-4xl mb-1">Create your account</h1>
         <p className="mb-4 text-center text-[15px] text-ac-muted">Please fill the following fields</p>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <div className="">
 
-            <p className="text-sm pb-0.5 ml-1">Username</p>
+            <p className="pb-0.5 ml-1">Username</p>
             <input
               type="text"
               name="username"
@@ -78,7 +78,7 @@ export default function RegisterPage() {
 
           <div className="">
 
-            <p className="text-sm pb-0.5 ml-1">Display name</p>
+            <p className="pb-0.5 ml-1">Display name</p>
             <input
               type="text"
               name="display_name"
@@ -90,7 +90,7 @@ export default function RegisterPage() {
           </div>
           <div className="">
 
-            <p className="text-sm pb-0.5 ml-1">Email</p>
+            <p className="pb-0.5 ml-1">Email</p>
             <input
               type="email"
               name="email"
@@ -102,7 +102,7 @@ export default function RegisterPage() {
           </div>
           <div className="">
 
-            <p className="text-sm pb-0.5 ml-1">Password</p>
+            <p className="pb-0.5 ml-1">Password</p>
             <input
               type="password"
               name="password"
@@ -116,7 +116,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className= "mt-6 rounded-xl bg-purple-500 p-2 text-white disabled:opacity-50 cursor-pointer"
+            className= "mt-4 rounded-xl bg-purple-500 p-2 text-white disabled:opacity-50 cursor-pointer"
           >
             {loading ? 'Registering...' : 'Register'}
           </button>
