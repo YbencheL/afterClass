@@ -13,12 +13,14 @@ const router = express.Router();
 
 const infoRules = [
     body('username')
+        .isString().withMessage('Only a string is valid').bail()
         .trim()
         .isLength({ min: 3, max: 30 }).withMessage('Username must be 3-30 characters').bail()
         .matches(/^[A-Za-z0-9_]+$/).withMessage('Username can only contain letters, digits and underscore')
         .optional(),
 
     body('display_name')
+        .isString().withMessage('Only a string is valid').bail()
         .trim()
         .isLength({ min: 2, max: 100 }).withMessage('Display name must be 2-100 charachters')
         .optional(),

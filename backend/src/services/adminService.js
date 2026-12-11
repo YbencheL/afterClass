@@ -29,7 +29,8 @@ const createAdmin = async (res) => {
                 username: true,
                 email: true,
                 display_name: true,
-                created_at: true
+                created_at: true,
+                role: true
             }
         });
     }
