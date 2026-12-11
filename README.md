@@ -142,7 +142,7 @@ All ids are UUID strings, except `Message.id` which is an auto-increment integer
 - **User interaction (2), ybenchel, iel-ouar, okhourss:** the event room is the chat system between users, profiles show public user information, and the friends system covers add, remove, list and invite.
 - **Standard user management (2), ybenchel, iel-ouar, okhourss:** profile editing, avatar upload with a default avatar, friends with online status taken from live connections, and a profile page.
 - **ORM (1), ybenchel:** Prisma manages models, relations and migrations, with raw locking where the concurrency rules need it.
-- **Notifications (1), ybenchel, iel-ouar:** every step of the event workflow (apply, withdraw, accept, reject, lock, cancel, kick, invite) saves a notification, shown in a notification center and pushed live.
+- **Notifications (1), ybenchel, iel-ouar:** every step of the event workflow (apply, withdraw, accept, reject, lock, cancel, kick, invite) saves a notification, shown in a notification center and saved.
 - **OAuth (1), ybenchel:** Google sign-in creates or reuses the account and issues the same session as a password login.
 - **2FA (1), ybenchel:** TOTP with QR code setup, verification, login validation through a short-lived pending token with an attempt limit, and disable. Compatible with standard authenticator apps.
 - **Advanced search (1), iel-ouar:** filters by category, place, date range and free slots, sorting by soonest start and newest, and server-side pagination with validated query values.
