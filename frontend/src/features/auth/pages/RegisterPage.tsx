@@ -79,7 +79,7 @@ export default function RegisterPage() {
                   placeholder="Enter your username"
                   autoComplete="username"
                   required
-                  className="w-full rounded-xl border border-gray-300 p-2 pl-3 text-sm"
+                  className="w-full rounded-xl border border-gray-300 p-2 pl-3 text-sm focus:border-gray-500 focus:outline-none"
                 />
               </div>
 
@@ -92,7 +92,7 @@ export default function RegisterPage() {
                   placeholder="Enter your display name"
                   autoComplete="nickname"
                   required
-                  className="w-full rounded-xl border border-gray-300 p-2 pl-3 text-sm"
+                  className="w-full rounded-xl border border-gray-300 p-2 pl-3 text-sm focus:border-gray-500 focus:outline-none"
                 />
               </div>
               <div className="">
@@ -104,7 +104,7 @@ export default function RegisterPage() {
                   placeholder="Enter your email"
                   autoComplete="email"
                   required
-                  className="w-full rounded-xl border border-gray-300 p-2 pl-3 text-sm"
+                  className="w-full rounded-xl border border-gray-300 p-2 pl-3 text-sm focus:border-gray-500 focus:outline-none"
                 />
               </div>
               <div className="">
@@ -116,7 +116,7 @@ export default function RegisterPage() {
                   placeholder="Enter your password"
                   autoComplete="new-password"
                   required
-                  className="w-full rounded-xl border border-gray-300 p-2 pl-3 text-sm"
+                  className="w-full rounded-xl border border-gray-300 p-2 pl-3 text-sm focus:border-gray-500 focus:outline-none"
                 />
               </div>
 
@@ -146,6 +146,10 @@ export default function RegisterPage() {
             <Link to="/login" className="mt-4 block text-['#908AE0'] text-sm text-center underline">
               Already have an account? Login
             </Link>
+            <div className="links mt-6 flex gap-4 justify-center">
+              <Link to="/privacy-policy" className="text-sm underline">Privacy-policy</Link>
+              <Link to="/terms-of-service" className="text-sm underline">Terms-of-service</Link>
+            </div>
           </div>
         </main>
       </div>
