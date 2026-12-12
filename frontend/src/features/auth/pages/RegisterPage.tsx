@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { registerUser, getCurrentUser } from '../api/auth.api'
 import { useAuth } from '../hooks/useAuth'
+import registerImage from '../../../assets/landing/createEvent.jpg'
+import googleIcon from '../../../assets/landing/googleIcon.svg'
 
 export default function RegisterPage() {
   const [loading, setLoading] = useState(false)
@@ -54,92 +56,100 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="mx-auto mt-40 w-fit box-border bg-gray-300 flex rounded-4xl justify-center relative 
-                     before:absolute before:w-[95%] before:h-1 before:bg-gray-300 before:-top-3 before:rounded
-                     after:absolute after:w-[95%] after:h-1 after:bg-gray-300 after:-bottom-3 after:rounded">
-      <div className="img w-2xl h-2xs bg-gray-500 m-2 rounded-3xl"></div>
-      <div className="content p-12 px-22">
-        <h1 className="text-4xl mb-1">Create your account</h1>
-        <p className="mb-4 text-center text-[15px] text-ac-muted">Please fill the following fields</p>
+    <div className="mx-auto min-h-[calc(100dvh-6rem)] max-w-[1440px] px-2 mt-2">
+      <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-[2rem] border border-[#e0d9ee] bg-[#edeaf8]">
+        <div className="hero-rings" aria-hidden="true" />
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-          <div className="">
 
-            <p className="pb-0.5 ml-1">Username</p>
-            <input
-              type="text"
-              name="username"
-              placeholder="Enter your username"
-              autoComplete="username"
-              required
-              className="w-full rounded-xl border p-2 pl-3 text-sm"
-            />
+        <main className="mx-auto mt-34 w-fit box-border bg-[#FBFAFE] flex rounded-4xl justify-center relative 
+                     before:absolute before:w-[95%] before:h-1 before:bg-[#FBFAFE] before:-top-3 before:rounded
+                     after:absolute after:w-[95%] after:h-1 after:bg-[#FBFAFE] after:-bottom-3 after:rounded">
+          <img src={registerImage} alt="registrationImage" className="img object-cover w-2xl h-2xs m-2 rounded-3xl" />
+          <div className="content p-12 px-22">
+            <h1 className="text-4xl mb-1 tracking-tighter">Create your account</h1>
+            <p className="mb-4 text-center text-[15px] text-ac-muted">Please fill the following fields</p>
+
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <div className="">
+
+                <p className="pb-0.5 ml-1 text-gray-700">Username</p>
+                <input
+                  type="text"
+                  name="username"
+                  placeholder="Enter your username"
+                  autoComplete="username"
+                  required
+                  className="w-full rounded-xl border border-gray-300 p-2 pl-3 text-sm"
+                />
+              </div>
+
+              <div className="">
+
+                <p className="pb-0.5 ml-1 text-gray-700">Display name</p>
+                <input
+                  type="text"
+                  name="display_name"
+                  placeholder="Enter your display name"
+                  autoComplete="nickname"
+                  required
+                  className="w-full rounded-xl border border-gray-300 p-2 pl-3 text-sm"
+                />
+              </div>
+              <div className="">
+
+                <p className="pb-0.5 ml-1 text-gray-700">Email</p>
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="Enter your email"
+                  autoComplete="email"
+                  required
+                  className="w-full rounded-xl border border-gray-300 p-2 pl-3 text-sm"
+                />
+              </div>
+              <div className="">
+
+                <p className="pb-0.5 ml-1 text-gray-700">Password</p>
+                <input
+                  type="password"
+                  name="password"
+                  placeholder="Enter your password"
+                  autoComplete="new-password"
+                  required
+                  className="w-full rounded-xl border border-gray-300 p-2 pl-3 text-sm"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="mt-4 rounded-xl bg-[#908AE0] p-2 text-white disabled:opacity-50 cursor-pointer"
+              >
+                {loading ? 'Registering...' : 'Register'}
+              </button>
+            </form>
+
+            <a
+              href={`${import.meta.env.VITE_API_BASE_URL}/auth/google`}
+              className="mt-4 rounded-xl border border-gray-300 px-4 py-2.5 text-center font-medium hover:bg-purple-50 flex justify-center gap-3"
+            >
+              <img src={googleIcon} alt="GoogleIcon" className="w-6 h-6" />
+              Continue with Google
+            </a>
+
+            {error && (
+              <p role="alert" className="mt-4 text-red-600">
+                {error}
+              </p>
+            )}
+
+            <Link to="/login" className="mt-4 block text-['#908AE0'] text-sm text-center underline">
+              Already have an account? Login
+            </Link>
           </div>
-
-          <div className="">
-
-            <p className="pb-0.5 ml-1">Display name</p>
-            <input
-              type="text"
-              name="display_name"
-              placeholder="Enter your display name"
-              autoComplete="nickname"
-              required
-              className="w-full rounded-xl border p-2 pl-3 text-sm"
-            />
-          </div>
-          <div className="">
-
-            <p className="pb-0.5 ml-1">Email</p>
-            <input
-              type="email"
-              name="email"
-              placeholder="Enter your email"
-              autoComplete="email"
-              required
-              className="w-full rounded-xl border p-2 pl-3 text-sm"
-            />
-          </div>
-          <div className="">
-
-            <p className="pb-0.5 ml-1">Password</p>
-            <input
-              type="password"
-              name="password"
-              placeholder="Enter your password"
-              autoComplete="new-password"
-              required
-              className="w-full rounded-xl border p-2 pl-3 text-sm"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className= "mt-4 rounded-xl bg-purple-500 p-2 text-white disabled:opacity-50 cursor-pointer"
-          >
-            {loading ? 'Registering...' : 'Register'}
-          </button>
-        </form>
-
-        <a
-          href={`${import.meta.env.VITE_API_BASE_URL}/auth/google`}
-          className="mt-4 block rounded-xl border border-purple-300 px-4 py-2.5 text-center font-medium text-purple-700 hover:bg-purple-50"
-        >
-          Continue with Google
-        </a>
-
-        {error && (
-          <p role="alert" className="mt-4 text-red-600">
-            {error}
-          </p>
-        )}
-
-        <Link to="/login" className="mt-4 block text-purple-600 text-sm text-center underline">
-          Already have an account? Login
-        </Link>
+        </main>
       </div>
-    </main>
+    </div>
   )
 }
 
