@@ -28,7 +28,9 @@ export default function CreateEventPage() {
   const imageInputRef = useRef<HTMLInputElement>(null)
   const navigate = useNavigate()
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isUploading, setIsUploading] = useState(false)
   const [submitError, setSubmitError] = useState('')
+  const [isImageLoading, setIsImageLoading] = useState(false)
 
   function handleCancel() {
     if (hasUnsavedChanges) {
@@ -117,12 +119,15 @@ export default function CreateEventPage() {
       let successMessage = 'Your event has been created successfully!'
 
       if (image) {
+        setIsUploading(true)
         try {
           await uploadEventCover(createdEvent.id, image)
         } catch (error) {
           successMessage = 'Your event was created, but the cover image could not be uploaded.'
 
           console.error('Failed to upload event cover:', error)
+        } finally {
+          setIsUploading(false)
         }
       }
 
@@ -160,7 +165,7 @@ export default function CreateEventPage() {
       event.target.value = ''
       return
     }
-
+    setIsImageLoading(true)
     setImage(file)
     setImagePreview(URL.createObjectURL(file))
   }
@@ -464,6 +469,7 @@ export default function CreateEventPage() {
                   <input
                     type="file"
                     ref={imageInputRef}
+                    disabled={isSubmitting}
                     id="event-image"
                     accept="image/jpeg,image/png,image/webp,image/gif"
                     className="hidden"
@@ -476,8 +482,13 @@ export default function CreateEventPage() {
                     {imagePreview ? (
                       <img
                         src={imagePreview}
+                        onLoad={() => setIsImageLoading(false)}
                         alt="Event preview"
                         className="w-full h-full object-cover rounded-lg"
+                        onError={() => {
+                          setIsImageLoading(false)
+                          setImageError('Failed to load image preview.')
+                        }}
                       />
                     ) : (
                       <>
@@ -490,15 +501,28 @@ export default function CreateEventPage() {
                         </h5>
                       </>
                     )}
-                    {imagePreview && (
+                    {imagePreview && !isSubmitting && (
                       <button
                         type="button"
+                        disabled={isSubmitting}
                         onClick={handleRemoveImage}
                         aria-label="Remove image"
                         className="absolute top-3 right-3 cursor-pointer rounded-full bg-black/50 p-2 text-white transition-colors hover:bg-black/80"
                       >
                         <Trash size={20} />
                       </button>
+                    )}
+                    {(isUploading || isImageLoading) && (
+                      <div
+                        role="status"
+                        className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-lg bg-white/80"
+                      >
+                        <LoadingSpinner size={36} className="text-ac-primary" />
+
+                        <p className="text-sm font-medium text-ac-text">
+                          {isUploading ? 'Uploading image...' : 'Loading image...'}
+                        </p>
+                      </div>
                     )}
                   </label>
                   {imageError && <p className="text-sm text-red-500">{imageError}</p>}

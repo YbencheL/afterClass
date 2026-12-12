@@ -3,6 +3,7 @@ import type { LoginResponse } from '../../auth/types/auth.types'
 import { useRef } from 'react'
 import type { ProfileAction } from './TwoFactorSettings'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
+import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 
 export default function ProfilePicture({
   user,
@@ -15,13 +16,14 @@ export default function ProfilePicture({
 }) {
   const imageInputRef = useRef<HTMLInputElement>(null)
   const name = user.display_name || user.username
+  const isUploading = pending === 'avatar-upload'
 
   return (
     <section
       aria-labelledby="profile-picture-title"
       className="flex flex-wrap items-center gap-x-6 gap-y-4 border-b border-[#d0d0d0] pb-5"
     >
-      <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-[#ece9f8] bg-[#e0daf2] text-4xl text-[#59555f] sm:size-36 xl:size-[158px]">
+      <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-[#ece9f8] bg-[#e0daf2] text-4xl text-[#59555f] sm:size-36 xl:size-[158px] relative">
         {user.avatar_url ? (
           <img
             src={resolveImageUrl(user.avatar_url)}
@@ -30,6 +32,16 @@ export default function ProfilePicture({
           />
         ) : (
           <span aria-hidden="true">{name?.charAt(0).toUpperCase() || 'U'}</span>
+        )}
+        {isUploading && (
+          <div
+            role="status"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-full bg-white/80"
+          >
+            <LoadingSpinner size={28} className="text-ac-primary" />
+
+            <p className="text-xs font-medium text-ac-text">Uploading...</p>
+          </div>
         )}
       </div>
 
