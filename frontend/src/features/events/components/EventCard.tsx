@@ -117,7 +117,7 @@ export default function EventCard({
           </span>
         </div>
       </Link>
-      <div className="flex flex-1 flex-col px-3.5 pt-2.5 pb-7">
+      <div className="flex flex-1 flex-col px-3.5 pt-2.5 pb-3">
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 text-sm leading-snug text-zinc-600">
           <div className="flex items-start gap-1">
             <CalendarDays aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
@@ -140,7 +140,7 @@ export default function EventCard({
 
         <h2
           title={event.title}
-          className="truncate max-w-[40ch] mt-1 mb-3 text-xl leading-tight wrap-break-word sm:text-2xl"
+          className="truncate max-w-[40ch] mt-1 mb-1 text-lg leading-tight wrap-break-word sm:text-xl"
         >
           {event.title}
         </h2>
