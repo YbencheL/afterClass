@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by ybenchel, iel-ouar, okhourss, sdriouec.*
+_This project has been created as part of the 42 curriculum by ybenchel, iel-ouar, okhourss, sdriouec._
 
 # AfterClass (Campus Events Platform)
 
@@ -44,12 +44,12 @@ All variables are listed in `.env.example`. The four secrets must be different r
 
 ## Team Information
 
-| Login | Role(s) | Responsibilities |
-|---|---|---|
-| ybenchel | Developer (backend) `PM and TL` | Foundation, database and migrations, auth, 2FA, Google sign-in, profile, notifications, friends and invites, account deletion, GDPR, admin API |
-| iel-ouar | Developer (backend) `DEV` | Events, applications, chat rooms, WebSocket gateway, uploads, search, My Events, ratings, workflow and concurrency tests |
-| okhourss | Developer (frontend logic) `PO` | Application logic, API integration, pages and state |
-| sdriouec | Developer (frontend styling and design) `DEV` | Figma design, styling of the pages, design system components |
+| Login    | Role(s)                                       | Responsibilities                                                                                                                               |
+| -------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| ybenchel | Developer (backend) `PM and TL`               | Foundation, database and migrations, auth, 2FA, Google sign-in, profile, notifications, friends and invites, account deletion, GDPR, admin API |
+| iel-ouar | Developer (backend) `DEV`                     | Events, applications, chat rooms, WebSocket gateway, uploads, search, My Events, ratings, workflow and concurrency tests                       |
+| okhourss | Developer (frontend logic) `PO`               | Application logic, API integration, pages and state                                                                                            |
+| sdriouec | Developer (frontend styling and design) `DEV` | Figma design, styling of the pages, design system components                                                                                   |
 
 Containerization (Docker Compose, nginx, HTTPS) was done as a group.
 
@@ -80,60 +80,60 @@ Containerization (Docker Compose, nginx, HTTPS) was done as a group.
 
 All ids are UUID strings, except `Message.id` which is an auto-increment integer. Field names are snake_case.
 
-| Table | Key fields | Relations and constraints |
-|---|---|---|
-| **User** | id, username (unique), email (unique), password_hash (null for OAuth), display_name, avatar_url, bio, role (user/admin), oauth_provider, oauth_id, two_fa_secret, two_fa_enabled, deleted_at, created_at | Creates many events, has many applications, ratings, messages, friendships, notifications and refresh tokens. Deleted accounts are anonymized, not removed. |
-| **Event** | id, creator_id, title, category, place, needed_people, description, cover_image_url, starts_at, ends_at, status (open/locked/passed/cancelled), created_at | Belongs to one creator. One room, many applications, many ratings. Events are never deleted, only cancelled. `passed` exists in the enum but is derived and never stored. |
-| **Application** | id, event_id, applicant_id, status (pending/accepted/rejected/withdrawn), created_at | Unique pair (event_id, applicant_id): one row per user per event. |
-| **Room** | id, event_id | One to one with Event. |
-| **Message** | id (int), room_id, sender_id (null for system), type (user/system), content, created_at | Belongs to one room. Messages stay after a user is deleted ("Deleted User"). |
-| **RoomReadState** | room_id, user_id, last_read_message_id | Unique pair (room_id, user_id). Kept after a user leaves the room. |
-| **Rating** | id, event_id, rater_id, score (1 to 5), comment, created_at | Unique pair (event_id, rater_id). Score range also checked in the database. |
-| **Friendship** | user_id, friend_id, created_at | Unique pair (user_id, friend_id). Added directly, no approval step. |
-| **Notification** | id, user_id, event_id, type (applied, withdrawn, accepted, rejected, locked, cancelled, edited, kicked, invited), is_read, created_at | Belongs to one user and one event. |
-| **RefreshToken** | token_hash (unique), user_id, expires_at | Stored hashed, rotated on every refresh, deleted on logout and on password change. |
+| Table             | Key fields                                                                                                                                                                                               | Relations and constraints                                                                                                                                                 |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **User**          | id, username (unique), email (unique), password_hash (null for OAuth), display_name, avatar_url, bio, role (user/admin), oauth_provider, oauth_id, two_fa_secret, two_fa_enabled, deleted_at, created_at | Creates many events, has many applications, ratings, messages, friendships, notifications and refresh tokens. Deleted accounts are anonymized, not removed.               |
+| **Event**         | id, creator_id, title, category, place, needed_people, description, cover_image_url, starts_at, ends_at, status (open/locked/passed/cancelled), created_at                                               | Belongs to one creator. One room, many applications, many ratings. Events are never deleted, only cancelled. `passed` exists in the enum but is derived and never stored. |
+| **Application**   | id, event_id, applicant_id, status (pending/accepted/rejected/withdrawn), created_at                                                                                                                     | Unique pair (event_id, applicant_id): one row per user per event.                                                                                                         |
+| **Room**          | id, event_id                                                                                                                                                                                             | One to one with Event.                                                                                                                                                    |
+| **Message**       | id (int), room_id, sender_id (null for system), type (user/system), content, created_at                                                                                                                  | Belongs to one room. Messages stay after a user is deleted ("Deleted User").                                                                                              |
+| **RoomReadState** | room_id, user_id, last_read_message_id                                                                                                                                                                   | Unique pair (room_id, user_id). Kept after a user leaves the room.                                                                                                        |
+| **Rating**        | id, event_id, rater_id, score (1 to 5), comment, created_at                                                                                                                                              | Unique pair (event_id, rater_id). Score range also checked in the database.                                                                                               |
+| **Friendship**    | user_id, friend_id, created_at                                                                                                                                                                           | Unique pair (user_id, friend_id). Added directly, no approval step.                                                                                                       |
+| **Notification**  | id, user_id, event_id, type (applied, withdrawn, accepted, rejected, locked, cancelled, edited, kicked, invited), is_read, created_at                                                                    | Belongs to one user and one event.                                                                                                                                        |
+| **RefreshToken**  | token_hash (unique), user_id, expires_at                                                                                                                                                                 | Stored hashed, rotated on every refresh, deleted on logout and on password change.                                                                                        |
 
 ## Features List
 
-| Feature | Description | Who |
-|---|---|---|
-| Registration and login | Email and password with hashed passwords, access and refresh tokens in signed cookies, refresh token rotation | ybenchel |
-| Google sign-in | OAuth 2.0 login that creates or reuses an account | ybenchel |
-| Two-factor authentication | TOTP setup with QR code, login validation with attempt limit, disable | ybenchel |
-| Profile | Edit username, display name, bio, change password | ybenchel (API), okhourss (page) |
-| Avatar and event cover upload | Type checked from the real file bytes, 5 MB limit, random file names, preview, deletion | iel-ouar (API), okhourss (UI) |
-| Friends | Add, remove, list, find by username, online status, invite a friend to an event | ybenchel (API), okhourss (UI) |
-| Events | Create, detail, list, cancel (events cannot be edited) | iel-ouar |
-| Applications | Apply, withdraw, accept, reject, kick, automatic lock when full | iel-ouar |
-| Search | Filters (category, place, date range, free slots), sorting, pagination | iel-ouar |
-| My Events | One list of events the user created or applied to, with role, application status and state | iel-ouar (API), okhourss (UI) |
-| Chat | One room per event, message history, unread badge, read cursor, read-only after the end | iel-ouar |
-| WebSocket gateway | Authenticated connections, live messages, live notifications, instant access revocation | iel-ouar |
-| Notifications | Stored notifications for the workflow, notification center, live push | ybenchel (API), iel-ouar (push), okhourss (UI) |
-| Ratings | One rating per attendee, from the end time until 7 days after, average shown | iel-ouar (API), okhourss (UI) |
-| GDPR | Data export (JSON) and account deletion with anonymization | ybenchel |
-| Admin area | List, view, edit and delete users | ybenchel (API), okhourss (UI) |
-| Privacy Policy and Terms of Service | Pages linked from the footer | okhourss, sdriouec |
-| Design and styling | Figma prototype, page styling, shared components | sdriouec |
-| Containerization | Dockerfiles, Compose, nginx, HTTPS | Everyone |
+| Feature                             | Description                                                                                                   | Who                                            |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Registration and login              | Email and password with hashed passwords, access and refresh tokens in signed cookies, refresh token rotation | ybenchel                                       |
+| Google sign-in                      | OAuth 2.0 login that creates or reuses an account                                                             | ybenchel                                       |
+| Two-factor authentication           | TOTP setup with QR code, login validation with attempt limit, disable                                         | ybenchel                                       |
+| Profile                             | Edit username, display name, bio, change password                                                             | ybenchel (API), okhourss (page)                |
+| Avatar and event cover upload       | Type checked from the real file bytes, 5 MB limit, random file names, preview, deletion                       | iel-ouar (API), okhourss (UI)                  |
+| Friends                             | Add, remove, list, find by username, online status, invite a friend to an event                               | ybenchel (API), okhourss (UI)                  |
+| Events                              | Create, detail, list, cancel (events cannot be edited)                                                        | iel-ouar                                       |
+| Applications                        | Apply, withdraw, accept, reject, kick, automatic lock when full                                               | iel-ouar                                       |
+| Search                              | Filters (category, place, date range, free slots), sorting, pagination                                        | iel-ouar                                       |
+| My Events                           | One list of events the user created or applied to, with role, application status and state                    | iel-ouar (API), okhourss (UI)                  |
+| Chat                                | One room per event, message history, unread badge, read cursor, read-only after the end                       | iel-ouar                                       |
+| WebSocket gateway                   | Authenticated connections, live messages, live notifications, instant access revocation                       | iel-ouar                                       |
+| Notifications                       | Stored notifications for the workflow, notification center, live push                                         | ybenchel (API), iel-ouar (push), okhourss (UI) |
+| Ratings                             | One rating per attendee, from the end time until 7 days after, average shown                                  | iel-ouar (API), okhourss (UI)                  |
+| GDPR                                | Data export (JSON) and account deletion with anonymization                                                    | ybenchel                                       |
+| Admin area                          | List, view, edit and delete users                                                                             | ybenchel (API), okhourss (UI)                  |
+| Privacy Policy and Terms of Service | Pages linked from the footer                                                                                  | okhourss, sdriouec                             |
+| Design and styling                  | Figma prototype, page styling, shared components                                                              | sdriouec                                       |
+| Containerization                    | Dockerfiles, Compose, nginx, HTTPS                                                                            | Everyone                                       |
 
 ## Modules
 
 ### Chosen modules (14 points)
 
-| Module | Type | Points |
-|---|---|---|
-| Framework for frontend and backend | Major | 2 |
-| Real-time features with WebSockets | Major | 2 |
-| User interaction (chat, profile, friends) | Major | 2 |
-| Standard user management and authentication | Major | 2 |
-| ORM for the database | Minor | 1 |
-| Complete notification system | Minor | 1 |
-| Remote authentication with OAuth 2.0 | Minor | 1 |
-| Complete two-factor authentication (2FA) | Minor | 1 |
-| Advanced search with filters, sorting and pagination | Minor | 1 |
-| File upload and management | Minor | 1 |
-| **Total** | | **14** |
+| Module                                               | Type  | Points |
+| ---------------------------------------------------- | ----- | ------ |
+| Framework for frontend and backend                   | Major | 2      |
+| Real-time features with WebSockets                   | Major | 2      |
+| User interaction (chat, profile, friends)            | Major | 2      |
+| Standard user management and authentication          | Major | 2      |
+| ORM for the database                                 | Minor | 1      |
+| Complete notification system                         | Minor | 1      |
+| Remote authentication with OAuth 2.0                 | Minor | 1      |
+| Complete two-factor authentication (2FA)             | Minor | 1      |
+| Advanced search with filters, sorting and pagination | Minor | 1      |
+| File upload and management                           | Minor | 1      |
+| **Total**                                            |       | **14** |
 
 ### How each chosen module is implemented
 
@@ -150,18 +150,18 @@ All ids are UUID strings, except `Message.id` which is an auto-increment integer
 
 ### Bonus modules (5 points)
 
-| Module | Type | Points |
-|---|---|---|
-| Advanced permissions system (roles) | Major | 2 |
-| GDPR compliance features | Minor | 1 |
-| Support for additional browsers | Minor | 1 |
-| Custom design system with reusable components | Minor | 1 |
-| **Total bonus** | | **5** |
+| Module                                        | Type  | Points |
+| --------------------------------------------- | ----- | ------ |
+| Advanced permissions system (roles)           | Major | 2      |
+| GDPR compliance features                      | Minor | 1      |
+| Support for additional browsers               | Minor | 1      |
+| Custom design system with reusable components | Minor | 1      |
+| **Total bonus**                               |       | **5**  |
 
 - **Advanced permissions (2), ybenchel, okhourss:** an admin role with an admin area where administrators can view, edit and delete users and change roles. Regular users do not see the admin pages and the API refuses them. Two roles are used (admin and user). We kept a small role set on purpose, because the platform has no need for a guest or moderator, plus you can use the login credentials from the env file to automatically create an admin user.
 - **GDPR compliance (1), ybenchel:** users can export all their data (profile, events, applications, messages, ratings, friends, notifications) as one JSON file, built from fixed DTOs so no secret is exposed. The file is also sent to them by email. Account deletion needs the email, plus the password or a 2FA code when the account has them. It runs in one locked transaction that cancels the user's active event, withdraws their active application, anonymizes the profile and revokes all sessions, then a confirmation email is sent. Messages and ratings stay under "Deleted User". The privacy policy and terms pages document this.
-- **Additional browsers (1), everyone:** the app is tested on Chrome (reference), Firefox and Edge. The same flows are checked in each: login with 2FA, event creation with image upload, apply and accept, live chat over WebSocket, and notifications. Browser-specific CSS is handled in the code (the custom scrollbar has both Firefox and WebKit rules). Known limitations: `[TODO: write what you really found, for example the time input picker indicator is hidden only on WebKit and Chromium browsers]`.
-- **Custom design system (1), sdriouec, okhourss:** the frontend has a design system in `shared/ui` with `[TODO: update to 12 after moving StarRating and EventsPagination]` reusable components (Button, IconButton, Input, Textarea, Select, Alert, StatusBadge, Avatar, EmptyState, LoadingSpinner). Colors come from the `ac-*` palette and typography from Poppins, Inter and Comfortaa, both defined as theme tokens in `globals.css`. Icons come from one library, lucide-react. Components take variants and sizes as props (Button has primary, secondary, danger and outline, Avatar has five sizes) and handle accessibility attributes (`aria-invalid`, `aria-label`, focus outlines) in one place.
+- **Additional browsers (1), everyone:** the application was tested on Chrome (reference), Firefox and Brave. Browser-specific CSS is handled through Firefox and WebKit scrollbar rules. During testing, we identified inconsistent native time input indicators between Chromium and Firefox. We addressed this by using native time input controls instead of displaying duplicate custom icons.
+- **Custom design system (1), sdriouec, okhourss:** the frontend has a design system in `shared/ui` with 10 reusable components (Button, IconButton, Input, Textarea, Select, Alert, StatusBadge, Avatar, EmptyState and LoadingSpinner). Colors come from the `ac-*` palette and typography from Poppins, Inter and Comfortaa, defined as theme tokens in `globals.css`. Icons come from lucide-react. Components support variants, sizes and accessibility features such as labels, validation attributes and keyboard focus indicators. This ensures visual consistency, reduces code duplication and makes the frontend easier to maintain.
 
 ## Individual Contributions
 
@@ -179,7 +179,11 @@ Challenges: keeping the capacity and one-active-item rules correct under simulta
 
 ### okhourss (frontend logic)
 
-`[TODO: write the pages and features you built (auth pages, explore, event details, chat, notifications, profile, admin), and one real challenge you solved, for example real-time updates in the chat or session refresh handling]`
+Built the frontend architecture using React and TypeScript, including routing, shared API utilities, authentication state and protected routes. Implemented the frontend logic for registration, login, Google OAuth, 2FA, Explore, event creation, event details, My Events, participation management, ratings, friends, invitations, group chat, notifications, profile settings and the admin area.
+
+Integrated the frontend with the backend APIs, including form validation, error handling, loading states, image previews, upload indicators and GDPR functionality.
+
+Challenges: handling session expiration when multiple API requests fail simultaneously, and managing real-time communication across different components. These were solved using a shared API wrapper with a single refresh request and automatic retry, and a centralized WebSocket provider with a subscription mechanism, automatic reconnection and listener cleanup.
 
 ### sdriouec (frontend design)
 
