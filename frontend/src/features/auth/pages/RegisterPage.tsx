@@ -56,17 +56,17 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto min-h-[calc(100dvh-6rem)] max-w-[1440px] px-2 mt-2">
-      <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-[2rem] border border-[#e0d9ee] bg-[#edeaf8]">
-        <div className="hero-rings" aria-hidden="true" />
+    <div className="p-2 relative overflow-hidden h-svh ">
+      <div className="relative h-full rounded-4xl border border-[#e0d9ee] bg-ac-background p-2 pt-22 md:pt-10 flex items-end md:items-center">
+        <div className="hero-rings" aria-hidden="true"/>
 
-
-        <main className="mx-auto mt-34 w-fit box-border bg-[#FBFAFE] flex rounded-4xl justify-center relative 
-                     before:absolute before:w-[95%] before:h-1 before:bg-[#FBFAFE] before:-top-3 before:rounded
-                     after:absolute after:w-[95%] after:h-1 after:bg-[#FBFAFE] after:-bottom-3 after:rounded">
-          <img src={registerImage} alt="registrationImage" className="img object-cover w-2xl h-2xs m-2 rounded-3xl" />
-          <div className="content p-12 px-22">
-            <h1 className="text-4xl mb-1 tracking-tighter">Create your account</h1>
+        <main className="w-full h-full md:h-162 max-w-5xl bg-[#FBFAFE] flex rounded-3xl justify-center p-2 mx-auto
+        md:flex md:flex-row md:justify-center md:gap-4 md:w-fit
+        relative before:absolute before:w-[95%] before:h-1 before:bg-[#FBFAFE] before:-top-3 before:rounded before:left-1/2 before:-translate-x-1/2
+        after:hidden md:after:block after:absolute after:w-[95%] after:h-1 after:bg-[#FBFAFE] after:-bottom-3 after:rounded after:left-1/2 after:-translate-x-1/2">
+          <img src={registerImage} alt="registrationImage" className="img hidden md:block object-cover w-1/2 h-full rounded-2xl " />
+          <div className="content w-full max-w-150 p-6 md:w-1/2">
+            <h1 className="text-2xl mb-1 tracking-tighter text-center">Create your account</h1>
             <p className="mb-4 text-center text-[15px] text-ac-muted">Please fill the following fields</p>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -143,7 +143,7 @@ export default function RegisterPage() {
               </p>
             )}
 
-            <Link to="/login" className="mt-4 block text-['#908AE0'] text-sm text-center underline">
+            <Link to="/login" className="mt-2 block text-['#908AE0'] text-sm text-center underline">
               Already have an account? Login
             </Link>
             <div className="links mt-6 flex gap-4 justify-center">
@@ -155,5 +155,6 @@ export default function RegisterPage() {
       </div>
     </div>
   )
+
 }
 
