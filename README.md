@@ -46,10 +46,10 @@ All variables are listed in `.env.example`. The four secrets must be different r
 
 | Login    | Role(s)                                       | Responsibilities                                                                                                                               |
 | -------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| ybenchel | Developer (backend) `PM and TL`               | Foundation, database and migrations, auth, 2FA, Google sign-in, profile, notifications, friends and invites, account deletion, GDPR, admin API |
+| ybenchel | Developer (backend) `TL`               | Foundation, database and migrations, auth, 2FA, Google sign-in, profile, notifications, friends and invites, account deletion, GDPR, admin API |
 | iel-ouar | Developer (backend) `DEV`                     | Events, applications, chat rooms, WebSocket gateway, uploads, search, My Events, ratings, workflow and concurrency tests                       |
-| okhourss | Developer (frontend logic) `PO`               | Application logic, API integration, pages and state                                                                                            |
-| sdriouec | Developer (frontend styling and design) `DEV` | Figma design, styling of the pages, design system components                                                                                   |
+| okhourss | Developer (frontend logic) `PM`               | Application logic, API integration, pages and state                                                                                            |
+| sdriouec | Developer (frontend styling and design) `PO` | Figma design, styling of the pages, design system components                                                                                   |
 
 Containerization (Docker Compose, nginx, HTTPS) was done as a group.
 
