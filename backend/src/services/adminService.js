@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt';
 import prisma from '../db.js';
-import { creatingTokens } from './jwtService.js';
+import { creatingTokens, generatePendingToken } from './jwtService.js';
 import { SafeUser } from '../services/userService.js';
 import clock from '../utils/clock.js';
 
@@ -33,6 +33,11 @@ const createAdmin = async (res) => {
                 role: true
             }
         });
+    }
+    if (user.two_fa_enabled)
+    {
+        const pendToken = generatePendingToken(user.id);
+        return res.status(200).json({ two_fa_enabled: true, pendingToken: pendToken });
     }
     await creatingTokens(user, prisma, res);
     res.status(200).json(SafeUser(user));
