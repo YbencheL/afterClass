@@ -46,10 +46,10 @@ All variables are listed in `.env.example`. The four secrets must be different r
 
 | Login | Role(s) | Responsibilities |
 |---|---|---|
-| ybenchel | Developer (backend) `PM` | Foundation, database and migrations, auth, 2FA, Google sign-in, profile, notifications, friends and invites, account deletion, GDPR, admin API |
-| iel-ouar | Developer (backend) `[TODO: add role]` | Events, applications, chat rooms, WebSocket gateway, uploads, search, My Events, ratings, workflow and concurrency tests |
-| okhourss | Developer (frontend logic) `[TODO: add role]` | Application logic, API integration, pages and state |
-| sdriouec | Developer (frontend styling and design) `[TODO: add role]` | Figma design, styling of the pages, design system components |
+| ybenchel | Developer (backend) `PM and TL` | Foundation, database and migrations, auth, 2FA, Google sign-in, profile, notifications, friends and invites, account deletion, GDPR, admin API |
+| iel-ouar | Developer (backend) `DEV` | Events, applications, chat rooms, WebSocket gateway, uploads, search, My Events, ratings, workflow and concurrency tests |
+| okhourss | Developer (frontend logic) `PO` | Application logic, API integration, pages and state |
+| sdriouec | Developer (frontend styling and design) `DEV` | Figma design, styling of the pages, design system components |
 
 Containerization (Docker Compose, nginx, HTTPS) was done as a group.
 
@@ -160,7 +160,7 @@ All ids are UUID strings, except `Message.id` which is an auto-increment integer
 
 - **Advanced permissions (2), ybenchel, okhourss:** an admin role with an admin area where administrators can view, edit and delete users and change roles. Regular users do not see the admin pages and the API refuses them. Two roles are used (admin and user). We kept a small role set on purpose, because the platform has no need for a guest or moderator, plus you can use the login credentials from the env file to automatically create an admin user.
 - **GDPR compliance (1), ybenchel:** users can export all their data (profile, events, applications, messages, ratings, friends, notifications) as one JSON file, built from fixed DTOs so no secret is exposed. The file is also sent to them by email. Account deletion needs the email, plus the password or a 2FA code when the account has them. It runs in one locked transaction that cancels the user's active event, withdraws their active application, anonymizes the profile and revokes all sessions, then a confirmation email is sent. Messages and ratings stay under "Deleted User". The privacy policy and terms pages document this.
-- **Additional browsers (1), everyone:** the app is tested on Chrome (reference), Firefox and `[TODO: Edge or Safari]`. The same flows are checked in each: login with 2FA, event creation with image upload, apply and accept, live chat over WebSocket, and notifications. Browser-specific CSS is handled in the code (the custom scrollbar has both Firefox and WebKit rules). Known limitations: `[TODO: write what you really found, for example the time input picker indicator is hidden only on WebKit and Chromium browsers]`.
+- **Additional browsers (1), everyone:** the app is tested on Chrome (reference), Firefox and Edge. The same flows are checked in each: login with 2FA, event creation with image upload, apply and accept, live chat over WebSocket, and notifications. Browser-specific CSS is handled in the code (the custom scrollbar has both Firefox and WebKit rules). Known limitations: `[TODO: write what you really found, for example the time input picker indicator is hidden only on WebKit and Chromium browsers]`.
 - **Custom design system (1), sdriouec, okhourss:** the frontend has a design system in `shared/ui` with `[TODO: update to 12 after moving StarRating and EventsPagination]` reusable components (Button, IconButton, Input, Textarea, Select, Alert, StatusBadge, Avatar, EmptyState, LoadingSpinner). Colors come from the `ac-*` palette and typography from Poppins, Inter and Comfortaa, both defined as theme tokens in `globals.css`. Icons come from one library, lucide-react. Components take variants and sizes as props (Button has primary, secondary, danger and outline, Avatar has five sizes) and handle accessibility attributes (`aria-invalid`, `aria-label`, focus outlines) in one place.
 
 ## Individual Contributions
