@@ -6,7 +6,7 @@ _This project has been created as part of the 42 curriculum by ybenchel, iel-oua
 
 AfterClass is a web platform for students living on the same campus. Students find it hard to look for people who want to play chess, play football, study together, go for a walk or just chat. Today that happens through scattered social media posts that are easy to miss and impossible to organize.
 
-A student creates a timed event (category, place, start, end, number of people needed, photo, description). Other students browse and search events and apply. Applying puts the applicant in the event's chat room (once his application is accepted), where the creator and the applicants talk. The creator accepts or rejects each applicant, and the event locks when enough people are accepted. After it ends, accepted attendees can rate it.
+A student creates a timed event (category, place, start, end, number of people needed, photo, description). Other students browse and search events and apply. Applying puts the applicant in the event's chat room (once his application is accepted). The creator accepts or rejects each applicant, and the event locks when enough people are accepted. After it ends, accepted attendees can rate it.
 
 ### Key features
 
