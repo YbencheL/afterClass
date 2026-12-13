@@ -185,9 +185,11 @@ Integrated the frontend with the backend APIs, including form validation, error 
 
 Challenges: handling session expiration when multiple API requests fail simultaneously, and managing real-time communication across different components. These were solved using a shared API wrapper with a single refresh request and automatic retry, and a centralized WebSocket provider with a subscription mechanism, automatic reconnection and listener cleanup.
 
-### sdriouec (frontend design)
+### sdriouec (Product Owner / frontend design)
 
-`[TODO: write the Figma work, the pages you styled, the shared components, and one real challenge you solved, for example making the layouts responsive]`
+As the Product Owner, my main role was to take a general idea and turn it into a more specific project with a clear focus and a set of useful, realistic features. I then designed the project in Figma, turning my vision into a visual prototype that my colleague could use as a reference when developing the React components. After the components were implemented, after my team-mates finished the project i had to made some improvements to the Tailwind CSS styling to make the final result closer to what i imagined.
+
+Challenges: As a beginner UX/UI designer, i had to learn how to use figma, then i found out that figma was not the biggest challenge, my biggest challenge was creating the entire design prototype from scratch. Imagine starting with a completely blank page and having to figure out the color, size, and position of every button, text, and image. No AI, no ready-made components, nothing. Every detail, from the colors and border radiuses to the color gradients, was carefully created through creativity, inspiration, and a lot of love for the work.
 
 ## Resources
 

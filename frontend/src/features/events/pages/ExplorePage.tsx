@@ -181,7 +181,7 @@ export default function ExplorePage() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_45%_45%,#e1d6fa,transparent_55%),radial-gradient(ellipse_at_0%_100%,#d7eee1,transparent_55%),radial-gradient(ellipse_at_100%_100%,#c8d1fa,transparent_65%),linear-gradient(135deg,#f2eee8,#eeebf9_48%)]"
         />
-        <header className="shrink-0 border-b border-white/80 px-4 pt-6 pb-5 sm:px-7 sm:pt-8 lg:px-9">
+        <header className="shrink-0 border-b border-white/80 px-4 pt-6 pb-5 sm:px-7 sm:pt-2 lg:px-9">
           <ExploreFilters
             filters={filters}
             placeInput={placeInput}
@@ -191,7 +191,7 @@ export default function ExplorePage() {
         </header>
         <section
           aria-label="Event results"
-          className="flex min-h-0 flex-1 flex-col gap-5 px-4 pb-7 sm:px-7 lg:px-9"
+          className="flex min-h-0 flex-1 flex-col gap-1 px-4 pb-2 sm:px-7 lg:px-9"
         >
           {joinFeedback && !data?.events.some((event) => event.id === joinFeedback.eventId) && (
             <p
