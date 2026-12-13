@@ -13,12 +13,14 @@ function FeatureCard({
   title,
   badge,
   children,
+  description,
   reverse = false,
   tinted = false,
 }: {
   title: string
   badge: string
   children: ReactNode
+  description: string
   reverse?: boolean
   tinted?: boolean
 }) {
@@ -33,8 +35,7 @@ function FeatureCard({
           {title}
         </h3>
         <p className="mt-3 max-w-[420px] text-base leading-relaxed text-[#5d5b62] md:text-lg">
-          Choose a title, pick a location, set the date and time and a picture, decide the max of
-          members, and there you go !
+          {description}
         </p>
       </div>
     </article>
@@ -101,7 +102,8 @@ export default function FeaturesSection() {
       <h2 id="features-title" className="section-heading">
         Platform Features
       </h2>
-      <FeatureCard title="Create new event" badge="Easy and quick" tinted>
+      <FeatureCard title="Create new event" badge="Easy and quick" tinted description='Choose a title, pick a location, set the date and time and a picture, decide the max of
+          members, and there you go !'>
         <div className="create-preview relative mx-auto h-[240px] w-full max-w-[410px]">
           <div className="title-preview absolute left-0 top-0 h-[104px] w-[82%] rounded-xl bg-[#bcb1e9] p-4 text-[42px] leading-none text-black">
             <span className="title-selection">Title</span>
@@ -117,7 +119,8 @@ export default function FeaturesSection() {
           <span className="absolute bottom-0 right-2 h-[3px] w-[74%] bg-white" aria-hidden="true" />
         </div>
       </FeatureCard>
-      <FeatureCard title="Join an existing event" badge="simple and straight" reverse>
+      <FeatureCard title="Join an existing event" badge="simple and straight" reverse description="Don't have an event idea in mind, no worries you can find one created by other people, read the full
+      details, if you like it, join it.">
         <div className="relative mx-auto w-full max-w-[365px] pb-5">
           <img
             src={joinEventImage}
@@ -141,7 +144,8 @@ export default function FeaturesSection() {
           </div>
         </div>
       </FeatureCard>
-      <FeatureCard title="Make new friends" badge="Add your type of friends" tinted>
+      <FeatureCard title="Make new friends" badge="Add your type of friends" tinted description="Meet new people, add them as friends, invite them later in any event you are in,
+       and enjoy the event together!">
         <MembersPreview />
       </FeatureCard>
     </section>
