@@ -57,7 +57,7 @@ jobs:
   build-pages:
     name: Build Frontend for GitHub Pages
     needs: ci
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
@@ -75,10 +75,11 @@ jobs:
       - name: Install & build frontend for GitHub Pages
         working-directory: frontend
         env:
-          # Set VITE_API_BASE_URL in GitHub Repository Variables if pointing to a hosted backend
-          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || '/api' }}
+          # Set VITE_API_BASE_URL in GitHub Repository Variables (or Secrets) when pointing to a hosted backend
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || secrets.VITE_API_BASE_URL || '/api' }}
           VITE_HASH_ROUTER: 'true'
         run: |
+          echo "VITE_API_BASE_URL is set to: ${VITE_API_BASE_URL}"
           npm ci
           npx tsc -b
           npx vite build --base="/${{ github.event.repository.name }}/"

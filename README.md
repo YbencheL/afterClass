@@ -18,9 +18,12 @@ A student creates a timed event (category, place, start, end, number of people n
 - My Events page: every event the user created or applied to, with role, application status and event state.
 - Profiles, avatars, friends list with online status.
 - Ratings for finished events (7-day window).
-- Sign-up with email and password, Google OAuth, two-factor authentication (TOTP).
+- Interactive campus map (UM6P Benguerir) showing event markers, grouped area clusters, and category filters.
+- Shared event memories feed with photo uploads, hearts, and comments for finished events.
+- Sign-up with email and password, Google OAuth, two-factor authentication (TOTP), and one-click Guest login.
 - GDPR data export and account deletion.
 - Admin area to manage users.
+- CI/CD pipeline (GitHub Actions) for linting, builds, Docker verification, and GitHub Pages + Render deployment.
 
 ## Instructions
 
@@ -92,6 +95,9 @@ All ids are UUID strings, except `Message.id` which is an auto-increment integer
 | **Friendship**    | user_id, friend_id, created_at                                                                                                                                                                           | Unique pair (user_id, friend_id). Added directly, no approval step.                                                                                                       |
 | **Notification**  | id, user_id, event_id, type (applied, withdrawn, accepted, rejected, locked, cancelled, edited, kicked, invited), is_read, created_at                                                                    | Belongs to one user and one event.                                                                                                                                        |
 | **RefreshToken**  | token_hash (unique), user_id, expires_at                                                                                                                                                                 | Stored hashed, rotated on every refresh, deleted on logout and on password change.                                                                                        |
+| **MemoryPhoto**   | id, event_id, uploader_id, image_url, caption, created_at                                                                                                                                                | Belongs to one finished event and one uploader.                                                                                                                           |
+| **MemoryHeart**   | event_id, user_id, created_at                                                                                                                                                                            | Composite primary key (event_id, user_id): one heart per user per event memory.                                                                                           |
+| **MemoryComment** | id, event_id, author_id, content, created_at                                                                                                                                                             | Belongs to one finished event and one author.                                                                                                                             |
 
 ## Features List
 
@@ -114,6 +120,10 @@ All ids are UUID strings, except `Message.id` which is an auto-increment integer
 | GDPR                                | Data export (JSON) and account deletion with anonymization                                                    | ybenchel                                       |
 | Admin area                          | List, view, edit and delete users                                                                             | ybenchel (API), okhourss (UI)                  |
 | Privacy Policy and Terms of Service | Pages linked from the footer                                                                                  | okhourss, sdriouec                             |
+| Campus Map                          | Interactive UM6P map with event markers, cluster popups, and category filtering                              | Team                                           |
+| Memories                            | Photo feed for finished events with photo uploads, hearts, and comments                                       | Team                                           |
+| Guest mode & Demo seed              | One-click guest sign-in and pre-seeded campus users, events, chats, ratings, and memories                     | Team                                           |
+| CI/CD & Cloud hosting               | GitHub Actions workflow (lint, build, Docker check, GitHub Pages deploy) and Render + Neon backend setup     | Team                                           |
 | Design and styling                  | Figma prototype, page styling, shared components                                                              | sdriouec                                       |
 | Containerization                    | Dockerfiles, Compose, nginx, HTTPS                                                                            | Everyone                                       |
 
