@@ -23,7 +23,7 @@ A simple summary of backend updates made alongside the frontend improvements.
 - Enforces creator ownership, active `open` upcoming status (not started/cancelled/locked), capacity `>= accepted_count`, and start/end overlap checks inside a database transaction, and notifies accepted participants (`notifService.edited`).
 
 ### Comprehensive Demo Seed (`backend/prisma/seed.js`)
-- Rewrote `backend/prisma/seed.js` to populate the entire app out of the box with 40 campus users (`amine_01@seed.local` .. `dounia_40@seed.local`, password `Password123!`), friendships, 26 upcoming open events distributed across UM6P Benguerir landmarks (covering single pins and area clusters), accepted and pending applications, group chat messages, notifications, and 9 past completed events with ratings, memory photos, hearts, and comments.
+- Rewrote `backend/prisma/seed.js` and removed `seed.js` from [backend/.gitignore](file:///home/ybenchel/goinfre/trans/backend/.gitignore) so Render and CI/CD receive `prisma/seed.js`. Populates 40 campus users (`amine_01@seed.local` .. `dounia_40@seed.local`, password `Password123!`), friendships, 26 upcoming open events distributed across UM6P Benguerir landmarks (covering single pins and area clusters), accepted and pending applications, group chat messages, notifications, and 9 past completed events with ratings, memory photos, hearts, and comments.
 
 ### Render / Cross-Domain Hosting Support
 - Updated [app.js](file:///home/ybenchel/goinfre/trans/backend/src/app.js) (`trust proxy`, `helmet` `crossOriginResourcePolicy: 'cross-origin'`, `new URL(FRONTEND_URL).origin` CORS check, and optional Google OAuth registration when `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` are unset).
