@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { Friend } from '../../friends/types/friend.types'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
+import ConfirmModal from '../../../shared/ui/ConfirmModal'
 
 type EventParticipantsPanelProps = {
   acceptedCount: number
@@ -54,6 +55,10 @@ export default function EventParticipantsPanel({
   onAddFriend,
 }: EventParticipantsPanelProps) {
   const [activeTab, setActiveTab] = useState<'requests' | 'members'>('requests')
+  const [memberToKick, setMemberToKick] = useState<{
+    applicationId: string
+    displayName: string
+  } | null>(null)
   const showRequests = isCreator && activeTab === 'requests'
 
   function handleKick(member: EventMember) {
@@ -63,13 +68,10 @@ export default function EventParticipantsPanel({
 
     if (!application) return
 
-    const confirmed = window.confirm(
-      `Are you sure you want to remove ${member.display_name} from this event?`,
-    )
-
-    if (!confirmed) return
-
-    void onApplicationDecision(application.id, 'kick')
+    setMemberToKick({
+      applicationId: application.id,
+      displayName: member.display_name,
+    })
   }
 
   return (
@@ -149,7 +151,7 @@ export default function EventParticipantsPanel({
       <div className="my-3 border-t border-[#D9D9D9]" />
 
       {/* Members list */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+      <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto px-4 pb-4">
         {showRequests ? (
           <div className="flex flex-col gap-3">
             {isRequestsLoading ? (
@@ -337,6 +339,24 @@ export default function EventParticipantsPanel({
           </div>
         )}
       </div>
+      <ConfirmModal
+        isOpen={memberToKick !== null}
+        title="Remove participant?"
+        message={
+          memberToKick
+            ? `Are you sure you want to remove ${memberToKick.displayName} from this event?`
+            : ''
+        }
+        confirmLabel="Remove"
+        isLoading={processingApplicationId !== null}
+        onConfirm={() => {
+          if (!memberToKick) return
+          const targetId = memberToKick.applicationId
+          setMemberToKick(null)
+          void onApplicationDecision(targetId, 'kick')
+        }}
+        onCancel={() => setMemberToKick(null)}
+      />
     </div>
   )
 }

@@ -2,6 +2,7 @@ import express from 'express';
 import {
     registerController,
     loginController,
+    guestLoginController,
     refreshController,
     meController,
     logoutController,
@@ -99,6 +100,8 @@ router.get('/google/callback',
 router.post('/register', registerRules, validate, registerController);
 
 router.post('/login', loginRules, validate, loginController);
+
+router.post('/guest', guestLoginController);
 
 router.post('/refresh', refreshController);
 

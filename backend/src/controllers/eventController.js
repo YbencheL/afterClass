@@ -1,6 +1,6 @@
 import { matchedData } from 'express-validator';
 import catchAsync from '../utils/catchAsync.js';
-import { createEvent , getEvents, getEventById, cancelEvent, getMyEventsByRole } from '../services/eventService.js';
+import { createEvent, updateEvent, getEvents, getEventById, cancelEvent, getMyEventsByRole } from '../services/eventService.js';
 import {publishSystemMessage, publishMemberRemoved, 
     publishNotifications
 } from '../realtime/publisher.js';
@@ -15,6 +15,23 @@ export const createEventController = catchAsync(async (req, res) => {
         status: 'success',
         data: {
             event
+        }
+    });
+});
+
+export const updateEventController = catchAsync(async (req, res) => {
+    const data = matchedData(req, { locations: ['body'] });
+
+    const result = await updateEvent(req.params.id, req.user.id, data);
+
+    if (result.notifications.length > 0) {
+        publishNotifications(result.notifications);
+    }
+
+    res.status(200).json({
+        status: 'success',
+        data: {
+            event: result.event
         }
     });
 });

@@ -64,8 +64,8 @@ export default function NotificationsDropdown({
         <EmptyState icon={Bell} message="You have no notifications yet." />
       ) : (
         <div
-          className="flex max-h-[50dvh] flex-col
-          gap-2 overflow-y-auto"
+          className="custom-scrollbar flex max-h-[50dvh] flex-col
+          gap-2 overflow-y-auto pr-1"
         >
           {notifications.map((notification) => (
             <NotificationItem

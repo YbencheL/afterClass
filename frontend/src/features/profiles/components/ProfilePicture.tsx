@@ -88,7 +88,9 @@ export default function ProfilePicture({
             {pending === 'avatar-delete' ? 'Removing...' : 'Remove'}
           </button>
         </div>
-        <p className="mt-2 text-sm text-[#606060] xl:text-base">JPG, PNG or WEBP, up to 5 MB</p>
+        <p className="mt-2 text-sm text-[#606060] xl:text-base">
+          JPG, PNG, WEBP or GIF, up to 5 MB
+        </p>
       </div>
     </section>
   )

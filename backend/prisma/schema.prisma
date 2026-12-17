@@ -72,6 +72,9 @@ model User {
   read_states     RoomReadState[]
   notifications   Notification[]
   ratings         Rating[]
+  memory_photos   MemoryPhoto[]
+  memory_hearts   MemoryHeart[]
+  memory_comments MemoryComment[]
 
   @@unique([oauth_provider, oauth_id])
   @@map("users")
@@ -121,6 +124,9 @@ model Event {
   room          Room?
   notifications Notification[]
   ratings       Rating[]
+  memory_photos MemoryPhoto[]
+  memory_hearts MemoryHeart[]
+  memory_comments MemoryComment[]
 
   @@index([status, starts_at], map: "idx_events_status_starts")
   @@index([category, starts_at], map: "idx_events_category_starts")
@@ -209,4 +215,45 @@ model Rating {
 
   @@unique([event_id, rater_id])
   @@map("ratings")
+}
+
+model MemoryPhoto {
+  id          String   @id @default(uuid()) @db.Uuid
+  event_id    String   @db.Uuid
+  uploader_id String   @db.Uuid
+  image_url   String   @db.VarChar(500)
+  caption     String?  @db.VarChar(300)
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+
+  event    Event @relation(fields: [event_id], references: [id])
+  uploader User  @relation(fields: [uploader_id], references: [id])
+
+  @@index([event_id, created_at], map: "idx_memory_photos_event_created")
+  @@map("memory_photos")
+}
+
+model MemoryHeart {
+  event_id   String   @db.Uuid
+  user_id    String   @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  event Event @relation(fields: [event_id], references: [id])
+  user  User  @relation(fields: [user_id], references: [id])
+
+  @@id([event_id, user_id])
+  @@map("memory_hearts")
+}
+
+model MemoryComment {
+  id         String   @id @default(uuid()) @db.Uuid
+  event_id   String   @db.Uuid
+  author_id  String   @db.Uuid
+  content    String   @db.VarChar(500)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  event  Event @relation(fields: [event_id], references: [id])
+  author User  @relation(fields: [author_id], references: [id])
+
+  @@index([event_id, created_at], map: "idx_memory_comments_event_created")
+  @@map("memory_comments")
 }

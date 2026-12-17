@@ -44,31 +44,36 @@ const verifyRefreshToken = (token) => {
     }
 }
 
+const getCookieBaseOptions = () => {
+    const isProd = process.env.NODE_ENV === 'production';
+    const sameSite = process.env.COOKIE_SAME_SITE === 'none' ? 'none' : 'lax';
+    return {
+        httpOnly: true,
+        signed: true,
+        secure: isProd || sameSite === 'none',
+        sameSite,
+    };
+};
+
 const setAuthCookies = (res, tokens) => {
     const { accessToken, refreshToken } = tokens;
-
-    const isProd = process.env.NODE_ENV === 'production';
+    const baseOptions = getCookieBaseOptions();
 
     res.cookie('accessToken', accessToken, {
-        httpOnly: true,
-        signed: true,
-        secure: isProd,
-        sameSite: 'lax',
+        ...baseOptions,
         maxAge: 15 * 60 * 1000
     });
-    
+
     res.cookie('refreshToken', refreshToken, {
-        httpOnly: true,
-        signed: true,
-        secure: isProd,
-        sameSite: 'lax',
+        ...baseOptions,
         maxAge: 7 * 24 * 60 * 60 * 1000
     });
 };
 
 const clearTokenCookie = (req, res) => {
-    res.clearCookie('accessToken');
-    res.clearCookie('refreshToken');
+    const baseOptions = getCookieBaseOptions();
+    res.clearCookie('accessToken', baseOptions);
+    res.clearCookie('refreshToken', baseOptions);
 };
 
 const generatePendingToken = (userId) => {

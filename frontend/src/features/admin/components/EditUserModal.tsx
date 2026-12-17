@@ -6,6 +6,7 @@ import type { AdminUser, UpdateAdminUserRequest } from '../types/admin.types'
 import type { UserRole } from '../../auth/types/auth.types'
 import Textarea from '../../../shared/ui/Textarea'
 import Select from '../../../shared/ui/Select'
+import Alert from '../../../shared/ui/Alert'
 
 type EditUserModalProps = {
   user: AdminUser
@@ -117,7 +118,7 @@ export default function EditUserModal({
           onClose()
         }
       }}
-      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-[550px] overflow-y-auto rounded-3xl bg-white p-0 backdrop:bg-black/40"
+      className="custom-scrollbar m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-[550px] overflow-y-auto rounded-3xl bg-white p-0 backdrop:bg-black/40"
     >
       <form onSubmit={handleSubmit} className="p-5 sm:p-8">
         {/* Header */}
@@ -131,7 +132,7 @@ export default function EditUserModal({
             aria-label="Close edit user"
             onClick={onClose}
             disabled={isSubmitting}
-            className="rounded-full p-2 text-[#777777] hover:bg-ac-background disabled:opacity-50"
+            className="cursor-pointer rounded-full p-2 text-[#777777] transition-colors hover:bg-ac-background disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X size={22} />
           </button>
@@ -215,9 +216,9 @@ export default function EditUserModal({
 
         {/* Error message */}
         {error && (
-          <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-600">
+          <Alert variant="error" className="mt-4">
             {error}
-          </p>
+          </Alert>
         )}
 
         {/* Footer */}
@@ -226,7 +227,7 @@ export default function EditUserModal({
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="rounded-xl border border-[#E0D9EE] px-5 py-3 text-sm disabled:opacity-50"
+            className="cursor-pointer rounded-xl border border-[#E0D9EE] px-5 py-3 text-sm transition-colors hover:bg-[#F5F3FC] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Cancel
           </button>
@@ -234,7 +235,7 @@ export default function EditUserModal({
           <button
             type="submit"
             disabled={isSubmitting || !hasChanges}
-            className="rounded-xl bg-[#D8CFEE] px-5 py-3 text-sm text-[#504A59] hover:bg-[#C9BDE5] disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer rounded-xl bg-[#D8CFEE] px-5 py-3 text-sm text-[#504A59] transition-colors hover:bg-[#C9BDE5] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? 'Saving...' : 'Save changes'}
           </button>

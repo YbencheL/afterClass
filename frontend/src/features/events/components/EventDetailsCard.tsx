@@ -1,4 +1,5 @@
-import { CalendarDays, MapPin, Users, UserRound } from 'lucide-react'
+import { CalendarDays, Camera, MapPin, Users, UserRound } from 'lucide-react'
+import { Link } from 'react-router'
 import { categoryImages } from '../utils/categoryImages'
 import type { ApplicationStatus, EventDetails } from '../types/event.types'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
@@ -82,8 +83,8 @@ export default function EventDetailsCard({
 
   return (
     <div
-      className="flex min-w-0 flex-col gap-3 bg-[#ffffff]
-  p-2 rounded-2xl xl:min-h-0 xl:overflow-y-auto"
+      className="custom-scrollbar flex min-w-0 flex-col gap-3 rounded-2xl
+  bg-[#ffffff] p-2 xl:min-h-0 xl:overflow-y-auto"
     >
       <div className="relative shrink-0 overflow-hidden rounded-2xl">
         <img
@@ -205,6 +206,19 @@ export default function EventDetailsCard({
       {lifecycleStatus === 'completed' && now >= new Date(event.ends_at).getTime() && (
         <>
           <div className="mx-2 border-t border-[#E5E5E5]" />
+
+          <div className="mx-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E5DFF3] bg-[#F5F3FC] px-4 py-3">
+            <div className="flex items-center gap-2 text-sm text-[#4a4559]">
+              <Camera size={18} className="text-[#6e67c5]" aria-hidden="true" />
+              <span>Share photos, hearts &amp; comments from this event</span>
+            </div>
+            <Link
+              to="/memories"
+              className="rounded-full bg-[#e3dcf7] px-4 py-1.5 text-xs font-medium text-[#442477] transition-colors hover:bg-[#d5cbf0]"
+            >
+              Open Memories
+            </Link>
+          </div>
 
           <EventRatingsSection key={event.id} event={event} now={now} />
         </>

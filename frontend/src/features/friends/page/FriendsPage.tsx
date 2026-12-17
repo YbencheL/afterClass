@@ -8,6 +8,8 @@ import FriendsList from '../components/FriendsList'
 import FindFriends from '../components/FindFriends'
 import { useAuth } from '../../auth/hooks/useAuth'
 import FriendProfileModal from '../components/FriendProfileModal'
+import ConfirmModal from '../../../shared/ui/ConfirmModal'
+import { useToast } from '../../../shared/ui/useToast'
 
 export default function FriendsPage() {
   const [friends, setFriends] = useState<Friend[]>([])
@@ -18,7 +20,9 @@ export default function FriendsPage() {
   const [search, setSearch] = useState('')
   const [activeTab, setActiveTab] = useState<'list' | 'find'>('list')
   const [selectedFriend, setSelectedFriend] = useState<Friend | null>(null)
+  const [friendToRemove, setFriendToRemove] = useState<Friend | null>(null)
   const { user } = useAuth()
+  const { showToast } = useToast()
 
   useEffect(() => {
     const controller = new AbortController()
@@ -46,14 +50,14 @@ export default function FriendsPage() {
     return () => controller.abort()
   }, [])
 
-  async function handleRemoveFriend(friend: Friend) {
+  function handleRemoveFriend(friend: Friend) {
     if (removingFriendId !== null) return
+    setFriendToRemove(friend)
+  }
 
-    const confirmed = window.confirm(
-      `Are you sure you want to remove ${friend.display_name} from your friends?`,
-    )
-
-    if (!confirmed) return
+  async function confirmRemoveFriend() {
+    const friend = friendToRemove
+    if (!friend || removingFriendId !== null) return
 
     setRemovingFriendId(friend.id)
     setActionError('')
@@ -62,8 +66,11 @@ export default function FriendsPage() {
       await removeFriend(friend.id)
 
       setFriends((previous) => previous.filter((item) => item.id !== friend.id))
+      setFriendToRemove(null)
+      showToast({ message: `${friend.display_name} removed from friends.`, variant: 'info' })
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to remove friend.')
+      setFriendToRemove(null)
     } finally {
       setRemovingFriendId(null)
     }
@@ -72,6 +79,7 @@ export default function FriendsPage() {
   async function handleAddFriend(userId: string) {
     await addFriend(userId)
     setFriends(await listFriends())
+    showToast({ message: 'Friend added!', variant: 'success' })
   }
 
   const searchTerm = search.trim().toLowerCase()
@@ -83,7 +91,7 @@ export default function FriendsPage() {
   )
 
   return (
-    <main className="mx-auto max-w-[1440px] px-2 pb-2 mt-2">
+    <main className="mt-2 w-full px-2 pb-2">
       <div
         className="relative isolate flex h-[98dvh] flex-col
         overflow-hidden rounded-4xl border border-[#e0d9ee]
@@ -148,6 +156,19 @@ export default function FriendsPage() {
       {selectedFriend && (
         <FriendProfileModal friend={selectedFriend} onClose={() => setSelectedFriend(null)} />
       )}
+      <ConfirmModal
+        isOpen={friendToRemove !== null}
+        title="Remove friend?"
+        message={
+          friendToRemove
+            ? `Are you sure you want to remove ${friendToRemove.display_name} from your friends?`
+            : ''
+        }
+        confirmLabel="Remove friend"
+        isLoading={removingFriendId !== null}
+        onConfirm={() => void confirmRemoveFriend()}
+        onCancel={() => setFriendToRemove(null)}
+      />
     </main>
   )
 }

@@ -78,6 +78,29 @@ export async function createEvent(payload: CreateEventRequest) {
   return data.event
 }
 
+export async function updateEvent(eventId: string, payload: CreateEventRequest) {
+  const { data } = await fetchEventData<{ data: { event: EventDetails } }>(
+    `/events/${encodeURIComponent(eventId)}`,
+    'Failed to update event.',
+    {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    },
+  )
+  return data.event
+}
+
+export async function deleteEventCover(eventId: string) {
+  await fetchEventData(
+    `/uploads/events/${encodeURIComponent(eventId)}/cover`,
+    'Failed to remove event cover.',
+    { method: 'DELETE' },
+  )
+}
+
 export async function listCreatedEvents(signal?: AbortSignal) {
   const { data } = await fetchEventData<MyEventsResponse<CreatedEvent>>(
     '/events/me/created',

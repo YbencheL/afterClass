@@ -1,6 +1,8 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import MainLayout from '../shared/layouts/MainLayout'
 import ExplorePage from '../features/events/pages/ExplorePage'
+import CampusMapPage from '../features/events/pages/CampusMapPage'
+import MemoriesPage from '../features/memories/pages/MemoriesPage'
 import CreateEventPage from '../features/events/pages/CreateEventPage'
 import MyEventsPage from '../features/events/pages/MyEventsPage'
 
@@ -21,7 +23,7 @@ import NotFoundPage from '../shared/pages/NotFoundPage'
 
 export default function AppRouter() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         <Route element={<MainLayout />}>
           {/* Public pages */}
@@ -43,8 +45,11 @@ export default function AppRouter() {
           {/* Protcted apps */}
           <Route element={<ProtectedRoute />}>
             <Route path="/explore" element={<ExplorePage />} />
+            <Route path="/map" element={<CampusMapPage />} />
+            <Route path="/memories" element={<MemoriesPage />} />
             <Route path="/my-events" element={<MyEventsPage />} />
             <Route path="/events/new" element={<CreateEventPage />} />
+            <Route path="/events/:eventId/edit" element={<CreateEventPage />} />
             <Route path="/events/:eventId" element={<EventDetailsPage />} />
             <Route path="/events/:eventId/chat" element={<GroupChatPage />} />
             <Route path="/profile" element={<ExplorePage />} />

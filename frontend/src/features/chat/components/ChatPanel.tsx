@@ -1,6 +1,7 @@
 import type { EventDetails } from '../../events/types/event.types'
 import MessageInput from './MessageInput'
 import { useState, useEffect, useRef, useLayoutEffect } from 'react'
+import { ArrowDown } from 'lucide-react'
 import type { ChatMessage, UnreadSnapshot } from '../types/chat.types'
 import { getChatMessages, markChatAsRead, listChatRooms } from '../api/chat.api'
 import MessageList from './MessageList'
@@ -23,6 +24,7 @@ export default function ChatPanel({ creator, roomId }: ChatPanelProps) {
   } | null>(null)
 
   const isNearBottomRef = useRef(true)
+  const [showJumpToLatest, setShowJumpToLatest] = useState(false)
   const [hasMore, setHasMore] = useState(false)
   const [nextBeforeId, setNextBeforeId] = useState<number | null>(null)
   const [isLoadingOlder, setIsLoadingOlder] = useState(false)
@@ -235,44 +237,78 @@ export default function ChatPanel({ creator, roomId }: ChatPanelProps) {
             </div>
           )}
 
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <h2 className="truncate text-xl font-normal">{creator.display_name}'s event group</h2>
 
             <p className="text-sm text-[#777777]">Creator</p>
           </div>
+          <span
+            role="status"
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
+              isConnected
+                ? 'border-green-200 bg-green-50 text-green-700'
+                : 'border-amber-200 bg-amber-50 text-amber-800'
+            }`}
+          >
+            <span
+              className={`size-2 rounded-full ${isConnected ? 'bg-green-500' : 'bg-amber-500'}`}
+              aria-hidden="true"
+            />
+            {isConnected ? 'Live' : 'Reconnecting…'}
+          </span>
         </div>
       </div>
       {/* Message history */}
-      <div
-        ref={messagesContainerRef}
-        onScroll={(e) => {
-          const container = e.currentTarget
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <div
+          ref={messagesContainerRef}
+          onScroll={(e) => {
+            const container = e.currentTarget
+            const nearBottom =
+              container.scrollHeight - container.scrollTop - container.clientHeight < 50
 
-          isNearBottomRef.current =
-            container.scrollHeight - container.scrollTop - container.clientHeight < 50
-        }}
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4 [overflow-anchor:none]"
-      >
-        {!isLoading && !error && hasMore && (
-          <div className="mb-4 flex shrink-0 flex-col items-center gap-2">
-            <button
-              type="button"
-              onClick={loadOlderMessages}
-              disabled={isLoadingOlder}
-              className="cursor-pointer rounded-full border border-[#C8BCEC] bg-[#F8F7FD] px-4 py-2 text-sm text-[#81719F] disabled:opacity-50"
-            >
-              {isLoadingOlder ? 'Loading...' : 'Load older messages'}
-            </button>
+            isNearBottomRef.current = nearBottom
+            setShowJumpToLatest(!nearBottom)
+          }}
+          className="custom-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto p-4 [overflow-anchor:none]"
+        >
+          {!isLoading && !error && hasMore && (
+            <div className="mb-4 flex shrink-0 flex-col items-center gap-2">
+              <button
+                type="button"
+                onClick={loadOlderMessages}
+                disabled={isLoadingOlder}
+                className="cursor-pointer rounded-full border border-[#C8BCEC] bg-[#F8F7FD] px-4 py-2 text-sm text-[#81719F] transition-colors hover:bg-[#EEEAF9] disabled:opacity-50"
+              >
+                {isLoadingOlder ? 'Loading...' : 'Load older messages'}
+              </button>
 
-            {paginationError && <p className="text-sm text-red-500">{paginationError}</p>}
-          </div>
-        )}
-        {isLoading ? (
-          <p className="m-auto text-sm text-[#777777]">Loading messages...</p>
-        ) : error ? (
-          <p className="m-auto text-sm text-red-500">{error}</p>
-        ) : (
-          <MessageList messages={messages} creatorId={creator.id} initialUnread={initialUnread} />
+              {paginationError && <p className="text-sm text-red-500">{paginationError}</p>}
+            </div>
+          )}
+          {isLoading ? (
+            <p className="m-auto text-sm text-[#777777]">Loading messages...</p>
+          ) : error ? (
+            <p className="m-auto text-sm text-red-500">{error}</p>
+          ) : (
+            <MessageList messages={messages} creatorId={creator.id} initialUnread={initialUnread} />
+          )}
+        </div>
+        {showJumpToLatest && !isLoading && !error && messages.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              const container = messagesContainerRef.current
+              if (!container) return
+              container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' })
+              isNearBottomRef.current = true
+              setShowJumpToLatest(false)
+            }}
+            className="absolute right-5 bottom-4 z-10 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#C8BCEC] bg-white/95 px-3.5 py-2 text-xs font-medium text-[#584189] shadow-md transition-colors hover:bg-[#F3EFFC]"
+          >
+            <ArrowDown size={14} aria-hidden="true" />
+            Jump to latest
+          </button>
         )}
       </div>
       {sendError && (

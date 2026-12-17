@@ -20,7 +20,7 @@ export default function MainLayout() {
   return (
     <>
       <div className="fixed inset-x-0 top-0 z-50 px-2 pt-2">
-        <div className="mx-auto max-w-[1424px]">
+        <div className="w-full px-1">
           <LandingNavbar onOpenProfile={() => setProfileOpen(true)} />
         </div>
       </div>

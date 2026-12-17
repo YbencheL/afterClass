@@ -1,7 +1,8 @@
 import { Link } from 'react-router'
 import type { MyEventsFilters } from '../types/event.types'
 import { categoryImages } from '../utils/categoryImages'
-import { CalendarDays, MapPin, Tag, ListFilter, ChevronDown, RotateCcw } from 'lucide-react'
+import { CalendarDays, MapPin, Tag, ListFilter, RotateCcw } from 'lucide-react'
+import FilterDropdown from '../../../shared/ui/FilterDropdown'
 
 type MyEventsHeaderProps = {
   activeTab: 'created' | 'joined'
@@ -9,6 +10,36 @@ type MyEventsHeaderProps = {
   filters: MyEventsFilters
   onFiltersChange: (filters: MyEventsFilters) => void
 }
+
+const dateOptions = [
+  { value: '', label: 'Any date' },
+  { value: 'today', label: 'Today' },
+  { value: 'next-week', label: 'Next week' },
+]
+
+const categoryOptions = [
+  { value: 'all', label: 'All categories' },
+  ...Object.keys(categoryImages).map((category) => ({
+    value: category,
+    label: category.charAt(0).toUpperCase() + category.slice(1),
+  })),
+]
+
+const createdStatusOptions = [
+  { value: 'all', label: 'All statuses' },
+  { value: 'upcoming', label: 'Upcoming' },
+  { value: 'ongoing', label: 'Ongoing' },
+  { value: 'completed', label: 'Completed' },
+  { value: 'cancelled', label: 'Cancelled' },
+]
+
+const joinedStatusOptions = [
+  { value: 'all', label: 'All statuses' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'accepted', label: 'Accepted' },
+  { value: 'rejected', label: 'Rejected' },
+  { value: 'withdrawn', label: 'Left' },
+]
 
 export default function MyEventsHeader({
   activeTab,
@@ -78,38 +109,21 @@ export default function MyEventsHeader({
         gap-2 sm:col-span-2 md:grid-cols-4
         min-[1350px]:flex min-[1350px]:gap-3"
       >
-        {' '}
-        {/* Date filter */}
-        <div className="relative flex min-w-0 items-center rounded-full bg-[#f9f9fe]">
-          <CalendarDays
-            size={18}
-            className="pointer-events-none absolute left-3 min-[1350px]:left-4"
-          />
+        <FilterDropdown
+          ariaLabel="Filter by date"
+          icon={CalendarDays}
+          value={filters.date}
+          options={dateOptions}
+          onChange={(value) => updateFilter('date', value)}
+          buttonClassName="border-transparent bg-[#f9f9fe] shadow-none"
+        />
 
-          <select
-            name="my-events-date"
-            value={filters.date}
-            onChange={(e) => updateFilter('date', e.target.value)}
-            aria-label="Filter by date"
-            className="w-full min-w-0 cursor-pointer appearance-none
-            rounded-full bg-transparent py-3 pl-9 pr-7
-            text-xs outline-none sm:text-sm
-            min-[1350px]:w-auto min-[1350px]:pl-11
-            min-[1350px]:pr-10"
-          >
-            <option value="">Any date</option>
-            <option value="today">Today</option>
-            <option value="next-week">Next week</option>
-          </select>
-
-          <ChevronDown
-            size={16}
-            className="pointer-events-none absolute right-2 min-[1350px]:right-4"
-          />
-        </div>
         {/* Location filter */}
         <div className="relative flex min-w-0 items-center rounded-full bg-[#f9f9fe]">
-          <MapPin size={18} className="pointer-events-none absolute left-3 min-[1350px]:left-4" />
+          <MapPin
+            size={16}
+            className="pointer-events-none absolute left-3.5 text-[#59555f]"
+          />
 
           <input
             type="text"
@@ -119,79 +133,30 @@ export default function MyEventsHeader({
             onChange={(e) => updateFilter('location', e.target.value)}
             aria-label="Filter by location"
             className="w-full min-w-0 rounded-full bg-transparent
-            py-3 pl-9 pr-3 text-xs outline-none
+            py-2.5 pl-9 pr-3 text-xs outline-none
             placeholder:text-ac-text sm:text-sm
-            min-[1350px]:w-40 min-[1350px]:pl-11"
+            min-[1350px]:w-40"
           />
         </div>
-        {/* Category filter */}
-        <div className="relative flex min-w-0 items-center rounded-full bg-[#f9f9fe]">
-          <Tag size={18} className="pointer-events-none absolute left-3 min-[1350px]:left-4" />
 
-          <select
-            name="my-events-category"
-            value={filters.category}
-            onChange={(e) => updateFilter('category', e.target.value)}
-            aria-label="Filter by category"
-            className="w-full min-w-0 cursor-pointer appearance-none
-            rounded-full bg-transparent py-3 pl-9 pr-7
-            text-xs outline-none sm:text-sm
-            min-[1350px]:w-auto min-[1350px]:pl-11
-            min-[1350px]:pr-10"
-          >
-            <option value="all">All categories</option>
+        <FilterDropdown
+          ariaLabel="Filter by category"
+          icon={Tag}
+          value={filters.category}
+          options={categoryOptions}
+          onChange={(value) => updateFilter('category', value)}
+          buttonClassName="border-transparent bg-[#f9f9fe] shadow-none"
+        />
 
-            {Object.keys(categoryImages).map((category) => (
-              <option key={category} value={category}>
-                {category.charAt(0).toUpperCase() + category.slice(1)}
-              </option>
-            ))}
-          </select>
+        <FilterDropdown
+          ariaLabel="Filter by status"
+          icon={ListFilter}
+          value={filters.status}
+          options={activeTab === 'created' ? createdStatusOptions : joinedStatusOptions}
+          onChange={(value) => updateFilter('status', value)}
+          buttonClassName="border-transparent bg-[#f9f9fe] shadow-none"
+        />
 
-          <ChevronDown
-            size={16}
-            className="pointer-events-none absolute right-2 min-[1350px]:right-4"
-          />
-        </div>
-        <div className="relative flex min-w-0 items-center rounded-full bg-[#f9f9fe]">
-          <ListFilter
-            size={18}
-            className="pointer-events-none absolute left-3 min-[1350px]:left-4"
-          />
-          <select
-            name="my-events-status"
-            value={filters.status}
-            onChange={(e) => updateFilter('status', e.target.value)}
-            aria-label="Filter by status"
-            className="w-full min-w-0 cursor-pointer appearance-none
-            rounded-full bg-transparent py-3 pl-9 pr-7
-            text-xs outline-none sm:text-sm
-            min-[1350px]:w-auto min-[1350px]:pl-11
-            min-[1350px]:pr-10"
-          >
-            <option value="all">All statuses</option>
-
-            {activeTab === 'created' ? (
-              <>
-                <option value="upcoming">Upcoming</option>
-                <option value="ongoing">Ongoing</option>
-                <option value="completed">Completed</option>
-                <option value="cancelled">Cancelled</option>
-              </>
-            ) : (
-              <>
-                <option value="pending">Pending</option>
-                <option value="accepted">Accepted</option>
-                <option value="rejected">Rejected</option>
-                <option value="withdrawn">Left</option>
-              </>
-            )}
-          </select>
-          <ChevronDown
-            size={16}
-            className="pointer-events-none absolute right-2 min-[1350px]:right-4"
-          />
-        </div>
         <button
           type="button"
           onClick={resetFilters}

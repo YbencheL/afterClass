@@ -1,13 +1,14 @@
 import {
   ArrowDownWideNarrow,
   CalendarDays,
-  ChevronDown,
   MapPin,
+  RotateCcw,
   Tag,
   ToggleLeft,
   ToggleRight,
 } from 'lucide-react'
 import type { EventSort } from '../types/event.types'
+import FilterDropdown from '../../../shared/ui/FilterDropdown'
 
 const categories = [
   'sports',
@@ -18,6 +19,25 @@ const categories = [
   'outdoors',
   'technology',
   'other',
+]
+
+const dateOptions = [
+  { value: 'any', label: 'Any date' },
+  { value: 'today', label: 'Today' },
+  { value: 'week', label: 'Next 7 days' },
+]
+
+const categoryOptions = [
+  { value: '', label: 'All categories' },
+  ...categories.map((category) => ({
+    value: category,
+    label: category[0].toUpperCase() + category.slice(1),
+  })),
+]
+
+const sortOptions = [
+  { value: 'soonest', label: 'Soonest' },
+  { value: 'newest', label: 'Newest' },
 ]
 
 export type EventFilters = {
@@ -33,18 +53,19 @@ type ExploreFiltersProps = {
   placeInput: string
   onPlaceInput: (value: string) => void
   onChange: (filters: EventFilters) => void
+  hasActiveFilters?: boolean
+  onClearFilters?: () => void
 }
 
-const selectClass =
-  'w-full cursor-pointer appearance-none rounded-full border border-white bg-white/85 py-2.5 pr-9 pl-10 text-sm shadow-sm focus-visible:outline-2 focus-visible:outline-violet-600'
-const iconClass = 'pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2'
-const chevronClass = 'pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2'
+const iconClass = 'pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#59555f]'
 
 export default function ExploreFilters({
   filters,
   placeInput,
   onPlaceInput,
   onChange,
+  hasActiveFilters = false,
+  onClearFilters,
 }: ExploreFiltersProps) {
   return (
     <div
@@ -52,26 +73,17 @@ export default function ExploreFilters({
       aria-label="Filter and sort events"
       className="grid grid-cols-1 gap-3 min-[520px]:grid-cols-2 lg:flex lg:flex-wrap lg:items-center"
     >
-      <label className="relative">
-        <span className="sr-only">Date</span>
-        <CalendarDays aria-hidden="true" className={iconClass} />
-        <select
-          name="explore-date"
-          value={filters.date}
-          onChange={(event) =>
-            onChange({ ...filters, date: event.target.value as EventFilters['date'] })
-          }
-          className={selectClass}
-        >
-          <option value="any">Any date</option>
-          <option value="today">Today</option>
-          <option value="week">Next 7 days</option>
-        </select>
-        <ChevronDown aria-hidden="true" className={chevronClass} />
-      </label>
+      <FilterDropdown
+        ariaLabel="Filter by date"
+        icon={CalendarDays}
+        value={filters.date}
+        options={dateOptions}
+        onChange={(value) => onChange({ ...filters, date: value as EventFilters['date'] })}
+        className="min-w-[140px]"
+      />
 
       <form
-        className="relative flex min-w-0 items-center rounded-full border border-white bg-white/85 shadow-sm"
+        className="relative flex min-w-0 items-center rounded-full border border-white bg-white/85 shadow-sm transition-colors focus-within:bg-white"
         onSubmit={(event) => {
           event.preventDefault()
           const place = placeInput.trim()
@@ -95,30 +107,21 @@ export default function ExploreFilters({
         />
         <button
           type="submit"
-          className="mr-1 shrink-0 cursor-pointer rounded-full bg-[#e4dcf7] px-3 py-1.5 text-sm font-medium hover:bg-[#d8cbf1] focus-visible:outline-2 focus-visible:outline-violet-600 ml-1"
+          className="mr-1 ml-1 shrink-0 cursor-pointer rounded-full bg-[#e4dcf7] px-3 py-1.5 text-sm font-medium transition-colors hover:bg-[#d8cbf1] focus-visible:outline-2 focus-visible:outline-violet-600"
         >
           Apply
         </button>
       </form>
 
-      <label className="relative">
-        <span className="sr-only">Category</span>
-        <Tag aria-hidden="true" className={iconClass} />
-        <select
-          name="explore-category"
-          value={filters.category}
-          onChange={(event) => onChange({ ...filters, category: event.target.value })}
-          className={selectClass}
-        >
-          <option value="">All categories</option>
-          {categories.map((category) => (
-            <option key={category} value={category}>
-              {category[0].toUpperCase() + category.slice(1)}
-            </option>
-          ))}
-        </select>
-        <ChevronDown aria-hidden="true" className={chevronClass} />
-      </label>
+      <FilterDropdown
+        ariaLabel="Filter by category"
+        icon={Tag}
+        value={filters.category}
+        options={categoryOptions}
+        onChange={(value) => onChange({ ...filters, category: value })}
+        className="min-w-[165px]"
+      />
+
       <button
         type="button"
         aria-pressed={filters.freeSpotsOnly}
@@ -148,20 +151,28 @@ export default function ExploreFilters({
         )}
         Free spots only
       </button>
-      <label className="relative lg:ml-auto justify-center items-center">
-        <ArrowDownWideNarrow aria-hidden="true" className={iconClass} />
-        <select
-          name="explore-sort"
-          aria-label="Sort events"
-          value={filters.sort}
-          onChange={(event) => onChange({ ...filters, sort: event.target.value as EventSort })}
-          className={selectClass}
+      {hasActiveFilters && onClearFilters && (
+        <button
+          type="button"
+          onClick={onClearFilters}
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#d6cbed] bg-[#efeaf9] px-4 py-2.5 text-sm font-medium text-[#442477] shadow-sm transition-colors hover:bg-[#e3dcf7] focus-visible:outline-2 focus-visible:outline-violet-600 lg:w-auto"
         >
-          <option value="soonest">Soonest</option>
-          <option value="newest">Newest</option>
-        </select>
-        <ChevronDown aria-hidden="true" className={chevronClass} />
-      </label>
+          <RotateCcw className="size-4" aria-hidden="true" />
+          Clear
+        </button>
+      )}
+      <div className="flex items-center gap-2 lg:ml-auto">
+        <span className="hidden text-xs font-medium text-[#59555f] sm:inline">Sort by</span>
+        <FilterDropdown
+          ariaLabel="Sort events"
+          icon={ArrowDownWideNarrow}
+          value={filters.sort}
+          options={sortOptions}
+          onChange={(value) => onChange({ ...filters, sort: value as EventSort })}
+          align="right"
+          className="w-full min-w-[135px] lg:w-auto"
+        />
+      </div>
     </div>
   )
 }

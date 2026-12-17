@@ -28,4 +28,7 @@ logs:
 status:
 	$(COMPOSE) ps
 
-.PHONY: up cert down rebuild logs status
+seed:
+	$(COMPOSE) exec backend node prisma/seed.js
+
+.PHONY: up cert down rebuild logs status seed

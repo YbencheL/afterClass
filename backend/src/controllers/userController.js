@@ -100,6 +100,36 @@ const disable2Fa = catchAsync(async function(req, res) {
         throw new AppError('Wrong 2FA code', 401);
 });
 
+const searchUsers = catchAsync(async function(req, res) {
+    const query = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+
+    if (!query) {
+        res.status(200).json({
+            status: 'success',
+            data: [],
+        });
+        return;
+    }
+
+    const users = await prisma.user.findMany({
+        where: {
+            deleted_at: null,
+            id: { not: req.user.id },
+            OR: [
+                { username: { contains: query, mode: 'insensitive' } },
+                { display_name: { contains: query, mode: 'insensitive' } },
+            ],
+        },
+        orderBy: [{ username: 'asc' }],
+        take: 15,
+    });
+
+    res.status(200).json({
+        status: 'success',
+        data: users.map(PublicUser),
+    });
+});
+
 const findingUser = catchAsync(async function(req, res) {
     const userName = req.params.username;
 
@@ -121,5 +151,6 @@ export {
     verifyQrcode,
     verify2Fa,
     disable2Fa,
+    searchUsers,
     findingUser
 };

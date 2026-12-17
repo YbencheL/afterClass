@@ -38,7 +38,7 @@ export default function GroupMembersPanel({ creator, members }: GroupMembersPane
           <span>Name</span>
           <span>Role</span>
         </div>
-        <div className="mt-4 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+        <div className="custom-scrollbar mt-4 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1">
           {groupMembers.map((member) => (
             <div
               key={member.id}

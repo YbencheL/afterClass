@@ -1,0 +1,378 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import {
+  ArrowRight,
+  CalendarDays,
+  Camera,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Expand,
+  Heart,
+  MapPin,
+  MessageCircle,
+  Star,
+} from 'lucide-react'
+import type { MemoryEvent } from '../types/memory.types'
+import { categoryImages } from '../../events/utils/categoryImages'
+import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
+
+type MemoryCardProps = {
+  memory: MemoryEvent
+  isTogglingHeart?: boolean
+  onToggleHeart: (memory: MemoryEvent) => void
+  onOpenModal: (
+    memory: MemoryEvent,
+    initialFocus?: 'photos' | 'rate' | 'comments',
+    initialPhotoId?: string,
+  ) => void
+}
+
+const dateFormat = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'short',
+  day: '2-digit',
+  month: 'short',
+})
+
+function getInitials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+}
+
+export default function MemoryCard({
+  memory,
+  isTogglingHeart = false,
+  onToggleHeart,
+  onOpenModal,
+}: MemoryCardProps) {
+  const [coverFailed, setCoverFailed] = useState(false)
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0)
+
+  const coverSrc =
+    !coverFailed && memory.cover_image_url
+      ? resolveImageUrl(memory.cover_image_url)
+      : (categoryImages[memory.category] ?? categoryImages.other)
+
+  const review = memory.featured_review
+  const photos = memory.photos
+  const safePhotoIndex = photos.length > 0 ? activePhotoIndex % photos.length : 0
+  const activePhoto = photos[safePhotoIndex]
+
+  function stepPhoto(delta: number) {
+    if (photos.length <= 1) return
+    setActivePhotoIndex((prev) => (prev + delta + photos.length) % photos.length)
+  }
+
+  return (
+    <article className="flex w-full min-w-0 flex-col rounded-3xl border border-white/95 bg-white/95 p-2 text-zinc-900 ring-1 ring-[#e6dff5]/75 shadow-[0_6px_24px_rgba(53,38,91,0.08)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:ring-[#cfc2ee] hover:shadow-[0_20px_42px_rgba(88,65,137,0.16)]">
+      {/* Cover image */}
+      <button
+        type="button"
+        onClick={() => onOpenModal(memory, 'comments')}
+        className="relative aspect-[2.15/1] w-full cursor-pointer overflow-hidden rounded-2xl bg-[#ece7fa] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+      >
+        <img
+          src={coverSrc}
+          alt={memory.title}
+          loading="lazy"
+          onError={() => setCoverFailed(true)}
+          className="size-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+        />
+        <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2 text-xs">
+          <span className="rounded-full bg-white px-3 py-1 font-medium text-[#29282b] capitalize shadow-xs">
+            {memory.category}
+          </span>
+          <span className="rounded-full bg-[#f3effc] px-3 py-1 font-medium text-[#584189] shadow-xs">
+            Ended
+          </span>
+        </div>
+      </button>
+
+      {/* Body */}
+      <div className="flex flex-1 flex-col px-2.5 pt-3 pb-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-600">
+          <span className="inline-flex items-center gap-1">
+            <CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />
+            <time dateTime={memory.ends_at}>{dateFormat.format(new Date(memory.ends_at))}</time>
+          </span>
+          <span className="inline-flex min-w-0 items-center gap-1">
+            <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{memory.place}</span>
+          </span>
+        </div>
+
+        <h2 className="mt-1.5 truncate text-lg font-medium text-[#222222] sm:text-xl">
+          <button
+            type="button"
+            onClick={() => onOpenModal(memory, 'comments')}
+            className="max-w-full cursor-pointer truncate text-left transition-colors hover:text-[#584189]"
+          >
+            {memory.title}
+          </button>
+        </h2>
+
+        {/* Rating summary */}
+        <div className="mt-1.5 flex items-center gap-2 text-xs">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#fef3c7] px-2.5 py-0.5 font-semibold text-[#92400e] tabular-nums">
+            <Star size={12} fill="currentColor" aria-hidden="true" />
+            {memory.average_rating !== null ? memory.average_rating.toFixed(1) : 'New'}
+          </span>
+          <span className="text-ac-muted">
+            {memory.rating_count === 0
+              ? 'No ratings yet'
+              : `${memory.rating_count} ${memory.rating_count === 1 ? 'rating' : 'ratings'}`}
+          </span>
+        </div>
+
+        {/* Featured review snippet */}
+        <div className="mt-3 rounded-2xl border border-[#ece7f6] bg-[#f4f1fc] p-3">
+          {review ? (
+            <>
+              <p className="line-clamp-2 text-xs leading-relaxed text-[#3b3746]">
+                {review.comment?.trim()
+                  ? `“${review.comment.trim()}”`
+                  : `Rated ${review.score}/5 stars.`}
+              </p>
+              <div className="mt-2 flex items-center gap-2">
+                {review.rater.avatar_url ? (
+                  <img
+                    src={resolveImageUrl(review.rater.avatar_url)}
+                    alt=""
+                    className="size-5 shrink-0 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#dfd7f4] text-[9px] font-semibold text-[#442477] uppercase">
+                    {getInitials(review.rater.display_name || review.rater.username)}
+                  </span>
+                )}
+                <p className="truncate text-[11px] font-medium text-[#524d61]">
+                  {review.rater.display_name} · Attendee review
+                </p>
+              </div>
+            </>
+          ) : (
+            <p className="text-xs text-ac-muted">
+              No attendee reviews yet.{' '}
+              {memory.can_rate ? 'Share how it went!' : 'Ratings will appear here.'}
+            </p>
+          )}
+        </div>
+
+        {/* Community photos */}
+        <div className="mt-3">
+          <div className="mb-1.5 flex items-center justify-between text-xs">
+            <span className="font-medium text-[#4a4559]">
+              Community photos{memory.photo_count > 0 ? ` (${memory.photo_count})` : ''}
+            </span>
+            {photos.length > 0 && (
+              <button
+                type="button"
+                onClick={() => onOpenModal(memory, 'photos', activePhoto?.id)}
+                className="cursor-pointer text-[11px] font-medium text-[#6e67c5] hover:underline"
+              >
+                View gallery
+              </button>
+            )}
+          </div>
+
+          {activePhoto ? (
+            <div className="space-y-2">
+              <div className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#e7e0f6] bg-[#ece7fa] shadow-xs">
+                <button
+                  type="button"
+                  onClick={() => onOpenModal(memory, 'photos', activePhoto.id)}
+                  aria-label={`Open full view of photo ${safePhotoIndex + 1} of ${photos.length}`}
+                  className="block size-full cursor-pointer"
+                >
+                  <img
+                    src={resolveImageUrl(activePhoto.image_url)}
+                    alt={activePhoto.caption || `${memory.title} memory ${safePhotoIndex + 1}`}
+                    loading="lazy"
+                    className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                </button>
+
+                {/* Top bar: photo counter & expand icon */}
+                <div className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2">
+                  <span className="rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-medium text-white tabular-nums backdrop-blur-xs">
+                    {safePhotoIndex + 1} / {photos.length}
+                  </span>
+                  <span className="grid size-7 place-items-center rounded-full bg-black/50 text-white opacity-85 transition-opacity group-hover:opacity-100 backdrop-blur-xs">
+                    <Expand size={13} aria-hidden="true" />
+                  </span>
+                </div>
+
+                {/* Prev / Next arrows for clear navigation */}
+                {photos.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        stepPhoto(-1)
+                      }}
+                      aria-label="Previous photo"
+                      className="absolute top-1/2 left-2 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-[#3a2868] shadow-md backdrop-blur-xs transition-all hover:scale-105 hover:bg-white"
+                    >
+                      <ChevronLeft size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        stepPhoto(1)
+                      }}
+                      aria-label="Next photo"
+                      className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-[#3a2868] shadow-md backdrop-blur-xs transition-all hover:scale-105 hover:bg-white"
+                    >
+                      <ChevronRight size={16} />
+                    </button>
+                  </>
+                )}
+
+                {/* Subtle caption bar */}
+                {(activePhoto.caption || activePhoto.uploader.display_name) && (
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/75 via-black/35 to-transparent px-3 pt-6 pb-2 text-left text-white">
+                    {activePhoto.caption && (
+                      <p className="line-clamp-1 text-xs font-medium">{activePhoto.caption}</p>
+                    )}
+                    <p className="text-[10px] text-white/80">
+                      Shared by {activePhoto.uploader.display_name}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Thumbnail strip for instant jumping */}
+              {photos.length > 1 && (
+                <div className="custom-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                  {photos.map((photo, index) => {
+                    const isSelected = index === safePhotoIndex
+                    return (
+                      <button
+                        key={photo.id}
+                        type="button"
+                        onClick={() => setActivePhotoIndex(index)}
+                        aria-label={`Show photo ${index + 1}`}
+                        className={`relative h-10 w-14 shrink-0 cursor-pointer overflow-hidden rounded-lg border transition-all ${
+                          isSelected
+                            ? 'border-[#6e67c5] ring-2 ring-[#b7a5e4]'
+                            : 'border-transparent opacity-65 hover:opacity-100'
+                        }`}
+                      >
+                        <img
+                          src={resolveImageUrl(photo.image_url)}
+                          alt=""
+                          loading="lazy"
+                          className="size-full object-cover"
+                        />
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onOpenModal(memory, memory.can_post_photos ? 'photos' : 'comments')}
+              className="flex h-20 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-[#d9d0ee] bg-white/75 text-xs text-ac-muted transition-colors hover:border-[#b7a5e4] hover:bg-white"
+            >
+              <Camera size={15} aria-hidden="true" />
+              <span>
+                {memory.can_post_photos ? 'Share the first memory photo' : 'No photos shared yet'}
+              </span>
+            </button>
+          )}
+        </div>
+
+        {/* Social reactions + View event */}
+        <div className="mt-3 flex items-center justify-between gap-2 pt-1">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={isTogglingHeart}
+              onClick={() => onToggleHeart(memory)}
+              aria-pressed={memory.has_hearted}
+              aria-label={memory.has_hearted ? 'Remove heart' : 'Heart this memory'}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 ${
+                memory.has_hearted
+                  ? 'border-rose-200 bg-rose-50 text-rose-600'
+                  : 'border-[#e4ddf5] bg-white text-[#524d61] hover:bg-[#f4f1fc]'
+              }`}
+            >
+              <Heart
+                size={14}
+                fill={memory.has_hearted ? 'currentColor' : 'none'}
+                aria-hidden="true"
+              />
+              <span className="tabular-nums">{memory.hearts_count}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenModal(memory, 'comments')}
+              aria-label={`View comments (${memory.comments_count})`}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e4ddf5] bg-white px-3 py-1.5 text-xs font-medium text-[#524d61] transition-colors hover:bg-[#f4f1fc]"
+            >
+              <MessageCircle size={14} aria-hidden="true" />
+              <span className="tabular-nums">{memory.comments_count}</span>
+            </button>
+          </div>
+
+          <Link
+            to={`/events/${memory.id}`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#d6cbed] bg-[#e9e3f8] px-3.5 py-1.5 text-xs font-medium text-[#442477] transition-colors hover:bg-[#dcd2f2]"
+          >
+            <span>View event</span>
+            <ArrowRight size={13} aria-hidden="true" />
+          </Link>
+        </div>
+
+        {/* Attendee action bar */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#ece7f6] pt-2.5 text-[11px] text-ac-muted">
+          <span>
+            {memory.viewer_attended
+              ? 'You attended'
+              : 'Only attendees can rate or post photos.'}
+          </span>
+
+          {memory.viewer_attended && (
+            <div className="flex items-center gap-3">
+              {memory.can_rate ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenModal(memory, 'rate')}
+                  className="inline-flex cursor-pointer items-center gap-1 font-medium text-[#584189] hover:underline"
+                >
+                  <Star size={12} aria-hidden="true" />
+                  Rate event
+                </button>
+              ) : memory.has_rated ? (
+                <span className="inline-flex items-center gap-1 font-medium text-[#15803d]">
+                  <Check size={12} aria-hidden="true" />
+                  Rated
+                </span>
+              ) : null}
+
+              {memory.can_post_photos && (
+                <button
+                  type="button"
+                  onClick={() => onOpenModal(memory, 'photos')}
+                  className="inline-flex cursor-pointer items-center gap-1 font-medium text-[#584189] hover:underline"
+                >
+                  <Camera size={12} aria-hidden="true" />
+                  Post photos
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </article>
+  )
+}

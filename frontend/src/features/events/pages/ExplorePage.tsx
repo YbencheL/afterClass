@@ -1,15 +1,19 @@
-import { CalendarX2 } from 'lucide-react'
+import { CalendarDays, CalendarX2, MapPin, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { applyToEvent, getApplicationStatus, listEvents } from '../api/events.api'
 import EventCard from '../components/EventCard'
 import EventsPagination from '../components/EventsPagination'
 import ExploreFilters, { type EventFilters } from '../components/ExploreFilters'
+import JoinEventTicketModal from '../components/JoinEventTicketModal'
 import type { ApplicationStatus, Event, EventsResponse } from '../types/event.types'
 
 import '../../landing/landing.css'
+import Alert from '../../../shared/ui/Alert'
 import Button from '../../../shared/ui/Button'
 import EmptyState from '../../../shared/ui/EmptyState'
+import { useToast } from '../../../shared/ui/useToast'
 
 const pageSize = 6
 const defaultFilters: EventFilters = {
@@ -54,6 +58,8 @@ export default function ExplorePage() {
   const [reload, setReload] = useState(0)
   const [joiningId, setJoiningId] = useState<string | null>(null)
   const [joinFeedback, setJoinFeedback] = useState<{ eventId: string; error: string } | null>(null)
+  const [ticketEvent, setTicketEvent] = useState<Event | null>(null)
+  const { showToast } = useToast()
 
   const currentResult = result?.query === query ? result : null
   const data = currentResult && 'data' in currentResult ? currentResult.data : null
@@ -139,7 +145,7 @@ export default function ExplorePage() {
     setJoinFeedback(null)
   }
 
-  async function handleJoin(event: Event) {
+  function handleJoin(event: Event) {
     if (joiningId || !userId) return
     if (event.creator.id === userId) return
 
@@ -154,6 +160,12 @@ export default function ExplorePage() {
     }
 
     setJoinFeedback(null)
+    setTicketEvent(event)
+  }
+
+  async function handleConfirmTicketJoin(event: Event) {
+    if (joiningId || !userId) return
+
     setJoiningId(event.id)
     try {
       const status = await applyToEvent(event.id)
@@ -162,11 +174,7 @@ export default function ExplorePage() {
           ? { ...previous, statuses: { ...previous.statuses, [event.id]: status } }
           : previous,
       )
-    } catch (error) {
-      setJoinFeedback({
-        eventId: event.id,
-        error: error instanceof Error ? error.message : 'Failed to send your application.',
-      })
+      showToast({ message: `Join request sent for "${event.title}".`, variant: 'success' })
     } finally {
       setJoiningId(null)
       setReload((value) => value + 1)
@@ -174,7 +182,7 @@ export default function ExplorePage() {
   }
 
   return (
-    <main className="mx-auto min-h-[calc(100dvh-6rem)] max-w-[1440px] px-2 pb-2 mt-2">
+    <main className="mt-2 min-h-[calc(100dvh-6rem)] w-full px-2 pb-2">
       <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-[2rem] border border-[#e0d9ee] bg-ac-background pt-20">
         <div className="hero-rings" aria-hidden="true" />
         <div
@@ -182,24 +190,28 @@ export default function ExplorePage() {
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_45%_45%,#e1d6fa,transparent_55%),radial-gradient(ellipse_at_0%_100%,#d7eee1,transparent_55%),radial-gradient(ellipse_at_100%_100%,#c8d1fa,transparent_65%),linear-gradient(135deg,#f2eee8,#eeebf9_48%)]"
         />
         <header className="shrink-0 border-b border-white/80 px-4 pt-6 pb-5 sm:px-7 sm:pt-2 lg:px-9">
-          <ExploreFilters
-            filters={filters}
-            placeInput={placeInput}
-            onPlaceInput={setPlaceInput}
-            onChange={changeFilters}
-          />
+          <div className="mx-auto w-full max-w-[1680px]">
+            <ExploreFilters
+              filters={filters}
+              placeInput={placeInput}
+              onPlaceInput={setPlaceInput}
+              onChange={changeFilters}
+              hasActiveFilters={hasFilters}
+              onClearFilters={() => {
+                setPlaceInput('')
+                changeFilters({ ...defaultFilters, sort: filters.sort })
+              }}
+            />
+          </div>
         </header>
         <section
           aria-label="Event results"
-          className="flex min-h-0 flex-1 flex-col gap-1 px-4 pb-2 sm:px-7 lg:px-9"
+          className="mx-auto flex min-h-0 w-full max-w-[1680px] flex-1 flex-col gap-2 px-4 pt-2 pb-2 sm:px-7 lg:px-9"
         >
           {joinFeedback && !data?.events.some((event) => event.id === joinFeedback.eventId) && (
-            <p
-              role="alert"
-              className="rounded-2xl border border-red-200 bg-white/80 px-4 py-3 text-sm text-red-800"
-            >
+            <Alert variant="error" className="bg-white/90">
               {joinFeedback.error}
-            </p>
+            </Alert>
           )}
           {!currentResult && (
             <>
@@ -246,27 +258,61 @@ export default function ExplorePage() {
             <EmptyState
               icon={CalendarX2}
               title={hasFilters ? 'No events match these filters' : 'No upcoming events'}
+              message={
+                hasFilters
+                  ? 'Try broadening your search or clearing active filters.'
+                  : 'Be the first to host an activity for others to join.'
+              }
               className="rounded-3xl border border-white bg-white/75 px-5 py-12 mt-6 h-full"
             >
-              {hasFilters && (
-                <Button
-                  onClick={() => {
-                    setPlaceInput('')
-                    changeFilters({ ...defaultFilters, sort: filters.sort })
-                  }}
-                  className="mt-2"
+              <div className="mt-2 flex flex-wrap justify-center gap-3">
+                {hasFilters && (
+                  <Button
+                    onClick={() => {
+                      setPlaceInput('')
+                      changeFilters({ ...defaultFilters, sort: filters.sort })
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                )}
+                <Link
+                  to="/events/new"
+                  className="inline-flex items-center gap-2 rounded-full border border-ac-primary bg-white px-5 py-2 text-sm font-medium text-ac-text transition-colors hover:bg-ac-secondary"
                 >
-                  Clear filters
-                </Button>
-              )}
+                  <Plus size={16} aria-hidden="true" />
+                  Create event
+                </Link>
+              </div>
             </EmptyState>
           )}
           {currentResult && 'data' in currentResult && visibleEvents.length > 0 && (
             <>
-              {/* <p role="status" className="flex items-center gap-2 text-sm text-zinc-700">
-                <CalendarDays aria-hidden="true" className="size-4" />
-                {currentResult.data.total} {currentResult.data.total === 1 ? 'event' : 'events'}
-              </p> */}
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                <p role="status" className="flex items-center gap-2 text-sm text-zinc-700">
+                  <CalendarDays aria-hidden="true" className="size-4 text-[#6d599e]" />
+                  <span>
+                    {currentResult.data.total}{' '}
+                    {currentResult.data.total === 1 ? 'event' : 'events'} found
+                  </span>
+                </p>
+                <div className="flex items-center gap-2">
+                  <Link
+                    to="/map"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#d6cbed] bg-white/85 px-3.5 py-1.5 text-xs font-medium text-[#442477] transition-colors hover:bg-white sm:text-sm"
+                  >
+                    <MapPin size={15} className="text-[#E11D48]" aria-hidden="true" />
+                    Campus map
+                  </Link>
+                  <Link
+                    to="/events/new"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#b8a5e6] bg-gradient-to-r from-[#e3daf8] to-[#d6c7f3] px-3.5 py-1.5 text-xs font-medium text-[#3b216f] shadow-xs transition-all hover:from-[#d7cbf5] hover:to-[#c9b6ee] sm:text-sm"
+                  >
+                    <Plus size={15} aria-hidden="true" />
+                    Create event
+                  </Link>
+                </div>
+              </div>
               <div className="custom-scrollbar -mr-4 max-h-[75vh] overflow-y-auto p-3">
                 <div className={gridClass}>
                   {visibleEvents.map((event) => {
@@ -309,6 +355,11 @@ export default function ExplorePage() {
           )}
         </section>
       </div>
+      <JoinEventTicketModal
+        event={ticketEvent}
+        onClose={() => setTicketEvent(null)}
+        onConfirmJoin={handleConfirmTicketJoin}
+      />
     </main>
   )
 }

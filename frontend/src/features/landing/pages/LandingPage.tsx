@@ -20,7 +20,7 @@ export default function LandingPage() {
   }, [hash])
 
   return (
-    <div className="landing-page mx-auto max-w-[1440px] p-2">
+    <div className="landing-page w-full p-2">
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>

@@ -47,6 +47,7 @@ export default function ChangePasswordForm({
                   }
                 }}
                 autoComplete={label === 'Current password' ? 'current-password' : 'new-password'}
+                maxLength={128}
                 className="h-14 w-full rounded-xl border border-[#d0d0d0] bg-white px-4 pr-12 text-base opacity-100 placeholder:text-[#777] xl:text-xl"
               />
 
@@ -60,7 +61,7 @@ export default function ChangePasswordForm({
                   }
                 }}
                 aria-label={`Toggle ${label.toLowerCase()} visibility`}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#999]"
+                className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-[#999] transition-colors hover:text-[#555]"
               >
                 {(label === 'Current password' ? showCurrentPassword : showNewPassword) ? (
                   <EyeOff size={24} />

@@ -4,7 +4,7 @@ import { body, query, param } from 'express-validator';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import validate from '../middleware/validate.middleware.js';
 import { EVENT_CATEGORIES } from '../utils/categories.js';
-import { createEventController , getEventsController , 
+import { createEventController, updateEventController, getEventsController, 
     getEventByIdController, cancelEventController,
     getCreatedEventsController, getJoinedEventsController
     } from '../controllers/eventController.js';
@@ -110,6 +110,19 @@ router.post(
     createEventRules,
     validate,
     createEventController
+);
+
+router.patch(
+    '/:id',
+    requireAuth,
+    [
+        param('id')
+            .isUUID()
+            .withMessage('Invalid event ID'),
+        ...createEventRules,
+    ],
+    validate,
+    updateEventController
 );
 
 

@@ -29,6 +29,18 @@ export function mapListEvent(event) {
     const averageRating = ratingCount === 0
         ? null
         : Number((ratings.reduce((sum, rating) => sum + rating.score, 0) / ratingCount).toFixed(1));
+    const previewMembers = Array.isArray(event.applications)
+        ? event.applications
+              .filter((application) => application?.applicant)
+              .slice(0, 2)
+              .map((application) => ({
+                  id: application.applicant.id,
+                  username: application.applicant.username,
+                  display_name: application.applicant.display_name,
+                  avatar_url: application.applicant.avatar_url
+              }))
+        : [];
+
     return {
         id: event.id,
         title: event.title,
@@ -43,6 +55,7 @@ export function mapListEvent(event) {
         created_at: event.created_at,
         creator: PublicUser(event.creator),
         accepted_count: acceptedCount,
+        preview_members: previewMembers,
         free_slots: Math.max(0,event.needed_people - acceptedCount),
         average_rating: averageRating,
         rating_count: ratingCount

@@ -1,23 +1,24 @@
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeft, Pencil } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import type { ApplicationStatus } from '../types/event.types'
 
 type EventDetailsHeaderProps = {
   isCreator: boolean
   applicationStatus: ApplicationStatus | null
+  canEditEvent: boolean
   canCancelEvent: boolean
   isCancellingEvent: boolean
   isProcessingApplication: boolean
-  onCancelEvent: () => Promise<void>
+  onCancelEvent: () => void | Promise<void>
   canCancelRequest: boolean
   canLeaveEvent: boolean
   isWithdrawing: boolean
-  onWithdrawApplication: () => Promise<void>
+  onWithdrawApplication: () => void | Promise<void>
   canInviteFriends: boolean
   onInviteFriends: () => void
   canApply: boolean
   isApplying: boolean
-  onApply: () => Promise<void>
+  onApply: () => void | Promise<void>
   eventId: string
 }
 
@@ -25,6 +26,7 @@ export default function EventDetailsHeader({
   eventId,
   isCreator,
   applicationStatus,
+  canEditEvent,
   canCancelEvent,
   isCancellingEvent,
   isProcessingApplication,
@@ -71,6 +73,17 @@ export default function EventDetailsHeader({
         className="flex flex-wrap items-center gap-2
       text-[#585858] font-medium"
       >
+        {canEditEvent && (
+          <button
+            type="button"
+            onClick={() => navigate(`/events/${eventId}/edit`)}
+            className={`${actionButtonStyle} inline-flex items-center justify-center gap-1.5`}
+          >
+            <Pencil size={15} aria-hidden="true" />
+            Edit event
+          </button>
+        )}
+
         {canCancelEvent && (
           <button
             type="button"

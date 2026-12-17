@@ -22,7 +22,7 @@ type GroupChatFeedbackProps = {
 
 function GroupChatFeedback({ title, message, type = 'error' }: GroupChatFeedbackProps) {
   return (
-    <main className="mx-auto max-w-[1440px] px-2 pb-2 mt-2">
+    <main className="mt-2 w-full px-2 pb-2">
       <div
         className="relative isolate flex min-h-[98dvh]
         flex-col overflow-hidden rounded-4xl
@@ -184,7 +184,7 @@ function GroupChatContent({ eventId }: { eventId: string | undefined }) {
   }
 
   return (
-    <main className="mx-auto max-w-[1440px] px-2 pb-2 mt-2">
+    <main className="mt-2 w-full px-2 pb-2">
       <div
         className="relative isolate flex min-h-[98dvh] flex-col
         overflow-hidden rounded-4xl border border-[#e0d9ee]

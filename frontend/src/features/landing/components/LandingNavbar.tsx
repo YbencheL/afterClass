@@ -20,8 +20,10 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
   const isContact = pathname === '/' && hash === '#contact'
 
   const linkClass = (active: boolean) =>
-    `rounded-full px-5 py-1.5 text-center text-sm transition-colors ${
-      active ? 'bg-[#e3dcf7]' : 'hover:bg-violet-100'
+    `rounded-full px-4 py-1.5 text-center text-sm font-medium transition-all duration-200 ${
+      active
+        ? 'bg-linear-to-r from-[#e5ddf8] to-[#d7ccf5] text-[#371e6b] shadow-xs ring-1 ring-[#cbbced]/70'
+        : 'text-[#464252] hover:bg-violet-50/90 hover:text-[#2a2538]'
     }`
 
   return (
@@ -30,8 +32,8 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
         aria-label="Main navigation"
         className="flex min-h-12 flex-wrap items-center
         justify-between gap-2 rounded-[32px]
-        border-2 border-[#E5E1ED] bg-white
-        px-3 py-2 shadow-xl sm:gap-3 sm:px-5 xl:px-7"
+        border border-white/85 bg-white/88
+        px-3 py-2 shadow-[0_10px_30px_rgba(68,36,119,0.09)] backdrop-blur-xl sm:gap-3 sm:px-5 xl:px-7"
       >
         <Link to="/" className="brand brand-font text-lg">
           afterClass
@@ -61,11 +63,25 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
                   Explore
                 </Link>
                 <Link
+                  to="/map"
+                  className={linkClass(pathname === '/map')}
+                  onClick={() => setIsOpen(false)}
+                >
+                  Campus map
+                </Link>
+                <Link
                   to="/my-events"
                   className={linkClass(pathname === '/my-events')}
                   onClick={() => setIsOpen(false)}
                 >
                   My events
+                </Link>
+                <Link
+                  to="/memories"
+                  className={linkClass(pathname === '/memories')}
+                  onClick={() => setIsOpen(false)}
+                >
+                  Memories
                 </Link>
                 <Link
                   to="/friends"
@@ -141,8 +157,11 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
             {/* Friend zone - desktop only */}
             <Link
               to="/friends"
-              className="hidden items-center gap-2 rounded-full
-                border-4 border-[#e9e3f8] bg-white px-2 py-1 xl:flex"
+              className={`hidden items-center gap-2 rounded-full border-4 px-2 py-1 transition-colors xl:flex ${
+                pathname === '/friends'
+                  ? 'border-[#cfc2f0] bg-[#ece6fa]'
+                  : 'border-[#e9e3f8] bg-white hover:bg-[#f5f2fc]'
+              }`}
             >
               <div className="flex -space-x-2">
                 <span className="grid size-8 place-items-center rounded-full border-2 border-white bg-[#d7c9f2]">
@@ -157,6 +176,12 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
               <span className="px-2 text-sm font-medium">Friend zone</span>
             </Link>
 
+            {user.oauth_provider === 'guest' && (
+              <span className="hidden rounded-full border border-[#dfd8f0] bg-[#f4f1fc] px-2.5 py-1 text-xs font-medium text-[#584189] sm:inline-block">
+                Guest
+              </span>
+            )}
+
             {/* Profile button */}
             <button
               type="button"
@@ -165,7 +190,7 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
               aria-haspopup="dialog"
               className="cursor-pointer grid size-11 shrink-0
                 place-items-center overflow-hidden rounded-full
-                border-4 border-[#e9e3f8] bg-[#dcd4f0]"
+                border-4 border-[#e9e3f8] bg-[#dcd4f0] transition-colors hover:border-[#cfc2f0]"
             >
               {user.avatar_url ? (
                 <img

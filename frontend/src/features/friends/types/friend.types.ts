@@ -32,3 +32,8 @@ export type PublicUserResponse = {
   status: 'success'
   data: PublicUser
 }
+
+export type PublicUsersResponse = {
+  status: 'success'
+  data: PublicUser[]
+}

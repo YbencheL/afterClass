@@ -10,7 +10,7 @@ type LegalPageLayoutProps = {
 
 export default function LegalPageLayout({ title, lastUpdated, children }: LegalPageLayoutProps) {
   return (
-    <main className="mx-auto mt-2 max-w-[1440px] px-2 pb-2">
+    <main className="mt-2 w-full px-2 pb-2">
       <div className="relative isolate min-h-[98dvh] overflow-hidden rounded-4xl border border-[#e0d9ee] bg-[#edeaf8] px-3 pb-6 pt-24 sm:px-6">
         <div className="hero-rings" aria-hidden="true" />
 

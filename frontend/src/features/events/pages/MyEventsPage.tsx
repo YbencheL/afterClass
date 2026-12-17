@@ -8,6 +8,7 @@ import type { MyEventsFilters } from '../types/event.types'
 import { listCreatedEvents, listJoinedEvents } from '../api/events.api'
 import type { CreatedEvent, JoinedEvent } from '../types/event.types'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
+import Button from '../../../shared/ui/Button'
 
 export default function MyEventsPage() {
   const location = useLocation()
@@ -26,6 +27,7 @@ export default function MyEventsPage() {
 
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
+  const [refreshKey, setRefreshKey] = useState(0)
 
   useEffect(() => {
     if (!successMessage) return
@@ -91,7 +93,22 @@ export default function MyEventsPage() {
     loadEvents()
 
     return () => controller.abort()
-  }, [activeTab])
+  }, [activeTab, refreshKey])
+
+  const hasActiveFilters =
+    filters.date !== '' ||
+    filters.location !== '' ||
+    filters.category !== 'all' ||
+    filters.status !== 'all'
+
+  function resetFilters() {
+    setFilters({
+      date: '',
+      location: '',
+      category: 'all',
+      status: 'all',
+    })
+  }
 
   return (
     <>
@@ -117,7 +134,7 @@ export default function MyEventsPage() {
         </div>
       )}
 
-      <main className="mx-auto max-w-[1440px] px-2 pb-2 mt-2">
+      <main className="mt-2 w-full px-2 pb-2">
         <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-4xl border border-[#e0d9ee] bg-ac-background pt-24 pb-2 px-2">
           <div className="hero-rings" aria-hidden="true" />
 
@@ -132,24 +149,45 @@ export default function MyEventsPage() {
           />
 
           {/* Events list */}
-          <div className="min-h-0 flex-1 overflow-y-auto rounded-4xl bg-ac-surface p-4">
+          <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto rounded-4xl bg-ac-surface p-4">
             {isLoading ? (
               <div className="flex h-full flex-col items-center justify-center gap-3">
                 <LoadingSpinner size={36} className=" text-[#9281C4]" />
                 <p className="text-sm text-[#777777]">Loading your events...</p>
               </div>
             ) : error ? (
-              <div className="flex h-full flex-col items-center justify-center gap-3">
+              <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
                 <AlertCircle size={36} className="text-[#C46B75]" />
 
                 <h3 className="text-lg text-ac-text">Unable to load events</h3>
 
                 <p className="text-sm text-[#777777]">{error}</p>
+
+                <Button
+                  onClick={() => {
+                    setIsLoading(true)
+                    setError('')
+                    setRefreshKey((prev) => prev + 1)
+                  }}
+                  className="mt-2"
+                >
+                  Try again
+                </Button>
               </div>
             ) : activeTab === 'created' ? (
-              <CreatedEvents filters={filters} events={createdEvents} />
+              <CreatedEvents
+                filters={filters}
+                events={createdEvents}
+                hasActiveFilters={hasActiveFilters}
+                onResetFilters={resetFilters}
+              />
             ) : (
-              <JoinedEvents filters={filters} events={joinedEvents} />
+              <JoinedEvents
+                filters={filters}
+                events={joinedEvents}
+                hasActiveFilters={hasActiveFilters}
+                onResetFilters={resetFilters}
+              />
             )}
           </div>
         </div>

@@ -10,6 +10,12 @@ export type Event = {
   ends_at: string
   cover_image_url: string | null
   accepted_count: number
+  preview_members?: {
+    id: string
+    username: string
+    display_name: string
+    avatar_url: string | null
+  }[]
   free_slots: number
   creator: {
     id: string

@@ -25,7 +25,8 @@ export default function PrivacySettings({
   const [code, setCode] = useState('')
   const [deleteError, setDeleteError] = useState('')
 
-  const requiresPassword = user.oauth_provider !== 'google'
+  const requiresPassword =
+    user.oauth_provider !== 'google' && user.oauth_provider !== 'guest'
   const requiresTwoFactor = user.two_fa_enabled
 
   async function handleExportData() {

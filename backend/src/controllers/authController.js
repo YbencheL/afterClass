@@ -15,6 +15,7 @@ import {
 import { refreshTokenRow, deleteRefreshTokenRow } from './../services/authService.js';
 import prisma from '../db.js';
 import bcrypt from 'bcrypt';
+import crypto from 'node:crypto';
 import clock from './../utils/clock.js';
 import {hashToken} from './../services/authService.js';
 import {runTransaction} from './../utils/transaction.js';
@@ -93,6 +94,23 @@ const loginController = catchAsync( async function (req, res) {
 
     await creatingTokens(user, prisma, res);
     res.status(200).json(SafeUser(user));
+});
+
+const guestLoginController = catchAsync(async function (req, res) {
+    const suffix = crypto.randomBytes(4).toString('hex');
+    const guestUser = await prisma.user.create({
+        data: {
+            username: `guest_${suffix}`,
+            email: `guest_${suffix}_${crypto.randomBytes(3).toString('hex')}@guest.afterclass.local`,
+            display_name: `Guest ${crypto.randomInt(1000, 9999)}`,
+            oauth_provider: 'guest',
+            oauth_id: crypto.randomUUID(),
+            created_at: clock(),
+        },
+    });
+
+    await creatingTokens(guestUser, prisma, res);
+    res.status(200).json(SafeUser(guestUser));
 });
 
 const refreshController = catchAsync(async function (req, res) {
@@ -301,6 +319,7 @@ const callbackGoogle = catchAsync(async (req, res) => {
 export { 
     registerController,
     loginController,
+    guestLoginController,
     refreshController,
     meController,
     logoutController,

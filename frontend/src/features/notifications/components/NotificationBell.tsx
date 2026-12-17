@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Bell } from 'lucide-react'
 import {
   getUnreadCount,
@@ -8,20 +8,46 @@ import {
 } from '../api/notifications.api'
 import type { Notification } from '../types/notification.types'
 import NotificationsDropdown from './NotificationsDropdown'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { useWebSocket } from '../../../shared/realtime/useWebSocket'
 
 export default function NotificationBell() {
+  const { pathname } = useLocation()
   const [unreadCount, setUnreadCount] = useState('0')
-  const [isOpen, setIsOpen] = useState(false)
+  const [openForPath, setOpenForPath] = useState<string | null>(null)
+  const isOpen = openForPath === pathname
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [isMarkingRead, setIsMarkingRead] = useState(false)
   const [actionError, setActionError] = useState('')
+  const containerRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
   const { subscribe, isConnected } = useWebSocket()
   const [refreshVersion, setRefreshVersion] = useState(0)
+
+  useEffect(() => {
+    if (!isOpen) return
+
+    function handlePointerDown(event: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpenForPath(null)
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpenForPath(null)
+      }
+    }
+
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isOpen])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -82,9 +108,10 @@ export default function NotificationBell() {
     if (!isOpen) {
       setIsLoading(true)
       setError('')
+      setOpenForPath(pathname)
+    } else {
+      setOpenForPath(null)
     }
-
-    setIsOpen(!isOpen)
   }
 
   async function handleMarkAsRead(notification: Notification) {
@@ -141,7 +168,7 @@ export default function NotificationBell() {
       await handleMarkAsRead(notification)
     }
 
-    setIsOpen(false)
+    setOpenForPath(null)
 
     navigate(`/events/${notification.event_id}`)
   }
@@ -156,7 +183,7 @@ export default function NotificationBell() {
     return unsubscribe
   }, [subscribe])
   return (
-    <div className="static md:relative">
+    <div ref={containerRef} className="static md:relative">
       <button
         onClick={handleToggle}
         aria-expanded={isOpen}

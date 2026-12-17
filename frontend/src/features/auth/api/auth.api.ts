@@ -46,6 +46,21 @@ export async function loginUser(data: LoginRequest): Promise<LoginResult> {
   return result as LoginResult
 }
 
+export async function loginAsGuest(): Promise<LoginResponse> {
+  const response = await fetch(`${API_BASE_URL}/auth/guest`, {
+    method: 'POST',
+    credentials: 'include',
+  })
+
+  const result = await response.json().catch(() => null)
+
+  if (!response.ok || !result) {
+    throw new Error(result?.message || 'Unable to continue as guest')
+  }
+
+  return result as LoginResponse
+}
+
 export async function getCurrentUser(): Promise<LoginResponse | null> {
   const fetchUser = () =>
     fetch(`${API_BASE_URL}/auth/me`, {

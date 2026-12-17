@@ -1,10 +1,17 @@
-import { CalendarDays, MapPin, UsersRound } from 'lucide-react'
+import {
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  MapPin,
+  Sparkles,
+  UsersRound,
+  XCircle,
+} from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import type { Event } from '../types/event.types'
 import { categoryImages } from '../utils/categoryImages'
 import { Link } from 'react-router'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
-import StatusBadge from '../../../shared/ui/StatusBadge'
 
 type EventCardProps = {
   event: Event
@@ -62,26 +69,47 @@ export default function EventCard({
     .map((name) => name[0])
     .join('')
 
-  const statusVariants: Record<string, 'success' | 'warning' | 'danger' | 'neutral' | 'primary'> = {
-    Joined: 'success',
-    'Request pending': 'warning',
-    'Request declined': 'danger',
-    'Event full': 'neutral',
-    'Your event': 'primary',
+  const statusConfig: Record<
+    string,
+    { classes: string; icon: typeof CheckCircle2 }
+  > = {
+    Joined: {
+      classes: 'border-emerald-300 bg-emerald-50 text-emerald-800',
+      icon: CheckCircle2,
+    },
+    'Request pending': {
+      classes: 'border-amber-300 bg-amber-50 text-amber-800',
+      icon: Clock,
+    },
+    'Request declined': {
+      classes: 'border-rose-300 bg-rose-50 text-rose-700',
+      icon: XCircle,
+    },
+    'Event full': {
+      classes: 'border-zinc-300 bg-zinc-100 text-zinc-700',
+      icon: UsersRound,
+    },
+    'Your event': {
+      classes: 'border-[#cfc2ee] bg-[#f2edfc] text-[#4b3280]',
+      icon: Sparkles,
+    },
   }
 
+  const activeStatus = joinStatus ? statusConfig[joinStatus] : undefined
+  const StatusIcon = activeStatus?.icon
+
   return (
-    <main
+    <article
       className="
     relative flex w-full min-w-0 flex-col
-    rounded-3xl border border-white/70
-    bg-[#faf9fc] p-1 text-zinc-900
-    shadow-[0_2px_14px_#35265b15]
+    rounded-3xl border border-white/95
+    bg-white/95 p-1.5 text-zinc-900 ring-1 ring-[#e6dff5]/75
+    shadow-[0_6px_24px_rgba(53,38,91,0.08)] backdrop-blur-sm
     transition-all duration-300 ease-out
-    hover:z-10 hover:scale-[1.025]
-    hover:shadow-[0_18px_38px_rgba(53,38,91,0.24)]
+    hover:z-10 hover:-translate-y-1
+    hover:ring-[#cfc2ee] hover:shadow-[0_20px_42px_rgba(88,65,137,0.16)]
     motion-reduce:transition-none
-    motion-reduce:hover:scale-100
+    motion-reduce:hover:translate-y-0
   "
     >
       <Link
@@ -102,13 +130,39 @@ export default function EventCard({
           }
         />
 
-        <div className="absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-1.5 text-sm leading-tight">
-          <span className="max-w-full rounded-full bg-white px-3 py-1.5 wrap-break-word capitalize">
+        <div className="absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-1.5 text-sm leading-tight">
+          <span className="max-w-full rounded-full bg-white px-3.5 py-1.5 wrap-break-word capitalize shadow-xs">
             {event.category}
           </span>
-          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1.5 font-medium tabular-nums">
-            <UsersRound aria-hidden="true" className="size-4" />
-            <span aria-hidden="true">
+          <span className="ml-auto inline-flex items-center gap-2 rounded-full bg-white py-1 pr-3 pl-1.5 font-medium tabular-nums shadow-xs">
+            {event.preview_members && event.preview_members.length > 0 ? (
+              <span aria-hidden="true" className="flex -space-x-2.5">
+                {event.preview_members.slice(0, 2).map((member) => {
+                  const memberName = member.display_name || member.username
+                  const memberInitials = memberName
+                    .trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((part) => part[0])
+                    .join('')
+                  return (
+                    <CardImage
+                      key={`${member.id}-${member.avatar_url ?? ''}`}
+                      src={resolveImageUrl(member.avatar_url) ?? null}
+                      className="size-7 shrink-0 rounded-full border-2 border-white object-cover sm:size-8"
+                      fallback={
+                        <span className="grid size-7 shrink-0 place-items-center rounded-full border-2 border-white bg-violet-100 text-[11px] font-semibold text-violet-800 uppercase sm:size-8">
+                          {memberInitials}
+                        </span>
+                      }
+                    />
+                  )
+                })}
+              </span>
+            ) : (
+              <UsersRound aria-hidden="true" className="ml-1 size-4" />
+            )}
+            <span aria-hidden="true" className="py-0.5 text-sm">
               {event.accepted_count}/{event.needed_people}
             </span>
             <span className="sr-only">
@@ -140,12 +194,17 @@ export default function EventCard({
 
         <h2
           title={event.title}
-          className="truncate max-w-[40ch] mt-1 mb-1 text-lg leading-tight wrap-break-word sm:text-xl"
+          className="mt-1 mb-1 max-w-[40ch] truncate text-lg leading-tight wrap-break-word sm:text-xl"
         >
-          {event.title}
+          <Link
+            to={`/events/${event.id}`}
+            className="transition-colors hover:text-[#584189] focus-visible:underline focus-visible:outline-none"
+          >
+            {event.title}
+          </Link>
         </h2>
 
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-2">
           <div className="flex min-w-0 items-center gap-2.5">
             <CardImage
               key={event.creator.avatar_url}
@@ -163,7 +222,7 @@ export default function EventCard({
             <div className="min-w-0 leading-tight">
               <p
                 title={organizer}
-                className="truncate max-w-[10ch] text-sm font-medium wrap-break-word "
+                className="max-w-[18ch] truncate text-sm font-medium wrap-break-word"
               >
                 {organizer}
               </p>
@@ -173,15 +232,20 @@ export default function EventCard({
 
           <div className="flex items-center gap-x-2.5 gap-y-1">
             {joinStatus ? (
-              <StatusBadge variant={statusVariants[joinStatus] ?? 'primary'} size="md">
+              <span
+                className={`inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium ${
+                  activeStatus?.classes ?? 'border-[#cfc2ee] bg-[#f2edfc] text-[#4b3280]'
+                }`}
+              >
+                {StatusIcon && <StatusIcon className="size-4 shrink-0" aria-hidden="true" />}
                 {joinStatus}
-              </StatusBadge>
+              </span>
             ) : (
               <button
                 type="button"
                 onClick={() => onJoin(event)}
                 disabled={joinDisabled || isJoining}
-                className="min-h-11 cursor-pointer rounded-full border border-[#b8a0df] bg-[#d5c5ef] px-4 py-2 text-sm text-[#442477] transition-colors hover:bg-[#c6b1e8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 disabled:cursor-default disabled:opacity-65"
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#a994e3] bg-gradient-to-r from-[#dfd3f8] to-[#cfbff3] px-4 py-2 text-sm font-medium text-[#3b216f] shadow-xs transition-all hover:from-[#d2c2f5] hover:to-[#c1adef] hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 disabled:cursor-default disabled:opacity-65"
               >
                 {isJoining ? 'Sending request…' : 'Join Event'}
               </button>
@@ -189,14 +253,11 @@ export default function EventCard({
           </div>
         </div>
         {joinError && (
-          <p
-            role="alert"
-            className="mt-2 text-sm text-red-800 font-medium absolute bottom-2 right-3"
-          >
+          <p role="alert" className="mt-2 text-xs font-medium text-ac-danger">
             {joinError}
           </p>
         )}
       </div>
-    </main>
+    </article>
   )
 }

@@ -21,27 +21,40 @@ import applicationsRoute from './routes/applicationsRoute.js';
 import roomsRoute from './routes/roomsRoute.js';
 import uploadsRoute from './routes/uploadsRoute.js';
 import ratingsRoute from './routes/ratingsRoute.js';
+import memoriesRoute from './routes/memoriesRoute.js';
 
 const app = express();
+app.set('trust proxy', 1);
+
+const getFrontendOrigin = () => {
+    if (!process.env.FRONTEND_URL) return undefined;
+    try {
+        return new URL(process.env.FRONTEND_URL).origin;
+    } catch {
+        return process.env.FRONTEND_URL;
+    }
+};
 
 app.use(express.json());
 app.use(cookieParser(process.env.COOKIE_SECRET));
 
 if (process.env.NODE_ENV === 'development')
     app.use(morgan('dev'));
-app.use(helmet());
-app.use(cors({ origin: process.env.FRONTEND_URL, credentials: true }));
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(cors({ origin: getFrontendOrigin(), credentials: true }));
 
 app.use(passport.initialize());
-passport.use(new GoogleStrategy({
-    clientID: process.env.GOOGLE_CLIENT_ID,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    callbackURL: process.env.GOOGLE_CALLBACK_URL,
-    passReqToCallback: true
-},
-function (request, accessToken, refreshToken, profile, done) {
-    authGoogle(request, accessToken, refreshToken, profile, done);
-}));
+if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+    passport.use(new GoogleStrategy({
+        clientID: process.env.GOOGLE_CLIENT_ID,
+        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+        callbackURL: process.env.GOOGLE_CALLBACK_URL,
+        passReqToCallback: true
+    },
+    function (request, accessToken, refreshToken, profile, done) {
+        authGoogle(request, accessToken, refreshToken, profile, done);
+    }));
+}
 
 app.use('/api/users', usersRoute);
 app.use('/api/auth', authRoute);
@@ -56,6 +69,7 @@ app.use('/api/applications', applicationsRoute);
 app.use('/api/rooms', roomsRoute);
 app.use('/api/uploads', uploadsRoute);
 app.use('/api/events', ratingsRoute);
+app.use('/api/memories', memoriesRoute);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);

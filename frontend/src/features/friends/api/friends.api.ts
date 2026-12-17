@@ -4,6 +4,7 @@ import type {
   FriendsResponse,
   FriendActionResponse,
   PublicUserResponse,
+  PublicUsersResponse,
 } from '../types/friend.types'
 
 async function fetchFriendData<T>(path: string, errorMessage: string, options?: RequestInit) {
@@ -46,6 +47,16 @@ export async function removeFriend(userId: string) {
     'Failed to remove friend.',
     { method: 'DELETE' },
   )
+}
+
+export async function searchUsers(query: string, signal?: AbortSignal) {
+  const response = await fetchFriendData<PublicUsersResponse>(
+    `/users/search?q=${encodeURIComponent(query.trim())}`,
+    'Failed to search users.',
+    { signal },
+  )
+
+  return response.data
 }
 
 export async function findUserByUsername(username: string) {

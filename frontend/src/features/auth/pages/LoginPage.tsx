@@ -1,14 +1,19 @@
 import type { FormEvent } from 'react'
 import { useState } from 'react'
+import { ArrowRight, Eye, EyeOff, UserRound } from 'lucide-react'
 import { Link, useNavigate, useLocation } from 'react-router'
-import { loginUser } from '../api/auth.api'
+import { loginAsGuest, loginUser } from '../api/auth.api'
 import { useAuth } from '../hooks/useAuth'
 import loginImage from '../../../assets/landing/createEvent.jpg'
 import googleIcon from '../../../assets/landing/googleIcon.svg'
+import Alert from '../../../shared/ui/Alert'
+import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false)
+  const [guestLoading, setGuestLoading] = useState(false)
   const [error, setError] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const { setUser } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
@@ -35,9 +40,9 @@ export default function LoginPage() {
 
       const redirectTo =
         typeof requestedPage === 'string' &&
-          requestedPage.startsWith('/') &&
-          !requestedPage.startsWith('//') &&
-          !requestedPage.includes('\\')
+        requestedPage.startsWith('/') &&
+        !requestedPage.startsWith('//') &&
+        !requestedPage.includes('\\')
           ? requestedPage
           : '/explore'
 
@@ -61,75 +66,145 @@ export default function LoginPage() {
     }
   }
 
+  async function handleGuestLogin() {
+    if (loading || guestLoading) return
+
+    setGuestLoading(true)
+    setError('')
+
+    try {
+      const guestUser = await loginAsGuest()
+      setUser(guestUser)
+      navigate('/explore', { replace: true })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to continue as guest')
+    } finally {
+      setGuestLoading(false)
+    }
+  }
+
   return (
-    <div className="p-2 relative overflow-hidden h-svh">
-      <div className="relative h-full rounded-4xl border border-[#e0d9ee] bg-ac-background p-2 pt-22 md:pt-10 flex items-center ">
+    <div className="relative flex min-h-dvh w-full flex-col p-2">
+      <div className="relative isolate flex flex-1 items-center overflow-hidden rounded-4xl border border-[#e0d9ee] bg-[radial-gradient(ellipse_at_10%_15%,#f7f2e7,transparent_50%),radial-gradient(ellipse_at_90%_85%,#dbd7fa,transparent_55%),linear-gradient(135deg,#f6f4fa,#ece9f9)] px-3 pt-24 pb-8 sm:px-6">
         <div className="hero-rings" aria-hidden="true" />
-        <main className="w-full h-full md:h-162 max-w-6xl bg-[#FBFAFE] flex flex-col rounded-3xl justify-center items-center p-2 mx-auto
-        md:flex md:flex-row md:justify-center md:gap-4 md:w-fit
-        relative before:absolute before:w-[95%] before:h-1 before:bg-[#FBFAFE] before:-top-3 before:rounded before:left-1/2 before:-translate-x-1/2
-        after:hidden md:after:block after:absolute after:w-[95%] after:h-1 after:bg-[#FBFAFE] after:-bottom-3 after:rounded after:left-1/2 after:-translate-x-1/2">
-          <div className="content w-full max-w-150 flex flex-col items-center p-6 md:px-12 md:w-1/2">
+        <main
+          className="relative mx-auto flex w-full max-w-[1020px] flex-col items-stretch rounded-3xl bg-[#FBFAFE] p-3.5 shadow-[0_18px_50px_rgba(88,65,137,0.10)] sm:p-5 md:h-[660px] md:flex-row md:gap-6
+          before:pointer-events-none before:absolute before:-top-3 before:left-1/2 before:h-1 before:w-[95%] before:-translate-x-1/2 before:rounded before:bg-[#FBFAFE]/90
+          after:pointer-events-none after:hidden after:absolute after:-bottom-3 after:left-1/2 after:h-1 after:w-[95%] after:-translate-x-1/2 after:rounded after:bg-[#FBFAFE]/90 md:after:block"
+        >
+          <div className="w-full shrink-0 md:h-full md:w-[54%]">
+            <img
+              src={loginImage}
+              alt="Students hanging out outdoors on campus"
+              className="h-56 w-full rounded-2xl object-cover sm:h-72 md:h-full"
+            />
+          </div>
 
-            <h1 className="text-3xl mb-1 tracking-tighter text-center">Welcome back!</h1>
-            <p className="mb-4 text-center text-[15px] text-ac-muted">Enter your email and password</p>
+          <div className="custom-scrollbar flex w-full flex-col items-center justify-center px-2 py-6 sm:px-6 md:h-full md:w-[46%] md:overflow-y-auto">
+            <div className="w-full max-w-[340px]">
+              <h1 className="mb-1 text-center text-3xl tracking-tight text-[#242329]">
+                Welcome back!
+              </h1>
+              <p className="mb-6 text-center text-sm text-ac-muted">
+                Please enter your email and password
+              </p>
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4 w-full">
-              
-              <div className="">
-
-              <p className="pb-0.5 ml-1 text-gray-700">Email</p>
-              <input
-                type="email"
-                name="email"
-                placeholder="Enter email"
-                autoComplete="email"
-                required
-                className="w-full rounded-xl border border-gray-300 p-2 pl-3 text-sm focus:border-gray-500 focus:outline-none"
-                />
+              <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3.5">
+                <div>
+                  <label htmlFor="login-email" className="mb-1 block text-xs font-medium text-[#444]">
+                    Email
+                  </label>
+                  <input
+                    id="login-email"
+                    type="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    autoComplete="email"
+                    required
+                    className="w-full rounded-xl border border-[#E5E1ED] bg-white px-3.5 py-2.5 text-sm placeholder:text-[#A4A1AC] transition-colors focus:border-[#908AE0] focus:outline-none"
+                  />
                 </div>
-              
-              <div className="">
 
-              <p className="pb-0.5 ml-1 text-gray-700">Password</p>
-              <input
-                type="password"
-                name="password"
-                placeholder="Enter Password"
-                autoComplete="current-password"
-                required
-                className="w-full rounded-xl border border-gray-300 p-2 pl-3 text-sm focus:border-gray-500 focus:outline-none"
-                />
+                <div>
+                  <label
+                    htmlFor="login-password"
+                    className="mb-1 block text-xs font-medium text-[#444]"
+                  >
+                    Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="login-password"
+                      type={showPassword ? 'text' : 'password'}
+                      name="password"
+                      placeholder="Enter your password"
+                      autoComplete="current-password"
+                      maxLength={128}
+                      required
+                      className="w-full rounded-xl border border-[#E5E1ED] bg-white px-3.5 py-2.5 pr-11 text-sm placeholder:text-[#A4A1AC] transition-colors focus:border-[#908AE0] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-gray-400 transition-colors hover:text-gray-700"
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
                 </div>
+
+                <button
+                  type="submit"
+                  disabled={loading || guestLoading}
+                  className="mt-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#908AE0] py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#7b74d6] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {loading && <LoadingSpinner size={18} />}
+                  {loading ? 'Logging in...' : 'Login'}
+                </button>
+              </form>
+
+              <a
+                href={`${import.meta.env.VITE_API_BASE_URL}/auth/google`}
+                className="mt-3 flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#E5E1ED] bg-white px-4 py-2.5 text-center text-sm font-medium text-[#333333] transition-colors hover:bg-[#F5F2FC]"
+              >
+                <img src={googleIcon} alt="" className="h-5 w-5" />
+                Login with Google
+              </a>
 
               <button
-                type="submit"
-                disabled={loading}
-                className="mt-4 rounded-xl bg-[#908AE0] p-2 text-white disabled:opacity-50 cursor-pointer"
+                type="button"
+                onClick={() => void handleGuestLogin()}
+                disabled={loading || guestLoading}
+                className="mt-2.5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#dfd8f0] bg-[#f8f6fd] px-4 py-2.5 text-sm font-medium text-[#584189] transition-colors hover:bg-[#efeaf9] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {loading ? 'Logging in...' : 'Login'}
+                {guestLoading ? <LoadingSpinner size={16} /> : <UserRound size={16} aria-hidden="true" />}
+                {guestLoading ? 'Entering as guest...' : 'Continue as Guest'}
               </button>
-            </form>
 
-            <a
-              href={`${import.meta.env.VITE_API_BASE_URL}/auth/google`}
-              className="w-full mt-4 rounded-xl border border-gray-300 px-4 py-2.5 text-center font-medium hover:bg-purple-50 flex justify-center gap-3"
-            >
-              <img src={googleIcon} alt="GoogleIcon" className="w-6 h-6" />
-              Continue with Google
-            </a>
+              {(error || googleLoginFailed) && (
+                <Alert variant="error" className="mt-4 w-full">
+                  {error ||
+                    'Google authentication failed. Please try again or use email and password.'}
+                </Alert>
+              )}
 
-            {(error || googleLoginFailed) && (
-              <p role="alert" className="mt-4 text-red-600">
-                {error || 'Google authentication failed. Please try again or use email and password.'}
-              </p>
-            )}
-
-            <Link to="/register" className="mt-2 block text-['#908AE0'] text-sm text-center underline">
-              Don't have an account? Register
-            </Link>
+              <Link
+                to="/register"
+                className="group mt-5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#e7e2f4] bg-[#f4f1fc] px-4 py-2.5 text-xs text-[#59555f] transition-all hover:border-[#cfc3ec] hover:bg-[#ebe4fa]"
+              >
+                <span>Don&apos;t have an account?</span>
+                <span className="font-semibold text-[#6e67c5] transition-colors group-hover:text-[#584189]">
+                  Register
+                </span>
+                <ArrowRight
+                  size={14}
+                  aria-hidden="true"
+                  className="text-[#6e67c5] transition-transform group-hover:translate-x-0.5"
+                />
+              </Link>
+            </div>
           </div>
-          <img src={loginImage} alt="loginImage" className="img md:block md:order-first md:w-1/2 object-cover w-full h-full max-h-72 md:max-h-full max-w-150 rounded-2xl" />
         </main>
       </div>
     </div>

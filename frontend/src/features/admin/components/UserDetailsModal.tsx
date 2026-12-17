@@ -106,7 +106,7 @@ export default function UserDetailsModal({ userId, onClose }: UserDetailsModalPr
           onClose()
         }
       }}
-      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-[650px] overflow-y-auto rounded-3xl bg-white p-0 backdrop:bg-black/40"
+      className="custom-scrollbar m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-[650px] overflow-y-auto rounded-3xl bg-white p-0 backdrop:bg-black/40"
     >
       <div className="p-5 sm:p-8">
         {/* Header */}
@@ -129,7 +129,7 @@ export default function UserDetailsModal({ userId, onClose }: UserDetailsModalPr
             <button
               type="button"
               onClick={() => setRefreshKey((prev) => prev + 1)}
-              className="rounded-xl bg-[#D8CFEE] px-5 py-2"
+              className="cursor-pointer rounded-xl bg-[#D8CFEE] px-5 py-2 transition-colors hover:bg-[#C9BDE5]"
             >
               Try again
             </button>
@@ -177,7 +177,7 @@ export default function UserDetailsModal({ userId, onClose }: UserDetailsModalPr
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl bg-[#D8CFEE] px-6 py-3 text-sm text-[#504A59] hover:bg-[#C9BDE5]"
+            className="cursor-pointer rounded-xl bg-[#D8CFEE] px-6 py-3 text-sm text-[#504A59] transition-colors hover:bg-[#C9BDE5]"
           >
             Close
           </button>

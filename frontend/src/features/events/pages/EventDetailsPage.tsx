@@ -22,6 +22,10 @@ import { listFriends, addFriend } from '../../friends/api/friends.api'
 import type { Friend } from '../../friends/types/friend.types'
 import { useAuth } from '../../auth/hooks/useAuth'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
+import Button from '../../../shared/ui/Button'
+import ConfirmModal from '../../../shared/ui/ConfirmModal'
+import { useToast } from '../../../shared/ui/useToast'
+import JoinEventTicketModal from '../components/JoinEventTicketModal'
 
 export default function EventDetailsPage() {
   const { eventId } = useParams<{ eventId: string }>()
@@ -53,7 +57,10 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
   const [addingFriendId, setAddingFriendId] = useState<string | null>(null)
   const [isApplying, setIsApplying] = useState(false)
   const [applyError, setApplyError] = useState('')
+  const [isApplyTicketOpen, setIsApplyTicketOpen] = useState(false)
+  const [confirmAction, setConfirmAction] = useState<'cancel-event' | 'withdraw' | null>(null)
   const { user } = useAuth()
+  const { showToast } = useToast()
   const currentUserId = user?.id
 
   const [actionError, setActionError] = useState('')
@@ -74,6 +81,13 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
     new Date(event.ends_at).getTime() > now
 
   const canCancelEvent = isCreator && isEventActive
+
+  const canEditEvent =
+    event !== null &&
+    isCreator &&
+    isEventActive &&
+    event.status === 'open' &&
+    new Date(event.starts_at).getTime() > now
 
   const canAcceptApplications =
     event !== null &&
@@ -239,10 +253,13 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
     try {
       if (decision === 'accept') {
         await acceptApplication(applicationId)
+        showToast({ message: 'Application accepted.', variant: 'success' })
       } else if (decision === 'reject') {
         await rejectApplication(applicationId)
+        showToast({ message: 'Application declined.', variant: 'info' })
       } else {
         await kickApplication(applicationId)
+        showToast({ message: 'Participant removed from event.', variant: 'info' })
       }
 
       refreshEventData()
@@ -257,15 +274,16 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
     }
   }
 
-  async function handleCancelEvent() {
+  function handleCancelEvent() {
+    if (!event || !canCancelEvent || isCancellingEvent || processingApplicationId) return
+    setConfirmAction('cancel-event')
+  }
+
+  async function confirmCancelEvent() {
     if (!event || !canCancelEvent || isCancellingEvent || processingApplicationId) return
 
-    const confirmed = window.confirm(
-      'Are you sure you want to cancel this event? This action cannot be undone.',
-    )
-
-    if (!confirmed) return
     if (new Date(event.ends_at).getTime() <= Date.now()) {
+      setConfirmAction(null)
       setActionError('This event has already ended.')
       return
     }
@@ -275,9 +293,11 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
 
     try {
       await cancelEvent(event.id)
-
+      setConfirmAction(null)
+      showToast({ message: 'Event cancelled.', variant: 'info' })
       refreshEventData()
     } catch (err) {
+      setConfirmAction(null)
       setActionError(err instanceof Error ? err.message : 'Failed to cancel event.')
 
       if (err instanceof ApiError && err.statusCode === 409) {
@@ -288,17 +308,16 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
     }
   }
 
-  async function handleWithdrawApplication() {
+  function handleWithdrawApplication() {
+    if (!event || isWithdrawing || (!canCancelRequest && !canLeaveEvent)) return
+    setConfirmAction('withdraw')
+  }
+
+  async function confirmWithdrawApplication() {
     if (!event || isWithdrawing || (!canCancelRequest && !canLeaveEvent)) return
 
-    const confirmed = window.confirm(
-      canCancelRequest
-        ? 'Are you sure you want to cancel your request?'
-        : 'Are you sure you want to leave this event?',
-    )
-
-    if (!confirmed) return
     if (new Date(event.ends_at).getTime() <= Date.now()) {
+      setConfirmAction(null)
       setActionError('This event has already ended.')
       return
     }
@@ -308,9 +327,14 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
 
     try {
       await withdrawApplication(event.id)
-
+      setConfirmAction(null)
+      showToast({
+        message: canCancelRequest ? 'Join request cancelled.' : 'You left the event.',
+        variant: 'info',
+      })
       refreshEventData()
     } catch (err) {
+      setConfirmAction(null)
       setActionError(err instanceof Error ? err.message : 'Failed to withdraw your application.')
 
       if (err instanceof ApiError && err.statusCode === 409) {
@@ -365,6 +389,7 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
 
       const updatedFriends = await listFriends(undefined, eventId)
       setFriends(updatedFriends)
+      showToast({ message: 'Friend added!', variant: 'success' })
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to add friend.')
     } finally {
@@ -372,7 +397,13 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
     }
   }
 
-  async function handleApply() {
+  function handleApply() {
+    if (!event || !canApply || isApplying) return
+    setApplyError('')
+    setIsApplyTicketOpen(true)
+  }
+
+  async function handleConfirmTicketApply() {
     if (!event || !canApply || isApplying) return
 
     setIsApplying(true)
@@ -380,21 +411,20 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
 
     try {
       await applyToEvent(event.id)
-
-      refreshEventData()
+      showToast({ message: 'Join request sent!', variant: 'success' })
+      setRefreshKey((previous) => previous + 1)
     } catch (err) {
-      setApplyError(err instanceof Error ? err.message : 'Failed to send your application.')
-
       if (err instanceof ApiError && err.statusCode === 409) {
-        refreshEventData()
+        setRefreshKey((previous) => previous + 1)
       }
+      throw err
     } finally {
       setIsApplying(false)
     }
   }
 
   return (
-    <main className="mx-auto max-w-[1440px] px-2 pb-2 mt-2">
+    <main className="mt-2 w-full px-2 pb-2">
       <div
         className="relative isolate flex min-h-[98dvh] flex-col
   overflow-hidden rounded-4xl border border-[#e0d9ee]
@@ -413,18 +443,25 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
               <p className="text-sm text-[#777777]">Loading event details...</p>
             </div>
           ) : error ? (
-            <div className="flex flex-1 flex-col items-center justify-center gap-3">
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
               <AlertCircle size={36} className="text-[#C46B75]" />
 
               <h3 className="text-lg text-ac-text">Unable to load event details</h3>
 
               <p className="text-sm text-[#777777]">{error}</p>
+
+              {eventId && (
+                <Button onClick={refreshEventData} className="mt-2">
+                  Try again
+                </Button>
+              )}
             </div>
           ) : event ? (
             <>
               <EventDetailsHeader
                 isCreator={event.is_creator}
                 applicationStatus={event.my_application_status}
+                canEditEvent={canEditEvent}
                 canCancelEvent={canCancelEvent}
                 isCancellingEvent={isCancellingEvent}
                 isProcessingApplication={processingApplicationId !== null}
@@ -495,6 +532,44 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
           canInvite={canInviteFriends}
         />
       )}
+      <JoinEventTicketModal
+        event={isApplyTicketOpen && event ? event : null}
+        onClose={() => setIsApplyTicketOpen(false)}
+        onConfirmJoin={handleConfirmTicketApply}
+      />
+      <ConfirmModal
+        isOpen={confirmAction !== null}
+        title={
+          confirmAction === 'cancel-event'
+            ? 'Cancel this event?'
+            : canCancelRequest
+              ? 'Cancel join request?'
+              : 'Leave this event?'
+        }
+        message={
+          confirmAction === 'cancel-event'
+            ? 'Are you sure you want to cancel this event? This action cannot be undone.'
+            : canCancelRequest
+              ? 'Are you sure you want to cancel your request to join this event?'
+              : 'Are you sure you want to leave this event?'
+        }
+        confirmLabel={
+          confirmAction === 'cancel-event'
+            ? 'Cancel event'
+            : canCancelRequest
+              ? 'Cancel request'
+              : 'Leave event'
+        }
+        isLoading={isCancellingEvent || isWithdrawing}
+        onConfirm={() => {
+          if (confirmAction === 'cancel-event') {
+            void confirmCancelEvent()
+          } else if (confirmAction === 'withdraw') {
+            void confirmWithdrawApplication()
+          }
+        }}
+        onCancel={() => setConfirmAction(null)}
+      />
     </main>
   )
 }

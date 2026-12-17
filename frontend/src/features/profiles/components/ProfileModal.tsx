@@ -10,6 +10,9 @@ import ProfilePicture from './ProfilePicture'
 import TwoFactorSettings from './TwoFactorSettings'
 import type { ProfileAction } from './TwoFactorSettings'
 import PrivacySettings from './PrivacySettings'
+import Alert from '../../../shared/ui/Alert'
+import ConfirmModal from '../../../shared/ui/ConfirmModal'
+import { useToast } from '../../../shared/ui/useToast'
 
 type ProfileModalProps = {
   onClose: () => void
@@ -31,6 +34,8 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
   })
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false)
+  const { showToast } = useToast()
 
   const hasProfileChanges =
     !!user &&
@@ -38,10 +43,11 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
       draft.display_name !== user.display_name ||
       draft.bio !== (user.bio ?? ''))
 
-  const isGoogleAccount = user?.oauth_provider === 'google'
+  const isPasswordlessAccount =
+    user?.oauth_provider === 'google' || user?.oauth_provider === 'guest'
 
   const hasPasswordChanges =
-    !isGoogleAccount && (currentPassword.length > 0 || newPassword.length > 0)
+    !isPasswordlessAccount && (currentPassword.length > 0 || newPassword.length > 0)
   const isPasswordValid = currentPassword.length > 0 && newPassword.length >= 8
 
   useEffect(() => {
@@ -121,6 +127,7 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
       }
 
       setSaveSuccess('Changes saved successfully!')
+      showToast({ message: 'Profile changes saved.', variant: 'success' })
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to save changes'
 
@@ -164,6 +171,7 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
         })
 
         setSaveSuccess('Profile picture updated successfully!')
+        showToast({ message: 'Profile picture updated.', variant: 'success' })
       } else {
         await deleteAvatar()
 
@@ -173,12 +181,22 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
         })
 
         setSaveSuccess('Profile picture removed successfully!')
+        showToast({ message: 'Profile picture removed.', variant: 'info' })
       }
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : 'Failed to update profile picture.')
     } finally {
       setPending(null)
     }
+  }
+
+  function requestClose() {
+    if (pending) return
+    if (hasProfileChanges || hasPasswordChanges) {
+      setShowDiscardConfirm(true)
+      return
+    }
+    onClose()
   }
 
   return (
@@ -188,20 +206,20 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return
         event.preventDefault()
-        onClose()
+        requestClose()
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget && !pending) onClose()
+        if (event.target === event.currentTarget) requestClose()
       }}
       className="fixed inset-0 m-auto h-fit max-h-none w-[calc(100%-2rem)] max-w-[1248px] overflow-visible border-0 bg-transparent p-0 text-[#242424] backdrop:bg-[#21202c]/40 backdrop:backdrop-blur-[5px] xl:w-[calc(100%-8rem)]"
     >
       <button
         ref={closeButtonRef}
         type="button"
-        onClick={onClose}
+        onClick={requestClose}
         disabled={!!pending}
         aria-label="Close profile"
-        className="disabled:cursor-not-allowed disabled:opacity-50 absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full border-2 border-current text-[#59555f] hover:bg-[#dcd4ee] focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-current sm:top-[18px] sm:right-5 xl:top-1 xl:right-[calc(100%+21px)] xl:size-[42px] xl:border-4 xl:text-white xl:hover:bg-white/20"
+        className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full border-2 border-current text-[#59555f] transition-colors hover:bg-[#dcd4ee] focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-current sm:top-[18px] sm:right-5 xl:top-1 xl:right-[calc(100%+21px)] xl:size-[42px] xl:border-4 xl:text-white xl:hover:bg-white/20"
       >
         <X size={22} strokeWidth={3} aria-hidden="true" />
       </button>
@@ -216,7 +234,7 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
               type="button"
               onClick={handleLogout}
               disabled={!!pending}
-              className="cursor-pointer inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm text-[#4d4558] hover:bg-[#e0daf2] focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:opacity-60 sm:px-3"
+              className="cursor-pointer inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm text-[#4d4558] transition-colors hover:bg-[#e0daf2] focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:cursor-not-allowed disabled:opacity-60 sm:px-3"
             >
               <LogOut size={16} aria-hidden="true" />
               {pending === 'logout' ? 'Logging out...' : 'Logout'}
@@ -225,29 +243,29 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
               type="submit"
               form="profile-settings-form"
               disabled={!!pending || (!hasProfileChanges && !hasPasswordChanges)}
-              className="cursor-pointer min-h-[49px] rounded-xl bg-[#d8cfee] px-4 text-sm text-[#504a59] sm:px-6 sm:text-base xl:px-9 xl:text-xl"
+              className="cursor-pointer min-h-[49px] rounded-xl bg-[#d8cfee] px-4 text-sm text-[#504a59] transition-colors hover:bg-[#cbbde8] disabled:cursor-not-allowed disabled:opacity-50 sm:px-6 sm:text-base xl:px-9 xl:text-xl"
             >
               {pending === 'save' ? 'Saving...' : 'Save changes'}
             </button>
           </div>
         </header>
 
-        <div className="min-h-0 overflow-y-auto overscroll-contain px-5  py-6 sm:px-8 xl:pt-[25px] xl:pr-[29px] xl:pb-[34px] xl:pl-[34px]">
+        <div className="custom-scrollbar min-h-0 overflow-y-auto overscroll-contain px-5 py-6 sm:px-8 xl:pt-[25px] xl:pr-[29px] xl:pb-[34px] xl:pl-[34px]">
           {logoutError && (
-            <p role="alert" className="mb-4 text-sm text-red-700">
+            <Alert variant="error" className="mb-4">
               {logoutError}
-            </p>
+            </Alert>
           )}
           {saveError && (
-            <p role="alert" className="mb-4 text-sm text-red-700">
+            <Alert variant="error" className="mb-4">
               {saveError}
-            </p>
+            </Alert>
           )}
 
           {saveSuccess && (
-            <p role="status" className="mb-4 text-sm text-green-700">
+            <Alert variant="success" className="mb-4">
               {saveSuccess}
-            </p>
+            </Alert>
           )}
           {user && (
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1.74fr)_minmax(0,1fr)] xl:gap-[31px]">
@@ -287,15 +305,23 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
                       }))
                     }
                   />
-                  {user?.oauth_provider === 'google' ? (
-                    <div>
-                      <h3>Password settings</h3>
-                      <p>
-                        Your account uses Google Sign-In. You cannot change your Google password
-                        here.
+                  {user?.oauth_provider === 'google' || user?.oauth_provider === 'guest' ? (
+                    <section
+                      aria-labelledby="google-password-title"
+                      className="rounded-xl border border-[#dfd8f0] bg-[#edeaf9]/60 p-4"
+                    >
+                      <h3
+                        id="google-password-title"
+                        className="mb-1.5 text-lg font-medium text-[#242424]"
+                      >
+                        {user?.oauth_provider === 'guest' ? 'Guest session' : 'Password settings'}
+                      </h3>
+                      <p className="text-sm text-[#59555f]">
+                        {user?.oauth_provider === 'guest'
+                          ? 'You are exploring AfterClass with a temporary guest account. Log out anytime to create or sign in to a permanent account.'
+                          : 'Your account uses Google Sign-In. You cannot change your Google password here. To change your password, visit your Google Account settings.'}
                       </p>
-                      <p>To change your password, visit your Google Account settings.</p>
-                    </div>
+                    </section>
                   ) : (
                     <ChangePasswordForm
                       currentPassword={currentPassword}
@@ -321,6 +347,18 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
           )}
         </div>
       </div>
+      <ConfirmModal
+        isOpen={showDiscardConfirm}
+        title="Discard unsaved changes?"
+        message="You have unsaved changes in your profile. Are you sure you want to close without saving?"
+        confirmLabel="Discard changes"
+        cancelLabel="Keep editing"
+        onConfirm={() => {
+          setShowDiscardConfirm(false)
+          onClose()
+        }}
+        onCancel={() => setShowDiscardConfirm(false)}
+      />
     </dialog>
   )
 }

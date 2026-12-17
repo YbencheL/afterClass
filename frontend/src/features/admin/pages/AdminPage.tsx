@@ -8,6 +8,8 @@ import EditUserModal from '../components/EditUserModal'
 import { useAuth } from '../../auth/hooks/useAuth'
 import Button from '../../../shared/ui/Button'
 import Alert from '../../../shared/ui/Alert'
+import ConfirmModal from '../../../shared/ui/ConfirmModal'
+import { useToast } from '../../../shared/ui/useToast'
 
 export default function AdminPage() {
   const { user: currentUser, setUser } = useAuth()
@@ -20,6 +22,8 @@ export default function AdminPage() {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null)
   const [deletingUserId, setDeletingUserId] = useState<string | null>(null)
   const [deleteError, setDeleteError] = useState('')
+  const [userPendingDelete, setUserPendingDelete] = useState<AdminUser | null>(null)
+  const { showToast } = useToast()
 
   useEffect(() => {
     const controller = new AbortController()
@@ -66,9 +70,10 @@ export default function AdminPage() {
     }
 
     setEditingUser(null)
+    showToast({ message: `Updated ${updatedUser.display_name}.`, variant: 'success' })
   }
 
-  async function handleUserDelete(user: AdminUser) {
+  function requestUserDelete(user: AdminUser) {
     if (
       !currentUser ||
       user.role === 'admin' ||
@@ -77,12 +82,20 @@ export default function AdminPage() {
     ) {
       return
     }
+    setUserPendingDelete(user)
+  }
 
-    const confirmed = window.confirm(
-      `Are you sure you want to delete ${user.display_name}? This action cannot be undone.`,
-    )
-
-    if (!confirmed) return
+  async function confirmUserDelete() {
+    const user = userPendingDelete
+    if (
+      !user ||
+      !currentUser ||
+      user.role === 'admin' ||
+      user.id === currentUser.id ||
+      deletingUserId !== null
+    ) {
+      return
+    }
 
     setDeletingUserId(user.id)
     setDeleteError('')
@@ -91,15 +104,18 @@ export default function AdminPage() {
       await deleteAdminUser(user.id)
 
       setUsers((previousUsers) => previousUsers.filter((item) => item.id !== user.id))
+      setUserPendingDelete(null)
+      showToast({ message: `${user.display_name} was deleted.`, variant: 'info' })
     } catch (err) {
       setDeleteError(err instanceof Error ? err.message : 'Failed to delete user.')
+      setUserPendingDelete(null)
     } finally {
       setDeletingUserId(null)
     }
   }
 
   return (
-    <main className="mx-auto max-w-[1440px] px-2 pb-2 pt-28">
+    <main className="w-full px-2 pt-28 pb-2">
       <div className="rounded-3xl border border-[#E0D9EE] bg-ac-background p-4 sm:p-8">
         {/* Header */}
         <div className="mb-8 flex items-center gap-4">
@@ -157,7 +173,7 @@ export default function AdminPage() {
                 users={users}
                 onView={setSelectedUserId}
                 onEdit={setEditingUser}
-                onDelete={handleUserDelete}
+                onDelete={requestUserDelete}
                 deletingUserId={deletingUserId}
               />
             </>
@@ -180,6 +196,19 @@ export default function AdminPage() {
           onUpdated={handleUserUpdated}
         />
       )}
+      <ConfirmModal
+        isOpen={userPendingDelete !== null}
+        title="Delete user account?"
+        message={
+          userPendingDelete
+            ? `Are you sure you want to delete ${userPendingDelete.display_name}? This action cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete user"
+        isLoading={deletingUserId !== null}
+        onConfirm={() => void confirmUserDelete()}
+        onCancel={() => setUserPendingDelete(null)}
+      />
     </main>
   )
 }

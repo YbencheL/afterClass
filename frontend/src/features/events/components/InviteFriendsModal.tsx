@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Search, X, UserRound } from 'lucide-react'
 import { inviteFriend } from '../../friends/api/friends.api'
 import type { Friend } from '../../friends/types/friend.types'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
+import { useToast } from '../../../shared/ui/useToast'
 
 type InviteFriendsModalProps = {
   isOpen: boolean
@@ -29,6 +30,26 @@ export default function InviteFriendsModal({
   const [invitedFriendIds, setInvitedFriendIds] = useState<string[]>([])
   const [invitingFriendId, setInvitingFriendId] = useState<string | null>(null)
   const [error, setError] = useState('')
+  const { showToast } = useToast()
+
+  useEffect(() => {
+    if (!isOpen) return
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape' && invitingFriendId === null) {
+        onClose()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isOpen, invitingFriendId, onClose])
 
   const searchTerm = search.trim().toLowerCase()
 
@@ -56,6 +77,7 @@ export default function InviteFriendsModal({
       await inviteFriend(friendId, eventId)
 
       setInvitedFriendIds((previous) => [...previous, friendId])
+      showToast({ message: `Invitation sent to ${friend.display_name}.`, variant: 'success' })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to invite friend.')
     } finally {
@@ -131,7 +153,7 @@ export default function InviteFriendsModal({
         ) : filteredFriends.length === 0 ? (
           <p className="py-10 text-center text-[#777777]">No friends match your search.</p>
         ) : (
-          <div className="flex min-h-0 flex-col gap-3 overflow-y-auto">
+          <div className="custom-scrollbar flex min-h-0 flex-col gap-3 overflow-y-auto pr-1">
             {filteredFriends.map((friend) => {
               const isInvited = friend.already_invited || invitedFriendIds.includes(friend.id)
               return (

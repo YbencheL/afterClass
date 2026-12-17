@@ -4,7 +4,7 @@ import clock from '../utils/clock.js';
 import AppError from '../utils/AppError.js';
 import codes from '../utils/errorCodes.js';
 import { mapCreatedEvent , mapListEvent, mapEventDetail } from './eventMapper.js';
-import { cancelled as notifyCancelled} from './notifService.js';
+import { cancelled as notifyCancelled, edited as notifyEdited } from './notifService.js';
 
 
 export async function createEvent(userId, data) {
@@ -97,6 +97,128 @@ export async function createEvent(userId, data) {
     return mapCreatedEvent(event);
 }
 
+export async function updateEvent(eventId, userId, data) {
+    const startAt = new Date(data.starts_at);
+    const endAt = new Date(data.ends_at);
+
+    if (Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime()) || endAt <= startAt) {
+        throw new AppError('Invalid event dates', 400, codes.VALIDATION_ERROR);
+    }
+
+    const result = await runTransaction(async (tx) => {
+        await lockRow(tx, 'events', eventId);
+
+        const existing = await tx.event.findUnique({
+            where: { id: eventId },
+            include: {
+                applications: {
+                    where: { status: { in: ['pending', 'accepted'] } },
+                    select: { applicant_id: true, status: true },
+                },
+                room: { select: { id: true } },
+            },
+        });
+
+        if (!existing) {
+            throw new AppError('Event not found', 404, codes.NOT_FOUND);
+        }
+
+        if (existing.creator_id !== userId) {
+            throw new AppError('Only the creator can edit this event', 403, codes.NOT_CREATOR);
+        }
+
+        const now = clock();
+        if (existing.status !== 'open' || existing.starts_at <= now || existing.ends_at <= now) {
+            throw new AppError('Only open upcoming events can be edited', 409, codes.EVENT_NOT_OPEN);
+        }
+
+        if (startAt <= now) {
+            throw new AppError('Event must start in the future', 400, codes.VALIDATION_ERROR);
+        }
+
+        const acceptedCount = existing.applications.filter((a) => a.status === 'accepted').length;
+        const neededPeople = Number(data.needed_people);
+        if (neededPeople < Math.max(1, acceptedCount)) {
+            throw new AppError(
+                `Capacity cannot be lower than already accepted participants (${acceptedCount})`,
+                409,
+                codes.VALIDATION_ERROR,
+            );
+        }
+
+        const overlappingApplication = await tx.application.findFirst({
+            where: {
+                applicant_id: userId,
+                status: { in: ['pending', 'accepted'] },
+                event: {
+                    is: {
+                        id: { not: eventId },
+                        status: { in: ['open', 'locked'] },
+                        starts_at: { lt: endAt },
+                        ends_at: { gt: startAt },
+                    },
+                },
+            },
+            select: { id: true },
+        });
+
+        if (overlappingApplication) {
+            throw new AppError('Event overlaps an existing application', 409, codes.OVERLAP_EXISTS);
+        }
+
+        const nextStatus = neededPeople === acceptedCount ? 'locked' : 'open';
+
+        const updated = await tx.event.update({
+            where: { id: eventId },
+            data: {
+                title: data.title,
+                category: data.category,
+                place: data.place,
+                needed_people: neededPeople,
+                description: data.description ?? '',
+                starts_at: startAt,
+                ends_at: endAt,
+                status: nextStatus,
+            },
+            include: {
+                creator: {
+                    select: {
+                        id: true,
+                        username: true,
+                        display_name: true,
+                        avatar_url: true,
+                        bio: true,
+                        created_at: true,
+                    },
+                },
+                room: { select: { id: true } },
+                _count: {
+                    select: {
+                        applications: { where: { status: 'accepted' } },
+                    },
+                },
+                ratings: { select: { score: true } },
+            },
+        });
+
+        const notifications = [];
+        for (const app of existing.applications) {
+            const notification = await notifyEdited(tx, eventId, app.applicant_id);
+            notifications.push({
+                user_id: app.applicant_id,
+                notification,
+            });
+        }
+
+        return {
+            event: mapListEvent(updated),
+            notifications,
+        };
+    });
+
+    return result;
+}
+
 export async function getEvents(page = 1, limit = 10, filters = {}) {
     const skip = (page - 1) * limit;
 
@@ -149,6 +271,25 @@ export async function getEvents(page = 1, limit = 10, filters = {}) {
             room: {
                 select: {
                     id:true
+                }
+            },
+            applications: {
+                where: {
+                    status: 'accepted'
+                },
+                take: 2,
+                orderBy: {
+                    created_at: 'asc'
+                },
+                select: {
+                    applicant: {
+                        select: {
+                            id: true,
+                            username: true,
+                            display_name: true,
+                            avatar_url: true
+                        }
+                    }
                 }
             },
             _count: {

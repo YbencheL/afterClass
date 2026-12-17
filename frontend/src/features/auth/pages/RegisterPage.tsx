@@ -1,14 +1,19 @@
 import type { FormEvent } from 'react'
 import { useState } from 'react'
+import { ArrowRight, Eye, EyeOff, UserRound } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
-import { registerUser, getCurrentUser } from '../api/auth.api'
+import { getCurrentUser, loginAsGuest, registerUser } from '../api/auth.api'
 import { useAuth } from '../hooks/useAuth'
 import registerImage from '../../../assets/landing/createEvent.jpg'
 import googleIcon from '../../../assets/landing/googleIcon.svg'
+import Alert from '../../../shared/ui/Alert'
+import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 
 export default function RegisterPage() {
   const [loading, setLoading] = useState(false)
+  const [guestLoading, setGuestLoading] = useState(false)
   const [error, setError] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const navigate = useNavigate()
   const { setUser } = useAuth()
 
@@ -55,106 +60,203 @@ export default function RegisterPage() {
     }
   }
 
+  async function handleGuestLogin() {
+    if (loading || guestLoading) return
+
+    setGuestLoading(true)
+    setError('')
+
+    try {
+      const guestUser = await loginAsGuest()
+      setUser(guestUser)
+      navigate('/explore', { replace: true })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to continue as guest')
+    } finally {
+      setGuestLoading(false)
+    }
+  }
+
   return (
-    <div className="p-2 relative overflow-hidden h-svh ">
-      <div className="relative h-full rounded-4xl border border-[#e0d9ee] bg-ac-background p-2 pt-22 md:pt-10 flex items-end md:items-center">
-        <div className="hero-rings" aria-hidden="true"/>
+    <div className="relative flex min-h-dvh w-full flex-col p-2">
+      <div className="relative isolate flex flex-1 items-center overflow-hidden rounded-4xl border border-[#e0d9ee] bg-[radial-gradient(ellipse_at_10%_15%,#f7f2e7,transparent_50%),radial-gradient(ellipse_at_90%_85%,#dbd7fa,transparent_55%),linear-gradient(135deg,#f6f4fa,#ece9f9)] px-3 pt-24 pb-8 sm:px-6">
+        <div className="hero-rings" aria-hidden="true" />
 
-        <main className="w-full h-full md:h-162 max-w-6xl bg-[#FBFAFE] flex rounded-3xl justify-center p-2 mx-auto
-        md:flex md:flex-row md:justify-center md:gap-4 md:w-fit
-        relative before:absolute before:w-[95%] before:h-1 before:bg-[#FBFAFE] before:-top-3 before:rounded before:left-1/2 before:-translate-x-1/2
-        after:hidden md:after:block after:absolute after:w-[95%] after:h-1 after:bg-[#FBFAFE] after:-bottom-3 after:rounded after:left-1/2 after:-translate-x-1/2">
-          <img src={registerImage} alt="registrationImage" className="img hidden md:block object-cover w-1/2 h-full rounded-2xl " />
-          <div className="content w-full max-w-150 p-6 md:px-12 md:w-1/2">
-            <h1 className="text-2xl mb-1 tracking-tighter text-center">Create your account</h1>
-            <p className="mb-4 text-center text-[15px] text-ac-muted">Please fill the following fields</p>
+        <main
+          className="relative mx-auto flex w-full max-w-[1020px] flex-col items-stretch rounded-3xl bg-[#FBFAFE] p-3.5 shadow-[0_18px_50px_rgba(88,65,137,0.10)] sm:p-5 md:h-[660px] md:flex-row md:gap-6
+          before:pointer-events-none before:absolute before:-top-3 before:left-1/2 before:h-1 before:w-[95%] before:-translate-x-1/2 before:rounded before:bg-[#FBFAFE]/90
+          after:pointer-events-none after:hidden after:absolute after:-bottom-3 after:left-1/2 after:h-1 after:w-[95%] after:-translate-x-1/2 after:rounded after:bg-[#FBFAFE]/90 md:after:block"
+        >
+          <div className="hidden w-full shrink-0 md:block md:h-full md:w-[54%]">
+            <img
+              src={registerImage}
+              alt="Students hanging out outdoors on campus"
+              className="h-full w-full rounded-2xl object-cover"
+            />
+          </div>
+          <div className="custom-scrollbar flex w-full flex-col items-center justify-center px-2 py-4 sm:px-6 md:h-full md:w-[46%] md:overflow-y-auto">
+            <div className="w-full max-w-[340px]">
+              <h1 className="mb-1 text-center text-2xl tracking-tight text-[#242329] sm:text-3xl">
+                Create your account
+              </h1>
+              <p className="mb-4 text-center text-sm text-ac-muted">
+                Please fill the following fields
+              </p>
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <div className="">
+              <form onSubmit={handleSubmit} className="flex flex-col gap-2.5">
+                <div>
+                  <label
+                    htmlFor="register-username"
+                    className="mb-1 block text-xs font-medium text-[#444]"
+                  >
+                    Username
+                  </label>
+                  <input
+                    id="register-username"
+                    type="text"
+                    name="username"
+                    placeholder="Enter your username"
+                    autoComplete="username"
+                    maxLength={30}
+                    required
+                    className="w-full rounded-xl border border-[#E5E1ED] bg-white px-3.5 py-2.5 text-sm placeholder:text-[#A4A1AC] transition-colors focus:border-[#908AE0] focus:outline-none"
+                  />
+                </div>
 
-                <p className="pb-0.5 ml-1 text-gray-700">Username</p>
-                <input
-                  type="text"
-                  name="username"
-                  placeholder="Enter your username"
-                  autoComplete="username"
-                  required
-                  className="w-full rounded-xl border border-gray-300 p-2 pl-3 text-sm focus:border-gray-500 focus:outline-none"
-                />
-              </div>
+                <div>
+                  <label
+                    htmlFor="register-display-name"
+                    className="mb-1 block text-xs font-medium text-[#444]"
+                  >
+                    Display name
+                  </label>
+                  <input
+                    id="register-display-name"
+                    type="text"
+                    name="display_name"
+                    placeholder="Enter your display name"
+                    autoComplete="nickname"
+                    maxLength={100}
+                    required
+                    className="w-full rounded-xl border border-[#E5E1ED] bg-white px-3.5 py-2.5 text-sm placeholder:text-[#A4A1AC] transition-colors focus:border-[#908AE0] focus:outline-none"
+                  />
+                </div>
 
-              <div className="">
+                <div>
+                  <label
+                    htmlFor="register-email"
+                    className="mb-1 block text-xs font-medium text-[#444]"
+                  >
+                    Email
+                  </label>
+                  <input
+                    id="register-email"
+                    type="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    autoComplete="email"
+                    required
+                    className="w-full rounded-xl border border-[#E5E1ED] bg-white px-3.5 py-2.5 text-sm placeholder:text-[#A4A1AC] transition-colors focus:border-[#908AE0] focus:outline-none"
+                  />
+                </div>
 
-                <p className="pb-0.5 ml-1 text-gray-700">Display name</p>
-                <input
-                  type="text"
-                  name="display_name"
-                  placeholder="Enter your display name"
-                  autoComplete="nickname"
-                  required
-                  className="w-full rounded-xl border border-gray-300 p-2 pl-3 text-sm focus:border-gray-500 focus:outline-none"
-                />
-              </div>
-              <div className="">
+                <div>
+                  <label
+                    htmlFor="register-password"
+                    className="mb-1 block text-xs font-medium text-[#444]"
+                  >
+                    Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="register-password"
+                      type={showPassword ? 'text' : 'password'}
+                      name="password"
+                      placeholder="Enter your password"
+                      autoComplete="new-password"
+                      minLength={8}
+                      maxLength={128}
+                      required
+                      className="w-full rounded-xl border border-[#E5E1ED] bg-white px-3.5 py-2.5 pr-11 text-sm placeholder:text-[#A4A1AC] transition-colors focus:border-[#908AE0] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-gray-400 transition-colors hover:text-gray-700"
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+                </div>
 
-                <p className="pb-0.5 ml-1 text-gray-700">Email</p>
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="Enter your email"
-                  autoComplete="email"
-                  required
-                  className="w-full rounded-xl border border-gray-300 p-2 pl-3 text-sm focus:border-gray-500 focus:outline-none"
-                />
-              </div>
-              <div className="">
+                <button
+                  type="submit"
+                  disabled={loading || guestLoading}
+                  className="mt-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#908AE0] py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#7b74d6] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {loading && <LoadingSpinner size={18} />}
+                  {loading ? 'Registering...' : 'Register'}
+                </button>
+              </form>
 
-                <p className="pb-0.5 ml-1 text-gray-700">Password</p>
-                <input
-                  type="password"
-                  name="password"
-                  placeholder="Enter your password"
-                  autoComplete="new-password"
-                  required
-                  className="w-full rounded-xl border border-gray-300 p-2 pl-3 text-sm focus:border-gray-500 focus:outline-none"
-                />
-              </div>
+              <a
+                href={`${import.meta.env.VITE_API_BASE_URL}/auth/google`}
+                className="mt-3 flex items-center justify-center gap-2.5 rounded-xl border border-[#E5E1ED] bg-white px-4 py-2.5 text-center text-sm font-medium text-[#333333] transition-colors hover:bg-[#F5F2FC]"
+              >
+                <img src={googleIcon} alt="" className="h-5 w-5" />
+                Register with Google
+              </a>
 
               <button
-                type="submit"
-                disabled={loading}
-                className="mt-4 rounded-xl bg-[#908AE0] p-2 text-white disabled:opacity-50 cursor-pointer"
+                type="button"
+                onClick={() => void handleGuestLogin()}
+                disabled={loading || guestLoading}
+                className="mt-2.5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#dfd8f0] bg-[#f8f6fd] px-4 py-2.5 text-sm font-medium text-[#584189] transition-colors hover:bg-[#efeaf9] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {loading ? 'Registering...' : 'Register'}
+                {guestLoading ? <LoadingSpinner size={16} /> : <UserRound size={16} aria-hidden="true" />}
+                {guestLoading ? 'Entering as guest...' : 'Continue as Guest'}
               </button>
-            </form>
 
-            <a
-              href={`${import.meta.env.VITE_API_BASE_URL}/auth/google`}
-              className="mt-4 rounded-xl border border-gray-300 px-4 py-2.5 text-center font-medium hover:bg-purple-50 flex justify-center gap-3"
-            >
-              <img src={googleIcon} alt="GoogleIcon" className="w-6 h-6" />
-              Continue with Google
-            </a>
+              {error && (
+                <Alert variant="error" className="mt-4 w-full">
+                  {error}
+                </Alert>
+              )}
 
-            {error && (
-              <p role="alert" className="mt-4 text-red-600">
-                {error}
-              </p>
-            )}
-
-            <Link to="/login" className="mt-2 block text-['#908AE0'] text-sm text-center underline">
-              Already have an account? Login
-            </Link>
-            <div className="links mt-6 flex gap-4 justify-center">
-              <Link to="/privacy-policy" className="text-sm underline">Privacy-policy</Link>
-              <Link to="/terms-of-service" className="text-sm underline">Terms-of-service</Link>
+              <Link
+                to="/login"
+                className="group mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#e7e2f4] bg-[#f4f1fc] px-4 py-2.5 text-xs text-[#59555f] transition-all hover:border-[#cfc3ec] hover:bg-[#ebe4fa]"
+              >
+                <span>Already have an account?</span>
+                <span className="font-semibold text-[#6e67c5] transition-colors group-hover:text-[#584189]">
+                  Login
+                </span>
+                <ArrowRight
+                  size={14}
+                  aria-hidden="true"
+                  className="text-[#6e67c5] transition-transform group-hover:translate-x-0.5"
+                />
+              </Link>
+              <div className="links mt-3 flex justify-center gap-4 text-ac-muted">
+                <Link
+                  to="/privacy-policy"
+                  className="text-xs underline transition-colors hover:text-ac-text"
+                >
+                  Privacy Policy
+                </Link>
+                <Link
+                  to="/terms-of-service"
+                  className="text-xs underline transition-colors hover:text-ac-text"
+                >
+                  Terms of Service
+                </Link>
+              </div>
             </div>
           </div>
         </main>
       </div>
     </div>
   )
-
 }
 

@@ -57,7 +57,15 @@ export function attachWebSocketGateway(server) {
 
         //Browsers send an origin header
         //reject connections from other origins
-        if (!process.env.FRONTEND_URL || req.headers.origin !== process.env.FRONTEND_URL) {
+        let expectedOrigin = process.env.FRONTEND_URL;
+        if (expectedOrigin) {
+            try {
+                expectedOrigin = new URL(expectedOrigin).origin;
+            } catch {
+                // Keep raw value if not a full URL.
+            }
+        }
+        if (!expectedOrigin || req.headers.origin !== expectedOrigin) {
             rejectUpgrade(socket, 403, 'Forbidden');
             return;
         }
