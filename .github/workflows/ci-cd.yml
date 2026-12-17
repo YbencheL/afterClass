@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -53,14 +54,11 @@ jobs:
           make cert
           docker compose --env-file .env.example -f infra/docker-compose.yml build
 
-  deploy-pages:
-    name: Deploy Frontend to GitHub Pages
+  build-pages:
+    name: Build Frontend for GitHub Pages
     needs: ci
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout repository
@@ -90,6 +88,15 @@ jobs:
         with:
           path: frontend/dist
 
+  deploy-pages:
+    name: Deploy Frontend to GitHub Pages
+    needs: build-pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
