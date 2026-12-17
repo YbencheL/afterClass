@@ -77,6 +77,7 @@ jobs:
         env:
           # Set VITE_API_BASE_URL in GitHub Repository Variables if pointing to a hosted backend
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || '/api' }}
+          VITE_HASH_ROUTER: 'true'
         run: |
           npm ci
           npx tsc -b

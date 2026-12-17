@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, HashRouter, Route, Routes } from 'react-router'
 import MainLayout from '../shared/layouts/MainLayout'
 import ExplorePage from '../features/events/pages/ExplorePage'
 import CampusMapPage from '../features/events/pages/CampusMapPage'
@@ -21,10 +21,11 @@ import AdminRoute from '../features/auth/components/AdminRoute'
 import AdminPage from '../features/admin/pages/AdminPage'
 import NotFoundPage from '../shared/pages/NotFoundPage'
 
+const useHashRouter = import.meta.env.VITE_HASH_ROUTER === 'true'
+
 export default function AppRouter() {
-  return (
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <Routes>
+  const routes = (
+    <Routes>
         <Route element={<MainLayout />}>
           {/* Public pages */}
 
@@ -63,6 +64,11 @@ export default function AppRouter() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
-    </BrowserRouter>
   )
+
+  if (useHashRouter) {
+    return <HashRouter>{routes}</HashRouter>
+  }
+
+  return <BrowserRouter basename={import.meta.env.BASE_URL}>{routes}</BrowserRouter>
 }
