@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { UserRound } from 'lucide-react'
 import { resolveImageUrl } from '../utils/resolveImageUrl'
 
@@ -32,6 +33,10 @@ export default function Avatar({
   fallback = 'icon',
   className = '',
 }: AvatarProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const resolvedSrc = resolveImageUrl(src)
+  const showImage = Boolean(resolvedSrc && failedSrc !== resolvedSrc)
+
   const initials = name
     .trim()
     .split(/\s+/)
@@ -46,8 +51,13 @@ export default function Avatar({
         overflow-hidden rounded-full bg-ac-background
         text-[#81719F] ${sizes[size]} ${className}`}
     >
-      {src ? (
-        <img src={resolveImageUrl(src)} alt={name} className="size-full object-cover" />
+      {showImage ? (
+        <img
+          src={resolvedSrc}
+          alt={name}
+          onError={() => setFailedSrc(resolvedSrc ?? null)}
+          className="size-full object-cover"
+        />
       ) : fallback === 'initials' && initials ? (
         <span className="font-medium" aria-hidden="true">
           {initials}

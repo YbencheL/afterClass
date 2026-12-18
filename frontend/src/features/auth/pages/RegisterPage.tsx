@@ -6,9 +6,10 @@ import { getCurrentUser, loginAsGuest, registerUser } from '../api/auth.api'
 import { useAuth } from '../hooks/useAuth'
 import registerImage from '../../../assets/landing/createEvent.jpg'
 import googleIcon from '../../../assets/landing/googleIcon.svg'
-import { API_BASE_URL, getBackendConnectionWarning } from '../../../shared/api/apiConfig'
+import { API_BASE_URL } from '../../../shared/api/apiConfig'
 import Alert from '../../../shared/ui/Alert'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
+import BackendStatusNotice from '../components/BackendStatusNotice'
 
 export default function RegisterPage() {
   const [loading, setLoading] = useState(false)
@@ -225,11 +226,7 @@ export default function RegisterPage() {
                 </Alert>
               )}
 
-              {!error && status === 'error' && (
-                <Alert variant="warning" className="mt-4 w-full">
-                  {getBackendConnectionWarning()}
-                </Alert>
-              )}
+              <BackendStatusNotice status={status} hasError={Boolean(error)} />
 
               <Link
                 to="/login"

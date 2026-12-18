@@ -11,9 +11,12 @@ type LandingNavbarProps = {
 
 export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
   const [isOpen, setIsOpen] = useState(false)
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null)
   const { user, status } = useAuth()
   const { pathname, hash } = useLocation()
   const isAuthenticated = status === 'authenticated' && !!user
+  const resolvedAvatarUrl = resolveImageUrl(user?.avatar_url)
+  const showAvatar = Boolean(resolvedAvatarUrl && failedAvatarUrl !== resolvedAvatarUrl)
 
   const isHome = pathname === '/' && (!hash || hash === '#home')
   const isFeatures = pathname === '/' && hash === '#features'
@@ -53,7 +56,7 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
           className={`${isOpen ? 'flex' : 'hidden'} order-last w-full flex-col gap-4 pb-3 xl:contents`}
         >
           <div className="flex flex-col gap-2 xl:absolute xl:left-1/2 xl:-translate-x-1/2 xl:flex-row xl:gap-5">
-            {status === 'loading' ? null : isAuthenticated ? (
+            {isAuthenticated ? (
               <>
                 <Link
                   to="/explore"
@@ -127,7 +130,7 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
           </div>
 
           {/* Register and Login - guests only */}
-          {status !== 'loading' && !isAuthenticated && (
+          {!isAuthenticated && (
             <div className="flex items-center justify-center gap-1 text-sm">
               <Link
                 to="/register"
@@ -192,10 +195,11 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
                 place-items-center overflow-hidden rounded-full
                 border-4 border-[#e9e3f8] bg-[#dcd4f0] transition-colors hover:border-[#cfc2f0]"
             >
-              {user.avatar_url ? (
+              {showAvatar ? (
                 <img
-                  src={resolveImageUrl(user.avatar_url)}
+                  src={resolvedAvatarUrl}
                   alt=""
+                  onError={() => setFailedAvatarUrl(resolvedAvatarUrl ?? null)}
                   className="size-full object-cover"
                 />
               ) : (

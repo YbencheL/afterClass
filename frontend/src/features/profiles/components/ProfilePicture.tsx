@@ -1,6 +1,6 @@
 import { Upload } from 'lucide-react'
 import type { LoginResponse } from '../../auth/types/auth.types'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import type { ProfileAction } from './TwoFactorSettings'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
@@ -15,8 +15,11 @@ export default function ProfilePicture({
   onAvatarChange: (file: File | null) => Promise<void>
 }) {
   const imageInputRef = useRef<HTMLInputElement>(null)
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null)
   const name = user.display_name || user.username
   const isUploading = pending === 'avatar-upload'
+  const resolvedAvatarUrl = resolveImageUrl(user.avatar_url)
+  const showAvatar = Boolean(resolvedAvatarUrl && failedAvatarUrl !== resolvedAvatarUrl)
 
   return (
     <section
@@ -24,10 +27,11 @@ export default function ProfilePicture({
       className="flex flex-wrap items-center gap-x-6 gap-y-4 border-b border-[#d0d0d0] pb-5"
     >
       <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-[#ece9f8] bg-[#e0daf2] text-4xl text-[#59555f] sm:size-36 xl:size-[158px] relative">
-        {user.avatar_url ? (
+        {showAvatar ? (
           <img
-            src={resolveImageUrl(user.avatar_url)}
+            src={resolvedAvatarUrl}
             alt={name}
+            onError={() => setFailedAvatarUrl(resolvedAvatarUrl ?? null)}
             className="size-full object-cover"
           />
         ) : (

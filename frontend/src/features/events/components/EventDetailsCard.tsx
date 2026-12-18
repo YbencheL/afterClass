@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { CalendarDays, Camera, MapPin, Users, UserRound } from 'lucide-react'
 import { Link } from 'react-router'
 import { categoryImages } from '../utils/categoryImages'
@@ -81,6 +82,18 @@ export default function EventDetailsCard({
     withdrawn: 'bg-[#DBE2FC] border-[#B7C5FA] text-[#43558C]',
   }
 
+  const [failedCoverSrc, setFailedCoverSrc] = useState<string | null>(null)
+  const [failedAvatarSrc, setFailedAvatarSrc] = useState<string | null>(null)
+
+  const resolvedCoverSrc = resolveImageUrl(event.cover_image_url)
+  const fallbackCoverSrc = categoryImages[event.category] || categoryImages.other
+  const coverSrc =
+    resolvedCoverSrc && failedCoverSrc !== resolvedCoverSrc ? resolvedCoverSrc : fallbackCoverSrc
+  const resolvedCreatorAvatar = resolveImageUrl(event.creator.avatar_url)
+  const showCreatorAvatar = Boolean(
+    resolvedCreatorAvatar && failedAvatarSrc !== resolvedCreatorAvatar,
+  )
+
   return (
     <div
       className="custom-scrollbar flex min-w-0 flex-col gap-3 rounded-2xl
@@ -88,11 +101,12 @@ export default function EventDetailsCard({
     >
       <div className="relative shrink-0 overflow-hidden rounded-2xl">
         <img
-          src={
-            resolveImageUrl(event.cover_image_url) ||
-            categoryImages[event.category] ||
-            categoryImages.other
-          }
+          src={coverSrc}
+          onError={() => {
+            if (resolvedCoverSrc && failedCoverSrc !== resolvedCoverSrc) {
+              setFailedCoverSrc(resolvedCoverSrc)
+            }
+          }}
           alt={event.title}
           className="aspect-video w-full object-cover rounded-2xl"
         />
@@ -135,10 +149,11 @@ export default function EventDetailsCard({
       </h2>
       <div className="flex flex-wrap items-center justify-between gap-3 px-2 text-[#585858]">
         <div className="flex items-center gap-3">
-          {event.creator.avatar_url ? (
+          {showCreatorAvatar ? (
             <img
-              src={resolveImageUrl(event.creator.avatar_url)}
+              src={resolvedCreatorAvatar}
               alt={event.creator.display_name}
+              onError={() => setFailedAvatarSrc(resolvedCreatorAvatar ?? null)}
               className="size-12 shrink-0 sm:size-16 rounded-full object-cover"
             />
           ) : (

@@ -6,9 +6,10 @@ import { loginAsGuest, loginUser } from '../api/auth.api'
 import { useAuth } from '../hooks/useAuth'
 import loginImage from '../../../assets/landing/createEvent.jpg'
 import googleIcon from '../../../assets/landing/googleIcon.svg'
-import { API_BASE_URL, getBackendConnectionWarning } from '../../../shared/api/apiConfig'
+import { API_BASE_URL } from '../../../shared/api/apiConfig'
 import Alert from '../../../shared/ui/Alert'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
+import BackendStatusNotice from '../components/BackendStatusNotice'
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false)
@@ -190,11 +191,7 @@ export default function LoginPage() {
                 </Alert>
               )}
 
-              {!error && !googleLoginFailed && status === 'error' && (
-                <Alert variant="warning" className="mt-4 w-full">
-                  {getBackendConnectionWarning()}
-                </Alert>
-              )}
+              <BackendStatusNotice status={status} hasError={Boolean(error || googleLoginFailed)} />
 
               <Link
                 to="/register"
