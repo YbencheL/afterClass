@@ -1,18 +1,16 @@
 import { Navigate, Outlet } from 'react-router'
+import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 import { useAuth } from '../hooks/useAuth'
 
 export default function GuestOnlyRoute() {
   const { status } = useAuth()
 
   if (status === 'loading') {
-    return <p className="p-6">Checking authentication...</p>
-  }
-
-  if (status === 'error') {
     return (
-      <p role="alert" className="p-6">
-        Unable to verify your session. Please refresh the page.
-      </p>
+      <div className="flex min-h-dvh items-center justify-center gap-3 px-6 pt-24 text-sm text-ac-muted">
+        <LoadingSpinner size={18} />
+        <span>Checking authentication...</span>
+      </div>
     )
   }
 

@@ -6,7 +6,15 @@ import type {
   LoginResult,
 } from '../types/auth.types'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+import { API_BASE_URL } from '../../../shared/api/apiConfig'
+
+async function parseJsonSafe<T>(response: Response): Promise<T | null> {
+  try {
+    return (await response.json()) as T
+  } catch {
+    return null
+  }
+}
 
 export async function registerUser(data: RegisterRequest): Promise<RegisterResponse> {
   const response = await fetch(`${API_BASE_URL}/auth/register`, {
@@ -18,13 +26,13 @@ export async function registerUser(data: RegisterRequest): Promise<RegisterRespo
     body: JSON.stringify(data),
   })
 
-  const result = await response.json()
+  const result = await parseJsonSafe<RegisterResponse & { message?: string }>(response)
 
-  if (!response.ok) {
-    throw new Error(result.message || 'Registration failed')
+  if (!response.ok || !result) {
+    throw new Error(result?.message || 'Registration failed. Backend API may be unavailable.')
   }
 
-  return result as RegisterResponse
+  return result
 }
 
 export async function loginUser(data: LoginRequest): Promise<LoginResult> {
@@ -37,13 +45,13 @@ export async function loginUser(data: LoginRequest): Promise<LoginResult> {
     body: JSON.stringify(data),
   })
 
-  const result = await response.json()
+  const result = await parseJsonSafe<LoginResult & { message?: string }>(response)
 
-  if (!response.ok) {
-    throw new Error(result.message || 'Login failed')
+  if (!response.ok || !result) {
+    throw new Error(result?.message || 'Login failed. Backend API may be unavailable.')
   }
 
-  return result as LoginResult
+  return result
 }
 
 export async function loginAsGuest(): Promise<LoginResponse> {
@@ -88,7 +96,11 @@ export async function getCurrentUser(): Promise<LoginResponse | null> {
     throw new Error('Failed to get current user')
   }
 
-  const result: { status: string; user: LoginResponse | null } = await response.json()
+  const result = await parseJsonSafe<{ status: string; user: LoginResponse | null }>(response)
+
+  if (!result) {
+    throw new Error('Failed to get current user')
+  }
 
   return result.user
 }
@@ -141,11 +153,11 @@ export async function verifyTwoFactor(pendingToken: string, code: string): Promi
     body: JSON.stringify({ pendingToken, code }),
   })
 
-  const result = await response.json()
+  const result = await parseJsonSafe<LoginResponse & { message?: string }>(response)
 
-  if (!response.ok) {
-    throw new Error(result.message || '2FA verification failed')
+  if (!response.ok || !result) {
+    throw new Error(result?.message || '2FA verification failed')
   }
 
-  return result as LoginResponse
+  return result
 }

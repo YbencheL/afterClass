@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { WebSocketContext } from './WebSocketContext'
 import type { WebSocketMessage } from './websocket.types'
 import { useAuth } from '../../features/auth/hooks/useAuth'
+import { API_BASE_URL } from '../api/apiConfig'
 
 export function WebSocketProvider({ children }: { children: ReactNode }) {
   const { user, status } = useAuth()
@@ -43,7 +44,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     let shouldReconnect = true
 
     function connect() {
-      const apiUrl = new URL(import.meta.env.VITE_API_BASE_URL, window.location.origin)
+      const apiUrl = new URL(API_BASE_URL, window.location.origin)
 
       const wsUrl = new URL('/ws', apiUrl)
 

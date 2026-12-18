@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../shared/api/apiConfig'
 import { apiFetch } from '../../../shared/api/apiFetch'
 
 type TwoFactorSetupResponse = {
@@ -35,7 +36,7 @@ export async function confirmTwoFactorSetup(code: string): Promise<void> {
 }
 
 export async function disableTwoFactor(code: string): Promise<void> {
-  const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/users/2fa/disable`, {
+  const response = await fetch(`${API_BASE_URL}/users/2fa/disable`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -44,9 +45,9 @@ export async function disableTwoFactor(code: string): Promise<void> {
     body: JSON.stringify({ code }),
   })
 
-  const result = await response.json()
+  const result = (await response.json().catch(() => null)) as { message?: string } | null
 
   if (!response.ok) {
-    throw new Error(result.message || 'Failed to disable 2FA')
+    throw new Error(result?.message || 'Failed to disable 2FA')
   }
 }

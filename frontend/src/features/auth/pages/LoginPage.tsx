@@ -6,6 +6,7 @@ import { loginAsGuest, loginUser } from '../api/auth.api'
 import { useAuth } from '../hooks/useAuth'
 import loginImage from '../../../assets/landing/createEvent.jpg'
 import googleIcon from '../../../assets/landing/googleIcon.svg'
+import { API_BASE_URL, getBackendConnectionWarning } from '../../../shared/api/apiConfig'
 import Alert from '../../../shared/ui/Alert'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 
@@ -14,7 +15,7 @@ export default function LoginPage() {
   const [guestLoading, setGuestLoading] = useState(false)
   const [error, setError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const { setUser } = useAuth()
+  const { status, setUser } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -165,7 +166,7 @@ export default function LoginPage() {
               </form>
 
               <a
-                href={`${import.meta.env.VITE_API_BASE_URL}/auth/google`}
+                href={`${API_BASE_URL}/auth/google`}
                 className="mt-3 flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#E5E1ED] bg-white px-4 py-2.5 text-center text-sm font-medium text-[#333333] transition-colors hover:bg-[#F5F2FC]"
               >
                 <img src={googleIcon} alt="" className="h-5 w-5" />
@@ -186,6 +187,12 @@ export default function LoginPage() {
                 <Alert variant="error" className="mt-4 w-full">
                   {error ||
                     'Google authentication failed. Please try again or use email and password.'}
+                </Alert>
+              )}
+
+              {!error && !googleLoginFailed && status === 'error' && (
+                <Alert variant="warning" className="mt-4 w-full">
+                  {getBackendConnectionWarning()}
                 </Alert>
               )}
 

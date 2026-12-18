@@ -1,6 +1,5 @@
 import { refreshSession } from '../../features/auth/api/auth.api'
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+import { API_BASE_URL } from './apiConfig'
 
 export async function apiFetch(
   path: string,

@@ -6,6 +6,7 @@ import { getCurrentUser, loginAsGuest, registerUser } from '../api/auth.api'
 import { useAuth } from '../hooks/useAuth'
 import registerImage from '../../../assets/landing/createEvent.jpg'
 import googleIcon from '../../../assets/landing/googleIcon.svg'
+import { API_BASE_URL, getBackendConnectionWarning } from '../../../shared/api/apiConfig'
 import Alert from '../../../shared/ui/Alert'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 
@@ -15,7 +16,7 @@ export default function RegisterPage() {
   const [error, setError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const navigate = useNavigate()
-  const { setUser } = useAuth()
+  const { status, setUser } = useAuth()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -201,7 +202,7 @@ export default function RegisterPage() {
               </form>
 
               <a
-                href={`${import.meta.env.VITE_API_BASE_URL}/auth/google`}
+                href={`${API_BASE_URL}/auth/google`}
                 className="mt-3 flex items-center justify-center gap-2.5 rounded-xl border border-[#E5E1ED] bg-white px-4 py-2.5 text-center text-sm font-medium text-[#333333] transition-colors hover:bg-[#F5F2FC]"
               >
                 <img src={googleIcon} alt="" className="h-5 w-5" />
@@ -221,6 +222,12 @@ export default function RegisterPage() {
               {error && (
                 <Alert variant="error" className="mt-4 w-full">
                   {error}
+                </Alert>
+              )}
+
+              {!error && status === 'error' && (
+                <Alert variant="warning" className="mt-4 w-full">
+                  {getBackendConnectionWarning()}
                 </Alert>
               )}
 
