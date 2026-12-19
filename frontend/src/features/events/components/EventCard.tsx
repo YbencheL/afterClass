@@ -1,17 +1,25 @@
 import {
   CalendarDays,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
+  Images,
   MapPin,
   Sparkles,
   UsersRound,
   XCircle,
 } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useCallback, useState, type MouseEvent, type ReactNode } from 'react'
 import type { Event } from '../types/event.types'
-import { categoryImages } from '../utils/categoryImages'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
+import {
+  getEventFallbackImage,
+  getEventGalleryUrls,
+  useHoverSlideshow,
+} from '../utils/eventImages'
+import EventImagesModal from './EventImagesModal'
 
 type EventCardProps = {
   event: Event
@@ -58,6 +66,7 @@ export default function EventCard({
   joinDisabled,
   joinError,
 }: EventCardProps) {
+  const navigate = useNavigate()
   const start = new Date(event.starts_at)
   const end = new Date(event.ends_at)
   const spansDays = start.toDateString() !== end.toDateString()
@@ -98,39 +107,137 @@ export default function EventCard({
   const activeStatus = joinStatus ? statusConfig[joinStatus] : undefined
   const StatusIcon = activeStatus?.icon
 
+  const fallbackImage = getEventFallbackImage(event.category)
+  const galleryUrls = getEventGalleryUrls(event)
+  const hasMultipleImages = galleryUrls.length > 1
+
+  const [activeImageIndex, setActiveImageIndex] = useState(0)
+  const [isImageHovered, setIsImageHovered] = useState(false)
+  const [isGalleryOpen, setIsGalleryOpen] = useState(false)
+  const [failedGalleryUrls, setFailedGalleryUrls] = useState<string[]>([])
+
+  const safeImageIndex = activeImageIndex < galleryUrls.length ? activeImageIndex : 0
+
+  const advanceImage = useCallback(() => {
+    setActiveImageIndex((prev) => (prev + 1) % galleryUrls.length)
+  }, [galleryUrls.length])
+
+  useHoverSlideshow(galleryUrls.length, isImageHovered && !isGalleryOpen, advanceImage, 700, 2200)
+
+  function resolveGallerySrc(url: string) {
+    return failedGalleryUrls.includes(url) ? fallbackImage : url
+  }
+
+  function handleCardClick(e: MouseEvent<HTMLElement>) {
+    if (e.target instanceof Element && e.target.closest('a, button')) {
+      return
+    }
+    navigate(`/events/${event.id}`)
+  }
+
   return (
+    <>
     <article
+      onClick={handleCardClick}
       className="
-    relative flex w-full min-w-0 flex-col
+    relative flex w-full min-w-0 cursor-pointer flex-col
     rounded-3xl border border-white/95
     bg-white/95 p-1.5 text-zinc-900 ring-1 ring-[#e6dff5]/75
     shadow-[0_6px_24px_rgba(53,38,91,0.08)] backdrop-blur-sm
     transition-all duration-300 ease-out
     hover:z-10 hover:-translate-y-1
-    hover:ring-[#cfc2ee] hover:shadow-[0_20px_42px_rgba(88,65,137,0.16)]
+    hover:border-[#cfc2f0] hover:ring-2 hover:ring-[#b7a5e4]/55
+    hover:shadow-[0_18px_40px_rgba(128,104,205,0.22),0_0_24px_rgba(183,165,228,0.28)]
     motion-reduce:transition-none
     motion-reduce:hover:translate-y-0
   "
     >
-      <Link
-        to={`/events/${event.id}`}
-        className="relative aspect-[2.17/1] min-h-28 max-h-64 overflow-hidden rounded-[1.2rem] bg-linear-to-br from-[#eee8fa] via-[#ded6f2] to-[#d0daf7]"
+      <div
+        onClick={(e) => e.stopPropagation()}
+        onMouseEnter={() => setIsImageHovered(true)}
+        onMouseLeave={() => {
+          setIsImageHovered(false)
+          setActiveImageIndex(0)
+        }}
+        className="group/media relative aspect-[2.17/1] min-h-28 max-h-64 overflow-hidden rounded-[1.2rem] bg-linear-to-br from-[#eee8fa] via-[#ded6f2] to-[#d0daf7]"
       >
-        <CardImage
-          key={event.cover_image_url}
-          src={resolveImageUrl(event.cover_image_url) ?? null}
-          className="absolute inset-0 size-full object-cover"
-          fallback={
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            setIsGalleryOpen(true)
+          }}
+          aria-label={
+            hasMultipleImages
+              ? `View all ${galleryUrls.length} photos for ${event.title}`
+              : `View photo for ${event.title}`
+          }
+          className="absolute inset-0 size-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-violet-600"
+        >
+          {galleryUrls.map((url, index) => (
             <img
-              src={categoryImages[event.category] ?? categoryImages.other}
+              key={`${url}-${index}`}
+              src={resolveGallerySrc(url)}
               alt=""
               loading="lazy"
-              className="absolute inset-0 size-full object-cover"
+              onError={() =>
+                setFailedGalleryUrls((prev) => (prev.includes(url) ? prev : [...prev, url]))
+              }
+              className={`absolute inset-0 size-full object-cover transition-opacity duration-500 motion-reduce:transition-none ${
+                index === safeImageIndex ? 'opacity-100' : 'opacity-0'
+              }`}
             />
-          }
-        />
+          ))}
+        </button>
 
-        <div className="absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-1.5 text-sm leading-tight">
+        {hasMultipleImages && (
+          <>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                setActiveImageIndex((prev) => (prev - 1 + galleryUrls.length) % galleryUrls.length)
+              }}
+              aria-label="Previous image"
+              className="absolute top-1/2 left-2 z-10 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-[#3b3746] opacity-0 shadow-sm transition-all hover:bg-white group-hover/media:opacity-100 focus-visible:opacity-100"
+            >
+              <ChevronLeft size={15} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                setActiveImageIndex((prev) => (prev + 1) % galleryUrls.length)
+              }}
+              aria-label="Next image"
+              className="absolute top-1/2 right-2 z-10 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-[#3b3746] opacity-0 shadow-sm transition-all hover:bg-white group-hover/media:opacity-100 focus-visible:opacity-100"
+            >
+              <ChevronRight size={15} aria-hidden="true" />
+            </button>
+
+            <div className="pointer-events-none absolute inset-x-0 bottom-2.5 z-10 flex items-center justify-center gap-1.5">
+              {galleryUrls.map((url, index) => (
+                <span
+                  key={`dot-${url}-${index}`}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    index === safeImageIndex
+                      ? 'w-4 bg-white shadow-xs'
+                      : 'w-1.5 bg-white/60'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <span className="pointer-events-none absolute right-2.5 bottom-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-medium text-white tabular-nums backdrop-blur-xs">
+              <Images size={12} aria-hidden="true" />
+              {safeImageIndex + 1}/{galleryUrls.length}
+            </span>
+          </>
+        )}
+
+        <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-1.5 text-sm leading-tight">
           <span className="max-w-full rounded-full bg-white px-3.5 py-1.5 wrap-break-word capitalize shadow-xs">
             {event.category}
           </span>
@@ -170,7 +277,7 @@ export default function EventCard({
             </span>
           </span>
         </div>
-      </Link>
+      </div>
       <div className="flex flex-1 flex-col px-3.5 pt-2.5 pb-3">
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 text-sm leading-snug text-zinc-600">
           <div className="flex items-start gap-1">
@@ -243,7 +350,10 @@ export default function EventCard({
             ) : (
               <button
                 type="button"
-                onClick={() => onJoin(event)}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onJoin(event)
+                }}
                 disabled={joinDisabled || isJoining}
                 className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#a994e3] bg-gradient-to-r from-[#dfd3f8] to-[#cfbff3] px-4 py-2 text-sm font-medium text-[#3b216f] shadow-xs transition-all hover:from-[#d2c2f5] hover:to-[#c1adef] hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 disabled:cursor-default disabled:opacity-65"
               >
@@ -259,5 +369,15 @@ export default function EventCard({
         )}
       </div>
     </article>
+
+    <EventImagesModal
+      isOpen={isGalleryOpen}
+      title={event.title}
+      images={galleryUrls}
+      fallbackImage={fallbackImage}
+      initialIndex={safeImageIndex}
+      onClose={() => setIsGalleryOpen(false)}
+    />
+    </>
   )
 }

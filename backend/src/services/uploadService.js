@@ -185,6 +185,150 @@ function checkCoverPremission(event, userId) {
     }
 }
 
+export const MAX_EVENT_IMAGES = 6;
+
+export async function addEventImage(eventId, userId, file) {
+    const snapshot = await prisma.event.findUnique({
+        where: { id: eventId },
+        select: {
+            creator_id: true,
+            status: true,
+            ends_at: true,
+            _count: {
+                select: { images: true }
+            }
+        }
+    });
+
+    checkCoverPremission(snapshot, userId);
+
+    if (snapshot._count.images >= MAX_EVENT_IMAGES) {
+        throw new AppError(`You can upload up to ${MAX_EVENT_IMAGES} images per event`, 400, codes.VALIDATION_ERROR);
+    }
+
+    const newUrl = await saveImage(file, 'events');
+
+    let result;
+    try {
+        result = await runTransaction(async (tx) => {
+            await lockRow(tx, 'events', eventId);
+
+            const event = await tx.event.findUnique({
+                where: { id: eventId },
+                select: {
+                    creator_id: true,
+                    status: true,
+                    ends_at: true,
+                    cover_image_url: true
+                }
+            });
+
+            checkCoverPremission(event, userId);
+
+            const existingImages = await tx.eventImage.findMany({
+                where: { event_id: eventId },
+                orderBy: [{ position: 'desc' }, { created_at: 'desc' }],
+                select: { position: true }
+            });
+
+            if (existingImages.length >= MAX_EVENT_IMAGES) {
+                throw new AppError(`You can upload up to ${MAX_EVENT_IMAGES} images per event`, 400, codes.VALIDATION_ERROR);
+            }
+
+            const nextPosition = existingImages.length > 0 ? existingImages[0].position + 1 : 0;
+
+            const image = await tx.eventImage.create({
+                data: {
+                    event_id: eventId,
+                    image_url: newUrl,
+                    position: nextPosition
+                },
+                select: {
+                    id: true,
+                    image_url: true,
+                    position: true
+                }
+            });
+
+            const nextCoverUrl = event.cover_image_url ?? newUrl;
+            if (!event.cover_image_url) {
+                await tx.event.update({
+                    where: { id: eventId },
+                    data: { cover_image_url: nextCoverUrl }
+                });
+            }
+
+            return {
+                image,
+                cover_image_url: nextCoverUrl
+            };
+        });
+    } catch (error) {
+        await deleteByUrl(newUrl);
+        throw error;
+    }
+
+    return result;
+}
+
+export async function deleteEventImage(eventId, imageId, userId) {
+    const result = await runTransaction(async (tx) => {
+        await lockRow(tx, 'events', eventId);
+
+        const event = await tx.event.findUnique({
+            where: { id: eventId },
+            select: {
+                creator_id: true,
+                status: true,
+                ends_at: true
+            }
+        });
+
+        checkCoverPremission(event, userId);
+
+        const target = await tx.eventImage.findFirst({
+            where: {
+                id: imageId,
+                event_id: eventId
+            },
+            select: {
+                id: true,
+                image_url: true
+            }
+        });
+
+        if (!target) {
+            throw new AppError('Event image not found', 404, codes.NOT_FOUND);
+        }
+
+        await tx.eventImage.delete({
+            where: { id: target.id }
+        });
+
+        const remaining = await tx.eventImage.findMany({
+            where: { event_id: eventId },
+            orderBy: [{ position: 'asc' }, { created_at: 'asc' }],
+            select: { image_url: true }
+        });
+
+        const nextCoverUrl = remaining[0]?.image_url ?? null;
+
+        await tx.event.update({
+            where: { id: eventId },
+            data: { cover_image_url: nextCoverUrl }
+        });
+
+        return {
+            deletedUrl: target.image_url,
+            cover_image_url: nextCoverUrl
+        };
+    });
+
+    await deleteByUrl(result.deletedUrl);
+
+    return { cover_image_url: result.cover_image_url };
+}
+
 export async function uploadEventCover(eventId, userId, file) {
     //first check permissions before creating any file
     const snapshot = await prisma.event.findUnique({
@@ -223,7 +367,28 @@ export async function uploadEventCover(eventId, userId, file) {
                 data: {cover_image_url: newUrl}
             });
 
-            return event.cover_image_url;
+            const firstImage = await tx.eventImage.findFirst({
+                where: { event_id: eventId },
+                orderBy: [{ position: 'asc' }, { created_at: 'asc' }],
+                select: { id: true, image_url: true }
+            });
+
+            if (firstImage) {
+                await tx.eventImage.update({
+                    where: { id: firstImage.id },
+                    data: { image_url: newUrl }
+                });
+            } else {
+                await tx.eventImage.create({
+                    data: {
+                        event_id: eventId,
+                        image_url: newUrl,
+                        position: 0
+                    }
+                });
+            }
+
+            return firstImage?.image_url ?? event.cover_image_url;
         });
     } catch (error) {
         await deleteByUrl(newUrl);
@@ -237,7 +402,7 @@ export async function uploadEventCover(eventId, userId, file) {
 
 //delete an event's cover image
 export async function deleteEventCover(eventId, userId) {
-    const oldUrl = await runTransaction(async (tx) => {
+    const result = await runTransaction(async (tx) => {
         await lockRow(tx, 'events', eventId);
 
         const event = await tx.event.findUnique({
@@ -252,15 +417,36 @@ export async function deleteEventCover(eventId, userId) {
 
         checkCoverPremission(event, userId);
 
-        await tx.event.update({
-            where: {id: eventId},
-            data: { cover_image_url: null}
+        const firstImage = await tx.eventImage.findFirst({
+            where: { event_id: eventId },
+            orderBy: [{ position: 'asc' }, { created_at: 'asc' }],
+            select: { id: true, image_url: true }
         });
 
-        return event.cover_image_url;
+        if (firstImage) {
+            await tx.eventImage.delete({ where: { id: firstImage.id } });
+        }
+
+        const remaining = await tx.eventImage.findMany({
+            where: { event_id: eventId },
+            orderBy: [{ position: 'asc' }, { created_at: 'asc' }],
+            select: { image_url: true }
+        });
+
+        const nextCoverUrl = remaining[0]?.image_url ?? null;
+
+        await tx.event.update({
+            where: {id: eventId},
+            data: { cover_image_url: nextCoverUrl }
+        });
+
+        return {
+            oldUrl: firstImage?.image_url ?? event.cover_image_url,
+            cover_image_url: nextCoverUrl
+        };
     });
 
-    await deleteByUrl(oldUrl);
+    await deleteByUrl(result.oldUrl);
 
-    return { cover_image_url: null};
+    return { cover_image_url: result.cover_image_url };
 }

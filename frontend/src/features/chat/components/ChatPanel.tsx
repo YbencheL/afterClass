@@ -7,13 +7,15 @@ import { getChatMessages, markChatAsRead, listChatRooms } from '../api/chat.api'
 import MessageList from './MessageList'
 import { useWebSocket } from '../../../shared/realtime/useWebSocket'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
+import type { ProfilePreviewUser } from '../../profiles/components/UserProfileModal'
 
 type ChatPanelProps = {
   creator: EventDetails['creator']
   roomId: string
+  onSelectProfile: (user: ProfilePreviewUser) => void
 }
 
-export default function ChatPanel({ creator, roomId }: ChatPanelProps) {
+export default function ChatPanel({ creator, roomId, onSelectProfile }: ChatPanelProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
@@ -225,23 +227,37 @@ export default function ChatPanel({ creator, roomId }: ChatPanelProps) {
     <section className="flex h-[70dvh] min-h-0 min-w-0 flex-col overflow-hidden rounded-4xl bg-[#fff] xl:h-full">
       <div className="shrink-0 border-b-[1px] border-[#D9D9D9]">
         <div className="ml-4 flex min-h-[96px] items-center gap-5 px-4 py-6">
-          {creator.avatar_url ? (
-            <img
-              src={resolveImageUrl(creator.avatar_url)}
-              alt={creator.display_name}
-              className="size-12 shrink-0 rounded-full object-cover"
-            />
-          ) : (
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#ebe7ff]">
-              {creator.display_name.charAt(0).toUpperCase()}
+          <button
+            type="button"
+            onClick={() =>
+              onSelectProfile({
+                ...creator,
+                roleLabel: 'Creator',
+              })
+            }
+            aria-label={`View ${creator.display_name}'s profile`}
+            className="group flex min-w-0 flex-1 cursor-pointer items-center gap-4 rounded-2xl p-1 -m-1 text-left transition-colors hover:bg-[#f5f3fc]"
+          >
+            {creator.avatar_url ? (
+              <img
+                src={resolveImageUrl(creator.avatar_url)}
+                alt={creator.display_name}
+                className="size-12 shrink-0 rounded-full object-cover ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4]"
+              />
+            ) : (
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#ebe7ff] ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4]">
+                {creator.display_name.charAt(0).toUpperCase()}
+              </div>
+            )}
+
+            <div className="min-w-0 flex-1">
+              <h2 className="truncate text-xl font-normal group-hover:underline">
+                {creator.display_name}'s event group
+              </h2>
+
+              <p className="text-sm text-[#777777]">Creator</p>
             </div>
-          )}
-
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate text-xl font-normal">{creator.display_name}'s event group</h2>
-
-            <p className="text-sm text-[#777777]">Creator</p>
-          </div>
+          </button>
           <span
             role="status"
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
@@ -291,7 +307,12 @@ export default function ChatPanel({ creator, roomId }: ChatPanelProps) {
           ) : error ? (
             <p className="m-auto text-sm text-red-500">{error}</p>
           ) : (
-            <MessageList messages={messages} creatorId={creator.id} initialUnread={initialUnread} />
+            <MessageList
+              messages={messages}
+              creatorId={creator.id}
+              initialUnread={initialUnread}
+              onSelectProfile={onSelectProfile}
+            />
           )}
         </div>
         {showJumpToLatest && !isLoading && !error && messages.length > 0 && (

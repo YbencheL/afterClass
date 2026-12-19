@@ -124,14 +124,28 @@ model Event {
   room          Room?
   notifications Notification[]
   ratings       Rating[]
-  memory_photos MemoryPhoto[]
-  memory_hearts MemoryHeart[]
+  memory_photos   MemoryPhoto[]
+  memory_hearts   MemoryHeart[]
   memory_comments MemoryComment[]
+  images          EventImage[]
 
   @@index([status, starts_at], map: "idx_events_status_starts")
   @@index([category, starts_at], map: "idx_events_category_starts")
   @@index([creator_id], map: "idx_events_creator")
   @@map("events")
+}
+
+model EventImage {
+  id         String   @id @default(uuid()) @db.Uuid
+  event_id   String   @db.Uuid
+  image_url  String   @db.VarChar(500)
+  position   Int      @default(0)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  event Event @relation(fields: [event_id], references: [id], onDelete: Cascade)
+
+  @@index([event_id, position, created_at], map: "idx_event_images_event_position")
+  @@map("event_images")
 }
 
 model Application {

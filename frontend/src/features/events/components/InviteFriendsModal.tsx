@@ -6,6 +6,9 @@ import type { Friend } from '../../friends/types/friend.types'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 import { useToast } from '../../../shared/ui/useToast'
+import UserProfileModal, {
+  type ProfilePreviewUser,
+} from '../../profiles/components/UserProfileModal'
 
 type InviteFriendsModalProps = {
   isOpen: boolean
@@ -30,6 +33,7 @@ export default function InviteFriendsModal({
   const [invitedFriendIds, setInvitedFriendIds] = useState<string[]>([])
   const [invitingFriendId, setInvitingFriendId] = useState<string | null>(null)
   const [error, setError] = useState('')
+  const [selectedProfile, setSelectedProfile] = useState<ProfilePreviewUser | null>(null)
   const { showToast } = useToast()
 
   useEffect(() => {
@@ -39,7 +43,7 @@ export default function InviteFriendsModal({
     document.body.style.overflow = 'hidden'
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape' && invitingFriendId === null) {
+      if (event.key === 'Escape' && invitingFriendId === null && selectedProfile === null) {
         onClose()
       }
     }
@@ -49,7 +53,7 @@ export default function InviteFriendsModal({
       document.body.style.overflow = previousOverflow
       document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [isOpen, invitingFriendId, onClose])
+  }, [isOpen, invitingFriendId, selectedProfile, onClose])
 
   const searchTerm = search.trim().toLowerCase()
 
@@ -162,28 +166,47 @@ export default function InviteFriendsModal({
                   className="flex shrink-0 items-center gap-3
             rounded-2xl bg-white p-3"
                 >
-                  {friend.avatar_url ? (
-                    <img
-                      src={resolveImageUrl(friend.avatar_url)}
-                      alt={friend.display_name}
-                      className="size-10 shrink-0 rounded-full
-                object-cover sm:size-14"
-                    />
-                  ) : (
-                    <div
-                      className="flex size-10 shrink-0 items-center
-              justify-center rounded-full bg-[#E8E3F5]
-              sm:size-14"
-                    >
-                      <UserRound size={24} className="text-[#81719F]" />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedProfile({
+                        id: friend.id,
+                        username: friend.username,
+                        display_name: friend.display_name,
+                        avatar_url: friend.avatar_url,
+                        bio: friend.bio,
+                        created_at: friend.created_at,
+                        is_online: friend.is_online,
+                        roleLabel: 'Friend',
+                      })
+                    }
+                    aria-label={`View ${friend.display_name}'s profile`}
+                    className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-xl p-1 -m-1 text-left transition-colors hover:bg-[#f5f3fc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+                  >
+                    {friend.avatar_url ? (
+                      <img
+                        src={resolveImageUrl(friend.avatar_url)}
+                        alt={friend.display_name}
+                        className="size-10 shrink-0 rounded-full object-cover ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4] sm:size-14"
+                      />
+                    ) : (
+                      <div
+                        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#E8E3F5] ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4] sm:size-14"
+                      >
+                        <UserRound size={24} className="text-[#81719F]" />
+                      </div>
+                    )}
+
+                    <div className="min-w-0">
+                      <p className="truncate text-sm group-hover:text-[#584189] group-hover:underline sm:text-lg">
+                        {friend.display_name}
+                      </p>
+
+                      <p className="truncate text-xs text-[#777777] sm:text-sm">
+                        @{friend.username}
+                      </p>
                     </div>
-                  )}
-
-                  <div className="min-w-0">
-                    <p className="truncate text-sm sm:text-lg">{friend.display_name}</p>
-
-                    <p className="truncate text-xs text-[#777777] sm:text-sm">@{friend.username}</p>
-                  </div>
+                  </button>
 
                   <button
                     type="button"
@@ -207,6 +230,14 @@ export default function InviteFriendsModal({
           </div>
         )}
       </div>
+
+      {selectedProfile && (
+        <UserProfileModal
+          key={selectedProfile.id}
+          user={selectedProfile}
+          onClose={() => setSelectedProfile(null)}
+        />
+      )}
     </div>,
     document.body,
   )

@@ -7,7 +7,8 @@ import validate from '../middleware/validate.middleware.js';
 
 import { uploadAvatarController, deleteAvatarController,
     getUploadFileController, uploadEventCoverController,
-    deleteEventCoverController
+    deleteEventCoverController, addEventImageController,
+    deleteEventImageController
  } from '../controllers/uploadController.js';
 
 const router = express.Router();
@@ -54,6 +55,34 @@ router.delete(
     ],
     validate,
     deleteEventCoverController
+);
+
+router.post(
+    '/events/:eventId/images',
+    requireAuth,
+    [
+        param('eventId')
+            .isUUID()
+            .withMessage('Invalid event ID')
+    ],
+    validate,
+    receiveImage,
+    addEventImageController
+);
+
+router.delete(
+    '/events/:eventId/images/:imageId',
+    requireAuth,
+    [
+        param('eventId')
+            .isUUID()
+            .withMessage('Invalid event ID'),
+        param('imageId')
+            .isUUID()
+            .withMessage('Invalid image ID')
+    ],
+    validate,
+    deleteEventImageController
 );
 
 export default router;

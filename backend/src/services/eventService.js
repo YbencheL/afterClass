@@ -192,6 +192,10 @@ export async function updateEvent(eventId, userId, data) {
                     },
                 },
                 room: { select: { id: true } },
+                images: {
+                    orderBy: [{ position: 'asc' }, { created_at: 'asc' }],
+                    select: { id: true, image_url: true, position: true },
+                },
                 _count: {
                     select: {
                         applications: { where: { status: 'accepted' } },
@@ -273,6 +277,10 @@ export async function getEvents(page = 1, limit = 10, filters = {}) {
                     id:true
                 }
             },
+            images: {
+                orderBy: [{ position: 'asc' }, { created_at: 'asc' }],
+                select: { id: true, image_url: true, position: true }
+            },
             applications: {
                 where: {
                     status: 'accepted'
@@ -337,6 +345,10 @@ export async function getEventById(eventId, userId) {
                 select: {
                     id: true
                 }
+            },
+            images: {
+                orderBy: [{ position: 'asc' }, { created_at: 'asc' }],
+                select: { id: true, image_url: true, position: true }
             },
             applications: {
                 where: {
@@ -538,6 +550,11 @@ export async function getMyEventsByRole(userId, role) {
                     bio: true,
                     created_at: true
                 }
+            },
+
+            images: {
+                orderBy: [{ position: 'asc' }, { created_at: 'asc' }],
+                select: { id: true, image_url: true, position: true }
             },
 
             applications: isCreator

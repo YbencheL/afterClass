@@ -69,10 +69,7 @@ export default function EventDetailsHeader({
       </div>
 
       {/* Action buttons */}
-      <div
-        className="flex flex-wrap items-center gap-2
-      text-[#585858] font-medium"
-      >
+      <div className="flex flex-wrap items-center gap-2 font-medium text-[#585858]">
         {canEditEvent && (
           <button
             type="button"
@@ -81,42 +78,6 @@ export default function EventDetailsHeader({
           >
             <Pencil size={15} aria-hidden="true" />
             Edit event
-          </button>
-        )}
-
-        {canCancelEvent && (
-          <button
-            type="button"
-            onClick={onCancelEvent}
-            disabled={isCancellingEvent || isProcessingApplication}
-            className={`${dangerButtonStyle}
-      disabled:cursor-not-allowed disabled:opacity-50`}
-          >
-            {isCancellingEvent ? 'Cancelling...' : 'Cancel event'}
-          </button>
-        )}
-
-        {canCancelRequest && (
-          <button
-            type="button"
-            onClick={onWithdrawApplication}
-            disabled={isWithdrawing}
-            className={`${dangerButtonStyle}
-            disabled:cursor-not-allowed disabled:opacity-50`}
-          >
-            {isWithdrawing ? 'Cancelling...' : 'Cancel request'}
-          </button>
-        )}
-
-        {canLeaveEvent && (
-          <button
-            type="button"
-            onClick={onWithdrawApplication}
-            disabled={isWithdrawing}
-            className={`${dangerButtonStyle}
-            disabled:cursor-not-allowed disabled:opacity-50`}
-          >
-            {isWithdrawing ? 'Leaving...' : 'Leave event'}
           </button>
         )}
 
@@ -135,6 +96,7 @@ export default function EventDetailsHeader({
             Invite friend
           </button>
         )}
+
         {canApply && (
           <button
             type="button"
@@ -145,6 +107,46 @@ export default function EventDetailsHeader({
           >
             {isApplying ? 'Applying...' : 'Apply'}
           </button>
+        )}
+
+        {(canCancelEvent || canCancelRequest || canLeaveEvent) && (
+          <div className="mt-1 flex w-full gap-2 border-t border-[#e5e1ed] pt-2 sm:mt-0 sm:ml-6 sm:w-auto sm:border-t-0 sm:border-l sm:border-[#ddd6ef] sm:pt-0 sm:pl-6">
+            {canCancelEvent && (
+              <button
+                type="button"
+                onClick={onCancelEvent}
+                disabled={isCancellingEvent || isProcessingApplication}
+                className={`${dangerButtonStyle} text-[#9e4750]
+                disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                {isCancellingEvent ? 'Cancelling...' : 'Cancel event'}
+              </button>
+            )}
+
+            {canCancelRequest && (
+              <button
+                type="button"
+                onClick={onWithdrawApplication}
+                disabled={isWithdrawing}
+                className={`${dangerButtonStyle} text-[#9e4750]
+                disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                {isWithdrawing ? 'Cancelling...' : 'Cancel request'}
+              </button>
+            )}
+
+            {canLeaveEvent && (
+              <button
+                type="button"
+                onClick={onWithdrawApplication}
+                disabled={isWithdrawing}
+                className={`${dangerButtonStyle} text-[#9e4750]
+                disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                {isWithdrawing ? 'Leaving...' : 'Leave event'}
+              </button>
+            )}
+          </div>
         )}
       </div>
     </header>

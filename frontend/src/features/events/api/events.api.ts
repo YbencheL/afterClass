@@ -12,6 +12,7 @@ import type {
   EventDetails,
   EventDetailsResponse,
   EventApplicationsResponse,
+  EventImage,
 } from '../types/event.types'
 import type {
   CreateRatingRequest,
@@ -196,6 +197,40 @@ export async function uploadEventCover(eventId: string, file: File) {
     method: 'POST',
     body: formData,
   })
+
+  return data.cover_image_url
+}
+
+export async function uploadEventImage(eventId: string, file: File) {
+  const formData = new FormData()
+
+  formData.append('file', file)
+
+  const { data } = await fetchEventData<{
+    status: 'success'
+    data: {
+      image: EventImage
+      cover_image_url: string
+    }
+  }>(`/uploads/events/${encodeURIComponent(eventId)}/images`, 'Failed to upload event image.', {
+    method: 'POST',
+    body: formData,
+  })
+
+  return data.image
+}
+
+export async function deleteEventImage(eventId: string, imageId: string) {
+  const { data } = await fetchEventData<{
+    status: 'success'
+    data: {
+      cover_image_url: string | null
+    }
+  }>(
+    `/uploads/events/${encodeURIComponent(eventId)}/images/${encodeURIComponent(imageId)}`,
+    'Failed to delete event image.',
+    { method: 'DELETE' },
+  )
 
   return data.cover_image_url
 }

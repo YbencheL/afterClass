@@ -1,13 +1,19 @@
 import type { EventDetails } from '../../events/types/event.types'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
+import type { ProfilePreviewUser } from '../../profiles/components/UserProfileModal'
 
 type GroupMembersPanelProps = {
   creator: EventDetails['creator']
   members: EventDetails['accepted_members']
+  onSelectProfile: (user: ProfilePreviewUser) => void
 }
 
-export default function GroupMembersPanel({ creator, members }: GroupMembersPanelProps) {
+export default function GroupMembersPanel({
+  creator,
+  members,
+  onSelectProfile,
+}: GroupMembersPanelProps) {
   const { user } = useAuth()
   const currentUserId = user?.id
 
@@ -40,19 +46,27 @@ export default function GroupMembersPanel({ creator, members }: GroupMembersPane
         </div>
         <div className="custom-scrollbar mt-4 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1">
           {groupMembers.map((member) => (
-            <div
+            <button
               key={member.id}
-              className="grid grid-cols-[48px_1fr_80px] items-center gap-3 rounded-2xl bg-[#ebe7ff] p-3"
+              type="button"
+              onClick={() =>
+                onSelectProfile({
+                  ...member,
+                  roleLabel: member.role,
+                })
+              }
+              aria-label={`View ${member.id === currentUserId ? 'your' : `${member.display_name}'s`} profile`}
+              className="group grid w-full cursor-pointer grid-cols-[48px_1fr_80px] items-center gap-3 rounded-2xl bg-[#ebe7ff] p-3 text-left transition-colors hover:bg-[#e1dafc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
             >
               <div className="relative w-fit">
                 {member.avatar_url ? (
                   <img
                     src={resolveImageUrl(member.avatar_url)}
                     alt={member.display_name}
-                    className="size-12 rounded-full object-cover"
+                    className="size-12 rounded-full object-cover ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4]"
                   />
                 ) : (
-                  <div className="flex size-12 items-center justify-center rounded-full bg-[#ffffff]">
+                  <div className="flex size-12 items-center justify-center rounded-full bg-[#ffffff] ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4]">
                     {member.display_name.charAt(0).toUpperCase()}
                   </div>
                 )}
@@ -64,12 +78,12 @@ export default function GroupMembersPanel({ creator, members }: GroupMembersPane
                 />
               </div>
 
-              <p className="min-w-0 truncate font-medium">
+              <p className="min-w-0 truncate font-medium group-hover:underline">
                 {member.id === currentUserId ? 'You' : member.display_name}
               </p>
 
               <span className="text-sm text-[#777777]">{member.role}</span>
-            </div>
+            </button>
           ))}
         </div>
       </div>

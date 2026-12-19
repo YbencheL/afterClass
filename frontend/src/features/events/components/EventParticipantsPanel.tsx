@@ -5,6 +5,9 @@ import type { Friend } from '../../friends/types/friend.types'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 import ConfirmModal from '../../../shared/ui/ConfirmModal'
+import UserProfileModal, {
+  type ProfilePreviewUser,
+} from '../../profiles/components/UserProfileModal'
 
 type EventParticipantsPanelProps = {
   acceptedCount: number
@@ -59,6 +62,7 @@ export default function EventParticipantsPanel({
     applicationId: string
     displayName: string
   } | null>(null)
+  const [selectedProfile, setSelectedProfile] = useState<ProfilePreviewUser | null>(null)
   const showRequests = isCreator && activeTab === 'requests'
 
   function handleKick(member: EventMember) {
@@ -179,25 +183,45 @@ export default function EventParticipantsPanel({
                   sm:grid-cols-[64px_minmax(0,1fr)_160px] sm:gap-4"
                 >
                   {/* Image */}
-                  {request.applicant.avatar_url ? (
-                    <img
-                      src={resolveImageUrl(request.applicant.avatar_url)}
-                      alt={request.applicant.display_name}
-                      className="size-14 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div
-                      className="flex size-14 items-center
-            justify-center rounded-full bg-ac-background"
-                    >
-                      <UserRound size={24} className="text-[#81719F]" />
-                    </div>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedProfile({
+                        ...request.applicant,
+                        roleLabel: 'Applicant',
+                      })
+                    }
+                    aria-label={`View ${request.applicant.display_name}'s profile`}
+                    className="group w-fit cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+                  >
+                    {request.applicant.avatar_url ? (
+                      <img
+                        src={resolveImageUrl(request.applicant.avatar_url)}
+                        alt={request.applicant.display_name}
+                        className="size-10 rounded-full object-cover ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4] sm:size-14"
+                      />
+                    ) : (
+                      <div
+                        className="flex size-10 items-center justify-center rounded-full bg-ac-background ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4] sm:size-14"
+                      >
+                        <UserRound size={22} className="text-[#81719F]" />
+                      </div>
+                    )}
+                  </button>
 
                   {/* Name */}
-                  <span className="truncate text-sm sm:text-lg text-[#222222]">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedProfile({
+                        ...request.applicant,
+                        roleLabel: 'Applicant',
+                      })
+                    }
+                    className="min-w-0 cursor-pointer truncate text-left text-sm text-[#222222] transition-colors hover:text-[#584189] hover:underline sm:text-lg"
+                  >
                     {request.applicant.display_name}
-                  </span>
+                  </button>
 
                   {/* Decision */}
                   <div className="col-span-2 flex justify-end gap-2 sm:col-span-1">
@@ -249,23 +273,45 @@ export default function EventParticipantsPanel({
                   sm:grid-cols-[64px_minmax(0,1fr)_160px] sm:gap-4"
                 >
                   {/* Image */}
-                  {member.avatar_url ? (
-                    <img
-                      src={resolveImageUrl(member.avatar_url)}
-                      alt={member.display_name}
-                      className="size-14 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div
-                      className="flex size-14 items-center
-              justify-center rounded-full bg-ac-background"
-                    >
-                      <UserRound size={24} className="text-[#81719F]" />
-                    </div>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedProfile({
+                        ...member,
+                        roleLabel: 'Member',
+                      })
+                    }
+                    aria-label={`View ${member.display_name}'s profile`}
+                    className="group w-fit cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+                  >
+                    {member.avatar_url ? (
+                      <img
+                        src={resolveImageUrl(member.avatar_url)}
+                        alt={member.display_name}
+                        className="size-10 rounded-full object-cover ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4] sm:size-14"
+                      />
+                    ) : (
+                      <div
+                        className="flex size-10 items-center justify-center rounded-full bg-ac-background ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4] sm:size-14"
+                      >
+                        <UserRound size={22} className="text-[#81719F]" />
+                      </div>
+                    )}
+                  </button>
 
                   {/* Name */}
-                  <span className="truncate text-lg text-[#222222]">{member.display_name}</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedProfile({
+                        ...member,
+                        roleLabel: 'Member',
+                      })
+                    }
+                    className="min-w-0 cursor-pointer truncate text-left text-sm text-[#222222] transition-colors hover:text-[#584189] hover:underline sm:text-lg"
+                  >
+                    {member.display_name}
+                  </button>
 
                   {/* Decision */}
                   <div className="col-span-2 flex justify-end sm:col-span-1">
@@ -357,6 +403,13 @@ export default function EventParticipantsPanel({
         }}
         onCancel={() => setMemberToKick(null)}
       />
+      {selectedProfile && (
+        <UserProfileModal
+          key={selectedProfile.id}
+          user={selectedProfile}
+          onClose={() => setSelectedProfile(null)}
+        />
+      )}
     </div>
   )
 }

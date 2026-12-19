@@ -12,6 +12,7 @@ export function mapCreatedEvent(event) {
         starts_at: event.starts_at,
         ends_at: event.ends_at,
         cover_image_url: event.cover_image_url,
+        images: [],
         created_at: event.created_at,
         creator: PublicUser(event.creator),
         room_id: event.room.id,
@@ -41,6 +42,20 @@ export function mapListEvent(event) {
               }))
         : [];
 
+    const galleryImages = Array.isArray(event.images) && event.images.length > 0
+        ? event.images.map((image) => ({
+            id: image.id,
+            image_url: image.image_url,
+            position: image.position
+        }))
+        : event.cover_image_url
+            ? [{
+                id: 'cover',
+                image_url: event.cover_image_url,
+                position: 0
+            }]
+            : [];
+
     return {
         id: event.id,
         title: event.title,
@@ -51,7 +66,8 @@ export function mapListEvent(event) {
         status: event.status,
         starts_at: event.starts_at,
         ends_at: event.ends_at,
-        cover_image_url: event.cover_image_url,
+        cover_image_url: galleryImages[0]?.image_url ?? event.cover_image_url ?? null,
+        images: galleryImages,
         created_at: event.created_at,
         creator: PublicUser(event.creator),
         accepted_count: acceptedCount,

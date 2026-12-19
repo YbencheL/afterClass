@@ -1,10 +1,25 @@
-import { useState } from 'react'
-import { CalendarDays, Camera, MapPin, Users, UserRound } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import {
+  CalendarDays,
+  Camera,
+  ChevronLeft,
+  ChevronRight,
+  Images,
+  MapPin,
+  Users,
+  UserRound,
+} from 'lucide-react'
 import { Link } from 'react-router'
-import { categoryImages } from '../utils/categoryImages'
 import type { ApplicationStatus, EventDetails } from '../types/event.types'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
+import {
+  getEventFallbackImage,
+  getEventGalleryUrls,
+  useHoverSlideshow,
+} from '../utils/eventImages'
+import EventImagesModal from './EventImagesModal'
 import EventRatingsSection from './EventRatingsSection'
+import UserProfileModal from '../../profiles/components/UserProfileModal'
 
 type EventDetailsCardProps = {
   event: EventDetails
@@ -82,13 +97,28 @@ export default function EventDetailsCard({
     withdrawn: 'bg-[#DBE2FC] border-[#B7C5FA] text-[#43558C]',
   }
 
-  const [failedCoverSrc, setFailedCoverSrc] = useState<string | null>(null)
+  const [failedGalleryUrls, setFailedGalleryUrls] = useState<string[]>([])
   const [failedAvatarSrc, setFailedAvatarSrc] = useState<string | null>(null)
+  const [isCreatorProfileOpen, setIsCreatorProfileOpen] = useState(false)
+  const [activeImageIndex, setActiveImageIndex] = useState(0)
+  const [isImageHovered, setIsImageHovered] = useState(false)
+  const [isGalleryOpen, setIsGalleryOpen] = useState(false)
 
-  const resolvedCoverSrc = resolveImageUrl(event.cover_image_url)
-  const fallbackCoverSrc = categoryImages[event.category] || categoryImages.other
-  const coverSrc =
-    resolvedCoverSrc && failedCoverSrc !== resolvedCoverSrc ? resolvedCoverSrc : fallbackCoverSrc
+  const fallbackCoverSrc = getEventFallbackImage(event.category)
+  const galleryUrls = getEventGalleryUrls(event)
+  const hasMultipleImages = galleryUrls.length > 1
+  const safeImageIndex = activeImageIndex < galleryUrls.length ? activeImageIndex : 0
+
+  const advanceImage = useCallback(() => {
+    setActiveImageIndex((prev) => (prev + 1) % galleryUrls.length)
+  }, [galleryUrls.length])
+
+  useHoverSlideshow(galleryUrls.length, isImageHovered && !isGalleryOpen, advanceImage, 700, 2500)
+
+  function resolveGallerySrc(url: string) {
+    return failedGalleryUrls.includes(url) ? fallbackCoverSrc : url
+  }
+
   const resolvedCreatorAvatar = resolveImageUrl(event.creator.avatar_url)
   const showCreatorAvatar = Boolean(
     resolvedCreatorAvatar && failedAvatarSrc !== resolvedCreatorAvatar,
@@ -99,27 +129,92 @@ export default function EventDetailsCard({
       className="custom-scrollbar flex min-w-0 flex-col gap-3 rounded-2xl
   bg-[#ffffff] p-2 xl:min-h-0 xl:overflow-y-auto"
     >
-      <div className="relative shrink-0 overflow-hidden rounded-2xl">
-        <img
-          src={coverSrc}
-          onError={() => {
-            if (resolvedCoverSrc && failedCoverSrc !== resolvedCoverSrc) {
-              setFailedCoverSrc(resolvedCoverSrc)
-            }
-          }}
-          alt={event.title}
-          className="aspect-video w-full object-cover rounded-2xl"
-        />
+      <div
+        onMouseEnter={() => setIsImageHovered(true)}
+        onMouseLeave={() => {
+          setIsImageHovered(false)
+          setActiveImageIndex(0)
+        }}
+        className="group/hero relative shrink-0 aspect-video w-full overflow-hidden rounded-2xl bg-[#ece7fa]"
+      >
+        <button
+          type="button"
+          onClick={() => setIsGalleryOpen(true)}
+          aria-label={
+            hasMultipleImages
+              ? `Open gallery (${galleryUrls.length} photos) for ${event.title}`
+              : `Open photo for ${event.title}`
+          }
+          className="absolute inset-0 size-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-violet-600"
+        >
+          {galleryUrls.map((url, index) => (
+            <img
+              key={`${url}-${index}`}
+              src={resolveGallerySrc(url)}
+              alt={index === safeImageIndex ? event.title : ''}
+              onError={() =>
+                setFailedGalleryUrls((prev) => (prev.includes(url) ? prev : [...prev, url]))
+              }
+              className={`absolute inset-0 size-full rounded-2xl object-cover transition-opacity duration-500 motion-reduce:transition-none ${
+                index === safeImageIndex ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          ))}
+        </button>
+
+        {hasMultipleImages && (
+          <>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                setActiveImageIndex((prev) => (prev - 1 + galleryUrls.length) % galleryUrls.length)
+              }}
+              aria-label="Previous image"
+              className="absolute top-1/2 left-3 z-10 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-[#3b3746] shadow-md transition-all hover:scale-105 hover:bg-white sm:opacity-0 sm:group-hover/hero:opacity-100 focus-visible:opacity-100"
+            >
+              <ChevronLeft size={18} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                setActiveImageIndex((prev) => (prev + 1) % galleryUrls.length)
+              }}
+              aria-label="Next image"
+              className="absolute top-1/2 right-3 z-10 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-[#3b3746] shadow-md transition-all hover:scale-105 hover:bg-white sm:opacity-0 sm:group-hover/hero:opacity-100 focus-visible:opacity-100"
+            >
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+
+            <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex items-center justify-center gap-1.5">
+              {galleryUrls.map((url, index) => (
+                <span
+                  key={`dot-${url}-${index}`}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    index === safeImageIndex ? 'w-5 bg-white shadow-xs' : 'w-1.5 bg-white/60'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <span className="pointer-events-none absolute right-3 bottom-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-xs font-medium text-white tabular-nums backdrop-blur-xs">
+              <Images size={13} aria-hidden="true" />
+              {safeImageIndex + 1}/{galleryUrls.length}
+            </span>
+          </>
+        )}
 
         <span
-          className="absolute top-3 left-3 rounded-full
+          className="pointer-events-none absolute top-3 left-3 rounded-full
           bg-white px-4 py-2 text-sm capitalize"
         >
           {event.category}
         </span>
 
         <div
-          className="absolute top-3 right-3 flex items-center
+          className="pointer-events-none absolute top-3 right-3 flex items-center
           gap-2 rounded-full bg-white px-3 py-2 text-sm"
         >
           <Users size={16} />
@@ -148,28 +243,33 @@ export default function EventDetailsCard({
         {event.title}
       </h2>
       <div className="flex flex-wrap items-center justify-between gap-3 px-2 text-[#585858]">
-        <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => setIsCreatorProfileOpen(true)}
+          aria-label={`View ${event.creator.display_name}'s profile`}
+          className="group flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl p-1 -m-1 text-left transition-colors hover:bg-[#f5f3fc]"
+        >
           {showCreatorAvatar ? (
             <img
               src={resolvedCreatorAvatar}
               alt={event.creator.display_name}
               onError={() => setFailedAvatarSrc(resolvedCreatorAvatar ?? null)}
-              className="size-12 shrink-0 sm:size-16 rounded-full object-cover"
+              className="size-12 shrink-0 sm:size-16 rounded-full object-cover ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4]"
             />
           ) : (
-            <div className="flex size-12 shrink-0 sm:size-16 items-center justify-center rounded-full bg-ac-background">
+            <div className="flex size-12 shrink-0 sm:size-16 items-center justify-center rounded-full bg-ac-background ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4]">
               <UserRound size={24} className="text-[#81719F]" />
             </div>
           )}
 
-          <div className="flex flex-col">
-            <span className="text-lg font-semibold text-[#222222]">
+          <div className="flex min-w-0 flex-col">
+            <span className="truncate text-lg font-semibold text-[#222222] group-hover:underline">
               {event.creator.display_name}
             </span>
 
             <span className="text-sm text-[#22222280]">Event creator</span>
           </div>
-        </div>
+        </button>
 
         {/* Event status */}
         {/* Event status */}
@@ -238,6 +338,25 @@ export default function EventDetailsCard({
           <EventRatingsSection key={event.id} event={event} now={now} />
         </>
       )}
+      {isCreatorProfileOpen && (
+        <UserProfileModal
+          key={event.creator.id}
+          user={{
+            ...event.creator,
+            roleLabel: 'Creator',
+          }}
+          onClose={() => setIsCreatorProfileOpen(false)}
+        />
+      )}
+
+      <EventImagesModal
+        isOpen={isGalleryOpen}
+        title={event.title}
+        images={galleryUrls}
+        fallbackImage={fallbackCoverSrc}
+        initialIndex={safeImageIndex}
+        onClose={() => setIsGalleryOpen(false)}
+      />
     </div>
   )
 }

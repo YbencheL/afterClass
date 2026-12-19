@@ -1,3 +1,9 @@
+export type EventImage = {
+  id: string
+  image_url: string
+  position: number
+}
+
 export type Event = {
   id: string
   title: string
@@ -9,6 +15,7 @@ export type Event = {
   starts_at: string
   ends_at: string
   cover_image_url: string | null
+  images?: EventImage[]
   accepted_count: number
   preview_members?: {
     id: string

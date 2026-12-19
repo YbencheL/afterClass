@@ -1,6 +1,7 @@
 import catchAsync from '../utils/catchAsync.js';
 import { uploadAvatar, deleteAvatar, getUploadFile,
-    uploadEventCover, deleteEventCover
+    uploadEventCover, deleteEventCover,
+    addEventImage, deleteEventImage
  } from '../services/uploadService.js';
 import AppError from '../utils/AppError.js';
 import codes from '../utils/errorCodes.js';
@@ -66,6 +67,26 @@ export const uploadEventCoverController = catchAsync( async (req, res) => {
 // remove the event cover
 export const deleteEventCoverController = catchAsync(async (req, res) => {
     const result = await deleteEventCover(req.params.eventId, req.user.id);
+
+    res.status(200).json({
+        status: 'success',
+        data: result
+    });
+});
+
+// add an image to an event's gallery
+export const addEventImageController = catchAsync(async (req, res) => {
+    const result = await addEventImage(req.params.eventId, req.user.id, req.file);
+
+    res.status(201).json({
+        status: 'success',
+        data: result
+    });
+});
+
+// remove an image from an event's gallery
+export const deleteEventImageController = catchAsync(async (req, res) => {
+    const result = await deleteEventImage(req.params.eventId, req.params.imageId, req.user.id);
 
     res.status(200).json({
         status: 'success',

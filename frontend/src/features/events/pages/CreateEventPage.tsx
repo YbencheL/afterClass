@@ -1,13 +1,14 @@
-import { ChevronLeft, MapPin, Trash, Upload } from 'lucide-react'
+import { ChevronLeft, MapPin, Plus, Trash, Upload } from 'lucide-react'
 import '../../landing/landing.css'
 import { useState, type ChangeEvent, useEffect, useRef, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import {
   createEvent,
   deleteEventCover,
+  deleteEventImage,
   getEventDetails,
   updateEvent,
-  uploadEventCover,
+  uploadEventImage,
 } from '../api/events.api'
 import type { CreateEventRequest } from '../types/event.types'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
@@ -20,6 +21,14 @@ import ConfirmModal from '../../../shared/ui/ConfirmModal'
 import CampusLocationPickerModal from '../components/CampusLocationPickerModal'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import { useToast } from '../../../shared/ui/useToast'
+import { MAX_EVENT_IMAGES } from '../utils/eventImages'
+
+type GalleryDraftItem = {
+  id: string
+  previewUrl: string
+  file?: File
+  isExisting: boolean
+}
 
 function getTodayLocalDate() {
   const now = new Date()
@@ -61,20 +70,18 @@ export default function CreateEventPage() {
   })
   const [initialFormSnapshot, setInitialFormSnapshot] = useState<typeof form | null>(null)
   const [minNeededPeople, setMinNeededPeople] = useState(1)
-  const [existingCoverUrl, setExistingCoverUrl] = useState<string | null>(null)
-  const [coverRemoved, setCoverRemoved] = useState(false)
+  const [galleryItems, setGalleryItems] = useState<GalleryDraftItem[]>([])
+  const [removedImageIds, setRemovedImageIds] = useState<string[]>([])
   const [isLoadingEvent, setIsLoadingEvent] = useState(isEditMode)
   const [loadEventError, setLoadEventError] = useState('')
-  const [image, setImage] = useState<File | null>(null)
   const [imageError, setImageError] = useState('')
-  const [imagePreview, setImagePreview] = useState<string | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const imageInputRef = useRef<HTMLInputElement>(null)
+  const blobUrlsRef = useRef<string[]>([])
   const navigate = useNavigate()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
   const [submitError, setSubmitError] = useState('')
-  const [isImageLoading, setIsImageLoading] = useState(false)
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false)
   const [isMapPickerOpen, setIsMapPickerOpen] = useState(false)
   const todayDate = getTodayLocalDate()
@@ -110,9 +117,24 @@ export default function CreateEventPage() {
         setForm(loadedForm)
         setInitialFormSnapshot(loadedForm)
         setMinNeededPeople(Math.max(1, details.accepted_count))
-        const cover = resolveImageUrl(details.cover_image_url) ?? null
-        setExistingCoverUrl(cover)
-        setImagePreview(cover)
+        const loadedImages: GalleryDraftItem[] =
+          details.images && details.images.length > 0
+            ? details.images.map((item) => ({
+                id: item.id,
+                previewUrl: resolveImageUrl(item.image_url) ?? item.image_url,
+                isExisting: true,
+              }))
+            : details.cover_image_url
+              ? [
+                  {
+                    id: 'cover',
+                    previewUrl: resolveImageUrl(details.cover_image_url) ?? details.cover_image_url,
+                    isExisting: true,
+                  },
+                ]
+              : []
+        setGalleryItems(loadedImages)
+        setRemovedImageIds([])
       } catch (err) {
         if (!controller.signal.aborted) {
           setLoadEventError(err instanceof Error ? err.message : 'Failed to load event for editing.')
@@ -216,28 +238,47 @@ export default function CreateEventPage() {
       if (isEditMode && eventId) {
         await updateEvent(eventId, payload)
 
-        if (image) {
+        const newFiles = galleryItems
+          .filter((item) => !item.isExisting && item.file)
+          .map((item) => item.file!)
+
+        let failedUploads = 0
+        if (removedImageIds.length > 0 || newFiles.length > 0) {
           setIsUploading(true)
           try {
-            await uploadEventCover(eventId, image)
-          } catch (error) {
-            console.error('Failed to upload event cover:', error)
-            showToast({
-              message: 'Event updated, but the new cover image could not be uploaded.',
-              variant: 'info',
-            })
+            for (const removedId of removedImageIds) {
+              try {
+                if (removedId === 'cover') {
+                  await deleteEventCover(eventId)
+                } else {
+                  await deleteEventImage(eventId, removedId)
+                }
+              } catch (error) {
+                console.error('Failed to remove event image:', error)
+              }
+            }
+
+            for (const file of newFiles) {
+              try {
+                await uploadEventImage(eventId, file)
+              } catch (error) {
+                failedUploads += 1
+                console.error('Failed to upload event image:', error)
+              }
+            }
           } finally {
             setIsUploading(false)
           }
-        } else if (coverRemoved && existingCoverUrl) {
-          try {
-            await deleteEventCover(eventId)
-          } catch (error) {
-            console.error('Failed to remove event cover:', error)
-          }
         }
 
-        showToast({ message: 'Event updated successfully!', variant: 'success' })
+        if (failedUploads > 0) {
+          showToast({
+            message: `Event updated, but ${failedUploads} image${failedUploads === 1 ? '' : 's'} could not be uploaded.`,
+            variant: 'info',
+          })
+        } else {
+          showToast({ message: 'Event updated successfully!', variant: 'success' })
+        }
         navigate(`/events/${eventId}`, { replace: true })
         return
       }
@@ -245,17 +286,28 @@ export default function CreateEventPage() {
       const createdEvent = await createEvent(payload)
 
       let successMessage = 'Your event has been created successfully!'
+      const filesToUpload = galleryItems
+        .filter((item) => !item.isExisting && item.file)
+        .map((item) => item.file!)
 
-      if (image) {
+      if (filesToUpload.length > 0) {
         setIsUploading(true)
+        let failedUploads = 0
         try {
-          await uploadEventCover(createdEvent.id, image)
-        } catch (error) {
-          successMessage = 'Your event was created, but the cover image could not be uploaded.'
-
-          console.error('Failed to upload event cover:', error)
+          for (const file of filesToUpload) {
+            try {
+              await uploadEventImage(createdEvent.id, file)
+            } catch (error) {
+              failedUploads += 1
+              console.error('Failed to upload event image:', error)
+            }
+          }
         } finally {
           setIsUploading(false)
+        }
+
+        if (failedUploads > 0) {
+          successMessage = `Your event was created, but ${failedUploads} image${failedUploads === 1 ? '' : 's'} could not be uploaded.`
         }
       }
 
@@ -274,47 +326,82 @@ export default function CreateEventPage() {
   }
 
   function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-
-    if (!file) return
+    const selectedFiles = Array.from(event.target.files ?? [])
+    if (selectedFiles.length === 0) return
 
     setImageError('')
 
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+    const remainingSlots = MAX_EVENT_IMAGES - galleryItems.length
 
-    if (!allowedTypes.includes(file.type)) {
-      setImageError('Only JPG, PNG, WEBP and GIF images are allowed.')
+    if (remainingSlots <= 0) {
+      setImageError(`You can upload up to ${MAX_EVENT_IMAGES} images per event.`)
       event.target.value = ''
       return
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      setImageError('Image size must not exceed 5 MB.')
-      event.target.value = ''
-      return
+    const errorsList: string[] = []
+    const acceptedItems: GalleryDraftItem[] = []
+
+    for (const file of selectedFiles) {
+      if (acceptedItems.length >= remainingSlots) {
+        errorsList.push(`Only ${MAX_EVENT_IMAGES} images are allowed per event.`)
+        break
+      }
+      if (!allowedTypes.includes(file.type)) {
+        errorsList.push(`"${file.name}" must be JPG, PNG, WEBP, or GIF.`)
+        continue
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        errorsList.push(`"${file.name}" exceeds the 5 MB limit.`)
+        continue
+      }
+
+      const previewUrl = URL.createObjectURL(file)
+      blobUrlsRef.current.push(previewUrl)
+      acceptedItems.push({
+        id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+        previewUrl,
+        file,
+        isExisting: false,
+      })
     }
-    setIsImageLoading(true)
-    setCoverRemoved(false)
-    setImage(file)
-    setImagePreview(URL.createObjectURL(file))
+
+    if (acceptedItems.length > 0) {
+      setGalleryItems((previous) => [...previous, ...acceptedItems])
+    }
+    if (errorsList.length > 0) {
+      setImageError(errorsList[0])
+    }
+
+    event.target.value = ''
   }
 
-  function handleRemoveImage() {
-    setIsImageLoading(false)
-    setImage(null)
-    setImageError('')
-    setImagePreview(null)
-    setCoverRemoved(true)
-    if (imageInputRef.current) {
-      imageInputRef.current.value = ''
+  function handleRemoveImage(targetId: string) {
+    const target = galleryItems.find((item) => item.id === targetId)
+    if (!target) return
+
+    if (target.isExisting) {
+      setRemovedImageIds((previous) =>
+        previous.includes(target.id) ? previous : [...previous, target.id],
+      )
+    } else if (target.previewUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(target.previewUrl)
+      blobUrlsRef.current = blobUrlsRef.current.filter((url) => url !== target.previewUrl)
     }
+
+    setGalleryItems((previous) => previous.filter((item) => item.id !== targetId))
+    setImageError('')
   }
 
   useEffect(() => {
-    if (!imagePreview || !imagePreview.startsWith('blob:')) return
-
-    return () => URL.revokeObjectURL(imagePreview)
-  }, [imagePreview])
+    const urls = blobUrlsRef.current
+    return () => {
+      for (const url of urls) {
+        URL.revokeObjectURL(url)
+      }
+    }
+  }, [])
 
   function clearError(field: string) {
     setErrors((previous) => ({
@@ -323,6 +410,7 @@ export default function CreateEventPage() {
     }))
   }
 
+  const hasNewImages = galleryItems.some((item) => !item.isExisting)
   const hasUnsavedChanges = isEditMode
     ? Boolean(
         initialFormSnapshot &&
@@ -334,8 +422,8 @@ export default function CreateEventPage() {
             form.endTime !== initialFormSnapshot.endTime ||
             form.needed_people !== initialFormSnapshot.needed_people ||
             form.description !== initialFormSnapshot.description ||
-            image !== null ||
-            coverRemoved),
+            hasNewImages ||
+            removedImageIds.length > 0),
       )
     : form.title !== '' ||
       form.category !== '' ||
@@ -345,7 +433,7 @@ export default function CreateEventPage() {
       form.endTime !== '' ||
       form.needed_people !== 8 ||
       form.description !== '' ||
-      image !== null
+      hasNewImages
   return (
     <main className="mt-2 min-h-[calc(100dvh-6rem)] w-full px-2 pb-2">
       <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-4xl border border-[#e0d9ee] bg-ac-background pt-20 pb-2 px-2">
@@ -649,68 +737,89 @@ export default function CreateEventPage() {
                   )}
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="event-image" className="block text-lg text-ac-text">
-                    Event image
-                  </label>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <label htmlFor="event-image" className="block text-lg text-ac-text">
+                      Event images
+                    </label>
+                    <span className="text-xs text-ac-muted tabular-nums">
+                      {galleryItems.length}/{MAX_EVENT_IMAGES}
+                    </span>
+                  </div>
                   <input
                     type="file"
                     ref={imageInputRef}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || galleryItems.length >= MAX_EVENT_IMAGES}
                     id="event-image"
+                    multiple
                     accept="image/jpeg,image/png,image/webp,image/gif"
                     className="hidden"
                     onChange={handleImageChange}
                   />
-                  <div className="relative h-64 w-full">
-                    <label
-                      htmlFor="event-image"
-                      className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-[#D4D4D4] bg-[#ffffff] text-ac-text transition-colors hover:border-[#BEB0E8]"
-                    >
-                      {imagePreview ? (
-                        <img
-                          src={imagePreview}
-                          onLoad={() => setIsImageLoading(false)}
-                          alt="Event preview"
-                          className="h-full w-full rounded-lg object-cover"
-                          onError={() => {
-                            setIsImageLoading(false)
-                            setImageError('Failed to load image preview.')
-                          }}
-                        />
-                      ) : (
-                        <>
-                          <div className="flex items-center justify-center gap-4 rounded-md border border-[#BEB0E8] bg-[#EFEBF9] px-5 py-3 text-lg text-[#5C5C5C]">
-                            <Upload />
-                            <p>Upload an image</p>
-                          </div>
-                          <h5 className="font-inter text-[12px] text-ac-muted">
-                            JPG, PNG, WEBP or GIF, up to 5 MB
-                          </h5>
-                        </>
-                      )}
-                      {(isUploading || isImageLoading) && (
-                        <div
-                          role="status"
-                          className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-lg bg-white/80"
-                        >
-                          <LoadingSpinner size={36} className="text-ac-primary" />
 
-                          <p className="text-sm font-medium text-ac-text">
-                            {isUploading ? 'Uploading image...' : 'Loading image...'}
-                          </p>
-                        </div>
-                      )}
-                    </label>
-                    {imagePreview && !isSubmitting && (
-                      <button
-                        type="button"
-                        disabled={isSubmitting}
-                        onClick={handleRemoveImage}
-                        aria-label="Remove image"
-                        className="absolute top-3 right-3 z-20 cursor-pointer rounded-full bg-black/55 p-2 text-white transition-colors hover:bg-black/80"
+                  <div className="relative">
+                    {galleryItems.length === 0 ? (
+                      <label
+                        htmlFor="event-image"
+                        className="flex h-56 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#BEB0E8] bg-white text-ac-text transition-colors hover:border-[#908AE0] hover:bg-[#faf8ff]"
                       >
-                        <Trash size={20} />
-                      </button>
+                        <div className="flex items-center justify-center gap-3 rounded-xl border border-[#BEB0E8] bg-[#EFEBF9] px-5 py-3 text-base text-[#4f4863] sm:text-lg">
+                          <Upload size={20} />
+                          <p>Upload images</p>
+                        </div>
+                        <p className="font-inter px-4 text-center text-[12px] text-ac-muted">
+                          Up to {MAX_EVENT_IMAGES} photos · JPG, PNG, WEBP or GIF, 5 MB max each
+                        </p>
+                      </label>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                        {galleryItems.map((item, index) => (
+                          <div
+                            key={item.id}
+                            className="group relative aspect-video overflow-hidden rounded-xl border border-[#dcd4ef] bg-[#efeaf9]"
+                          >
+                            <img
+                              src={item.previewUrl}
+                              alt={`Event photo ${index + 1}`}
+                              className="size-full object-cover"
+                            />
+                            {index === 0 && (
+                              <span className="absolute top-1.5 left-1.5 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-[#442477] shadow-xs">
+                                Cover
+                              </span>
+                            )}
+                            {!isSubmitting && (
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveImage(item.id)}
+                                aria-label={`Remove photo ${index + 1}`}
+                                className="absolute top-1.5 right-1.5 cursor-pointer rounded-full bg-black/60 p-1.5 text-white transition-colors hover:bg-black/85"
+                              >
+                                <Trash size={14} />
+                              </button>
+                            )}
+                          </div>
+                        ))}
+
+                        {galleryItems.length < MAX_EVENT_IMAGES && !isSubmitting && (
+                          <label
+                            htmlFor="event-image"
+                            className="flex aspect-video cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#BEB0E8] bg-white text-xs font-medium text-[#5c5373] transition-colors hover:border-[#908AE0] hover:bg-[#f6f3fd]"
+                          >
+                            <Plus size={20} className="text-[#7c6cc4]" aria-hidden="true" />
+                            <span>Add photo</span>
+                          </label>
+                        )}
+                      </div>
+                    )}
+
+                    {isUploading && (
+                      <div
+                        role="status"
+                        className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-2xl bg-white/80 backdrop-blur-xs"
+                      >
+                        <LoadingSpinner size={36} className="text-ac-primary" />
+                        <p className="text-sm font-medium text-ac-text">Updating images...</p>
+                      </div>
                     )}
                   </div>
                   {imageError && <p className="text-sm text-ac-danger">{imageError}</p>}

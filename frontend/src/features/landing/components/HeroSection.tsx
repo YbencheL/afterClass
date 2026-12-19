@@ -23,8 +23,8 @@ export default function HeroSection() {
           Meet new people in your campus
         </h1>
         <p className="mt-2 max-w-[590px] text-base leading-[1.4] text-[#59575e] md:text-[clamp(1rem,1.75vw,1.25rem)]">
-          Find something better than scrolling Find your people, enjoy conversations and drinking
-          coffee !
+          Find something better than scrolling. Discover campus events, join the conversation, and
+          meet your people.
         </p>
         <img
           src={heroImage}

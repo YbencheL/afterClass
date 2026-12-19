@@ -7,6 +7,9 @@ import ChatPanel from '../components/ChatPanel'
 import GroupMembersPanel from '../components/GroupMembersPanel'
 import { useWebSocket } from '../../../shared/realtime/useWebSocket'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
+import UserProfileModal, {
+  type ProfilePreviewUser,
+} from '../../profiles/components/UserProfileModal'
 
 export default function GroupChatPage() {
   const { eventId } = useParams()
@@ -61,6 +64,7 @@ function GroupChatContent({ eventId }: { eventId: string | undefined }) {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
+  const [selectedProfile, setSelectedProfile] = useState<ProfilePreviewUser | null>(null)
   const { subscribe } = useWebSocket()
 
   useEffect(() => {
@@ -205,12 +209,29 @@ function GroupChatContent({ eventId }: { eventId: string | undefined }) {
         </div>
         <div className="flex min-h-0 flex-1 flex-col w-full rounded-4xl bg-[#FFFFFF82] p-2">
           <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 xl:grid-cols-[3fr_2fr] xl:auto-rows-fr xl:items-stretch">
-            <ChatPanel key={event.room_id} creator={event.creator} roomId={event.room_id} />
+            <ChatPanel
+              key={event.room_id}
+              creator={event.creator}
+              roomId={event.room_id}
+              onSelectProfile={setSelectedProfile}
+            />
 
-            <GroupMembersPanel creator={event.creator} members={event.accepted_members} />
+            <GroupMembersPanel
+              creator={event.creator}
+              members={event.accepted_members}
+              onSelectProfile={setSelectedProfile}
+            />
           </div>
         </div>
       </div>
+
+      {selectedProfile && (
+        <UserProfileModal
+          key={selectedProfile.id}
+          user={selectedProfile}
+          onClose={() => setSelectedProfile(null)}
+        />
+      )}
     </main>
   )
 }

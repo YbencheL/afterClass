@@ -3,14 +3,21 @@ import MessageItem from './MessageItem'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { Fragment } from 'react'
 import UnreadMessagesSeparator from './UnreadMessagesSeparator'
+import type { ProfilePreviewUser } from '../../profiles/components/UserProfileModal'
 
 type MessageListProps = {
   messages: ChatMessage[]
   creatorId: string
   initialUnread: UnreadSnapshot | null
+  onSelectProfile: (user: ProfilePreviewUser) => void
 }
 
-export default function MessageList({ messages, creatorId, initialUnread }: MessageListProps) {
+export default function MessageList({
+  messages,
+  creatorId,
+  initialUnread,
+  onSelectProfile,
+}: MessageListProps) {
   const { user } = useAuth()
   const firstUnreadMessageId =
     initialUnread && initialUnread.count > 0
@@ -39,7 +46,12 @@ export default function MessageList({ messages, creatorId, initialUnread }: Mess
             <UnreadMessagesSeparator count={initialUnread.count} />
           )}
 
-          <MessageItem message={message} currentUserId={user?.id} creatorId={creatorId} />
+          <MessageItem
+            message={message}
+            currentUserId={user?.id}
+            creatorId={creatorId}
+            onSelectProfile={onSelectProfile}
+          />
         </Fragment>
       ))}
     </div>

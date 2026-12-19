@@ -59,10 +59,11 @@ export async function searchUsers(query: string, signal?: AbortSignal) {
   return response.data
 }
 
-export async function findUserByUsername(username: string) {
+export async function findUserByUsername(username: string, signal?: AbortSignal) {
   const response = await fetchFriendData<PublicUserResponse>(
     `/users/${encodeURIComponent(username.trim())}`,
     'Failed to find user.',
+    { signal },
   )
 
   return response.data
