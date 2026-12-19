@@ -7,12 +7,73 @@ import prisma from '../src/db.js';
 const DEMO_PASSWORD = 'Password123!';
 const EMAIL_DOMAIN = 'seed.local';
 
+const CATEGORY_DEFAULT_IMAGE = {
+    sports: '/events/defaults/sports.png',
+    games: '/events/defaults/games.png',
+    education: '/events/defaults/education.png',
+    social: '/events/defaults/social.png',
+    arts: '/events/defaults/art.png',
+    outdoors: '/events/defaults/outdoors.png',
+    technology: '/events/defaults/technology.png',
+    other: '/events/defaults/others.png',
+};
+
+const CATEGORY_GALLERY_EXTRAS = {
+    sports: [
+        '/events/defaults/outdoors.png',
+        '/events/defaults/social.png',
+        '/events/defaults/others.png',
+    ],
+    games: [
+        '/events/defaults/social.png',
+        '/events/defaults/education.png',
+        '/events/defaults/others.png',
+    ],
+    education: [
+        '/events/defaults/technology.png',
+        '/events/defaults/social.png',
+        '/events/defaults/others.png',
+    ],
+    social: [
+        '/events/defaults/outdoors.png',
+        '/events/defaults/art.png',
+        '/events/defaults/games.png',
+    ],
+    arts: [
+        '/events/defaults/social.png',
+        '/events/defaults/outdoors.png',
+        '/events/defaults/others.png',
+    ],
+    outdoors: [
+        '/events/defaults/sports.png',
+        '/events/defaults/social.png',
+        '/events/defaults/art.png',
+    ],
+    technology: [
+        '/events/defaults/education.png',
+        '/events/defaults/social.png',
+        '/events/defaults/games.png',
+    ],
+    other: [
+        '/events/defaults/social.png',
+        '/events/defaults/outdoors.png',
+        '/events/defaults/art.png',
+    ],
+};
+
+function buildEventGallery(category, count) {
+    const primary = CATEGORY_DEFAULT_IMAGE[category] ?? CATEGORY_DEFAULT_IMAGE.other;
+    const extras = CATEGORY_GALLERY_EXTRAS[category] ?? CATEGORY_GALLERY_EXTRAS.other;
+    return [primary, ...extras].slice(0, Math.max(1, Math.min(count, 4)));
+}
+
 const NAMES = [
     'Amine', 'Yasmine', 'Omar', 'Salma', 'Youssef', 'Khadija', 'Hamza', 'Imane',
     'Mehdi', 'Zineb', 'Anas', 'Hajar', 'Ilyas', 'Sara', 'Reda', 'Meryem',
     'Bilal', 'Nada', 'Zakaria', 'Aya', 'Ayoub', 'Lina', 'Soufiane', 'Rania',
     'Walid', 'Fatima', 'Karim', 'Houda', 'Adam', 'Ghita', 'Tarik', 'Soukaina',
     'Hicham', 'Nour', 'Idriss', 'Kenza', 'Marouane', 'Siham', 'Yahya', 'Dounia',
+    'Nabil', 'Chaimae', 'Rami', 'Sofia', 'Taha', 'Ines',
 ];
 
 const BIOS = [
@@ -24,34 +85,34 @@ const BIOS = [
     'Music, open mic nights, and weekend cooking hangouts with campus friends.',
 ];
 
-// [category, title, place, description, needed_people]
+// [category, title, place, description, needed_people, imageCount]
 const UPCOMING_TEMPLATES = [
-    ['sports', 'Friendly 5v5 Football Match', 'Main Football Field & Track, UM6P Benguerir', 'Casual 5v5 evening match on pitch B. All skill levels welcome, bibs provided!', 10],
-    ['sports', 'Sunset Padel Doubles', 'Sports Complex & Padel Courts, UM6P Benguerir', 'Friendly rotating doubles at the UM6P padel courts. Extra rackets available.', 4],
-    ['sports', 'Morning 5K Campus Run', 'Main Football Field & Track, UM6P Benguerir', 'Easy conversational pace around the track and Green City Park.', 12],
-    ['sports', 'Basketball 3v3 Pickup', 'Sports Complex & Padel Courts, UM6P Benguerir', 'Fast-paced 3v3 games right after classes.', 9],
-    ['games', 'Campus Chess Evening', 'Student Center, UM6P Benguerir', 'Rapid & blitz friendly games at the Student Center lounge. Boards provided!', 8],
-    ['games', 'Board Games & Catan Night', 'Student Residences, UM6P Benguerir', 'Catan, Codenames, Uno and tea in the residence common lounge.', 10],
-    ['games', 'EA FC Knockout Tournament', 'Student Center, UM6P Benguerir', '16-player bracket at the Student Center gaming corner.', 16],
-    ['education', 'Algorithms & Graph Theory Prep', 'Learning Center & Library, UM6P Benguerir', 'Working through BFS/DFS and dynamic programming problems together.', 8],
-    ['education', 'Linear Algebra Revision Jam', 'Learning Center & Library, UM6P Benguerir', 'Solving past exam papers in study room 3.', 10],
-    ['education', 'English & Darija Speaking Club', 'Cafeteria & Coffee Lounge, UM6P Benguerir', 'Relaxed language practice over coffee on the cafeteria terrace.', 12],
-    ['education', 'AI Research Paper Reading', 'StartGate Innovation Hub, UM6P Benguerir', 'Weekly discussion on LLM agents and practical architectures.', 10],
-    ['social', 'Coffee & Catch-up', 'Cafeteria & Coffee Lounge, UM6P Benguerir', 'Take a break between sessions and meet new people over coffee.', 8],
-    ['social', 'Outdoor Cinema Night', 'ABS & Auditorium, UM6P Benguerir', 'We vote on the movie at 19:30 and watch together with popcorn.', 25],
-    ['social', 'Freshers Welcome Meetup', 'Student Center, UM6P Benguerir', 'Say hi, swap tips about Benguerir campus, and make friends.', 18],
-    ['social', 'Picnic on the Green Lawn', 'Green City Park, Benguerir', 'Bring snacks or drinks to share on the park grass.', 14],
-    ['arts', 'Campus Sketching & Watercolors', 'ABS & Auditorium, UM6P Benguerir', 'Bring a sketchbook or borrow pencils — chill creative hour.', 10],
-    ['arts', 'Acoustic Open Mic Night', 'Student Center, UM6P Benguerir', 'Guitars, poetry, singing, or just cheering in the crowd!', 20],
-    ['arts', 'Golden Hour Photography Walk', 'UM6P Main Gate, Avenue Mohammed VI', 'Walking from Main Gate through the Pergola for golden hour shots.', 8],
-    ['outdoors', 'Sunset Walk Group', 'Green City Park, Benguerir', 'Relaxed evening walk through the park trails and lakes.', 10],
-    ['outdoors', 'Green City Cycling Loop', 'North Gate, UM6P Benguerir', '12 km loop around Benguerir Green City. Bring your own bike.', 12],
-    ['outdoors', 'Stargazing & Astronomy Night', 'Green City Park, Benguerir', 'Telescope setup away from campus lights — bring a warm jacket!', 16],
-    ['technology', 'Late Night Build & Hack Session', '1337 Coding School, UM6P Benguerir', 'Bring your side project and build alongside fellow devs.', 14],
-    ['technology', 'Full-Stack React + Prisma Workshop', '1337 Coding School, UM6P Benguerir', 'Hands-on mini app sprint from schema to UI.', 15],
-    ['technology', 'Startup Pitch Feedback Circle', 'StartGate Innovation Hub, UM6P Benguerir', 'Practice 3-minute pitches and get constructive peer feedback.', 12],
-    ['other', 'Community Cooking Night', 'Student Residences, UM6P Benguerir', 'Tagine and dessert together in the shared residence kitchen.', 8],
-    ['other', 'Book Swap & Coffee', 'Learning Center & Library, UM6P Benguerir', 'Bring a book you finished and swap it for something new.', 12],
+    ['sports', 'Friendly 5v5 Football Match', 'Main Football Field & Track, UM6P Benguerir', 'Casual 5v5 evening match on pitch B. All skill levels welcome, bibs provided!', 10, 4],
+    ['sports', 'Sunset Padel Doubles', 'Sports Complex & Padel Courts, UM6P Benguerir', 'Friendly rotating doubles at the UM6P padel courts. Extra rackets available.', 4, 3],
+    ['sports', 'Morning 5K Campus Run', 'Main Football Field & Track, UM6P Benguerir', 'Easy conversational pace around the track and Green City Park.', 12, 3],
+    ['sports', 'Basketball 3v3 Pickup', 'Sports Complex & Padel Courts, UM6P Benguerir', 'Fast-paced 3v3 games right after classes.', 9, 2],
+    ['games', 'Campus Chess Evening', 'Student Center, UM6P Benguerir', 'Rapid & blitz friendly games at the Student Center lounge. Boards provided!', 8, 3],
+    ['games', 'Board Games & Catan Night', 'Student Residences, UM6P Benguerir', 'Catan, Codenames, Uno and tea in the residence common lounge.', 3, 2], // locked/full event
+    ['games', 'EA FC Knockout Tournament', 'Student Center, UM6P Benguerir', '16-player bracket at the Student Center gaming corner.', 16, 4],
+    ['education', 'Algorithms & Graph Theory Prep', 'Learning Center & Library, UM6P Benguerir', 'Working through BFS/DFS and dynamic programming problems together.', 8, 2],
+    ['education', 'Linear Algebra Revision Jam', 'Learning Center & Library, UM6P Benguerir', 'Solving past exam papers in study room 3.', 10, 1],
+    ['education', 'English & Darija Speaking Club', 'Cafeteria & Coffee Lounge, UM6P Benguerir', 'Relaxed language practice over coffee on the cafeteria terrace.', 12, 2],
+    ['education', 'AI Research Paper Reading', 'StartGate Innovation Hub, UM6P Benguerir', 'Weekly discussion on LLM agents and practical architectures.', 10, 3],
+    ['social', 'Coffee & Catch-up', 'Cafeteria & Coffee Lounge, UM6P Benguerir', 'Take a break between sessions and meet new people over coffee.', 8, 3],
+    ['social', 'Outdoor Cinema Night', 'ABS & Auditorium, UM6P Benguerir', 'We vote on the movie at 19:30 and watch together with popcorn.', 25, 4],
+    ['social', 'Freshers Welcome Meetup', 'Student Center, UM6P Benguerir', 'Say hi, swap tips about Benguerir campus, and make friends.', 18, 2],
+    ['social', 'Picnic on the Green Lawn', 'Green City Park, Benguerir', 'Bring snacks or drinks to share on the park grass.', 14, 3],
+    ['arts', 'Campus Sketching & Watercolors', 'ABS & Auditorium, UM6P Benguerir', 'Bring a sketchbook or borrow pencils — chill creative hour.', 10, 3],
+    ['arts', 'Acoustic Open Mic Night', 'Student Center, UM6P Benguerir', 'Guitars, poetry, singing, or just cheering in the crowd!', 20, 2],
+    ['arts', 'Golden Hour Photography Walk', 'UM6P Main Gate, Avenue Mohammed VI', 'Walking from Main Gate through the Pergola for golden hour shots.', 8, 4],
+    ['outdoors', 'Sunset Walk Group', 'Green City Park, Benguerir', 'Relaxed evening walk through the park trails and lakes.', 10, 3],
+    ['outdoors', 'Green City Cycling Loop', 'North Gate, UM6P Benguerir', '12 km loop around Benguerir Green City. Bring your own bike.', 12, 2],
+    ['outdoors', 'Stargazing & Astronomy Night', 'Green City Park, Benguerir', 'Telescope setup away from campus lights — bring a warm jacket!', 16, 1],
+    ['technology', 'Late Night Build & Hack Session', '1337 Coding School, UM6P Benguerir', 'Bring your side project and build alongside fellow devs.', 14, 3],
+    ['technology', 'Full-Stack React + Prisma Workshop', '1337 Coding School, UM6P Benguerir', 'Hands-on mini app sprint from schema to UI.', 15, 2],
+    ['technology', 'Startup Pitch Feedback Circle', 'StartGate Innovation Hub, UM6P Benguerir', 'Practice 3-minute pitches and get constructive peer feedback.', 12, 1],
+    ['other', 'Community Cooking Night', 'Student Residences, UM6P Benguerir', 'Tagine and dessert together in the shared residence kitchen.', 8, 3],
+    ['other', 'Book Swap & Coffee', 'Learning Center & Library, UM6P Benguerir', 'Bring a book you finished and swap it for something new.', 12, 2],
 ];
 
 // [category, title, place, description, defaultImage, daysAgo, needed, reviews, photos, comments]
@@ -259,7 +320,7 @@ async function main() {
     const password_hash = await bcrypt.hash(DEMO_PASSWORD, 10);
     const now = new Date();
 
-    // 1. Create 40 campus users
+    // 1. Create 46 campus users (plus dedicated fresh & admin test accounts)
     const users = [];
     for (let i = 0; i < NAMES.length; i++) {
         const name = NAMES[i];
@@ -271,14 +332,40 @@ async function main() {
                 password_hash,
                 display_name: name,
                 bio: BIOS[i % BIOS.length],
-                created_at: new Date(now.getTime() - (30 - (i % 20)) * 24 * 60 * 60 * 1000),
+                created_at: new Date(now.getTime() - (35 - (i % 25)) * 24 * 60 * 60 * 1000),
             },
         });
         users.push(user);
     }
-    console.log(`Created ${users.length} users`);
 
-    // 2. Friendships (rich friend network across users)
+    // Fresh account with NO active created event and NO active applications
+    // (ideal for testing Create Event, multi-image upload, and the ticket-cut Apply flow!)
+    const freshUser = await prisma.user.create({
+        data: {
+            username: 'fresh_tester',
+            email: `fresh@${EMAIL_DOMAIN}`,
+            password_hash,
+            display_name: 'Fresh Tester',
+            bio: 'New to AfterClass! Ready to host my first event and try out campus activities.',
+            created_at: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000),
+        },
+    });
+
+    // Dedicated seed admin account (for testing /admin user management)
+    const seedAdmin = await prisma.user.create({
+        data: {
+            username: 'campus_admin',
+            email: `admin@${EMAIL_DOMAIN}`,
+            password_hash,
+            display_name: 'Campus Admin',
+            bio: 'Platform administrator account for local testing.',
+            role: 'admin',
+            created_at: new Date(now.getTime() - 40 * 24 * 60 * 60 * 1000),
+        },
+    });
+    console.log(`Created ${users.length + 2} users (including fresh_tester and campus_admin)`);
+
+    // 2. Friendships (leaves some users NOT friends so both "Friends" & "Add friend" can be tested!)
     const friendships = [];
     for (let i = 0; i < users.length; i++) {
         for (let offset = 1; offset <= 10; offset++) {
@@ -287,18 +374,26 @@ async function main() {
             friendships.push({ user_id: target.id, friend_id: users[i].id, created_at: now });
         }
     }
+    // Give fresh_tester a handful of friends so Invite Friends modal is populated right away
+    for (const target of users.slice(0, 6)) {
+        friendships.push({ user_id: freshUser.id, friend_id: target.id, created_at: now });
+        friendships.push({ user_id: target.id, friend_id: freshUser.id, created_at: now });
+    }
     await prisma.friendship.createMany({ data: friendships, skipDuplicates: true });
-    console.log(`Created friend network`);
+    console.log('Created friend network');
 
-    // 3. Upcoming events:
-    //    - users[0] (amine_01) creates UPCOMING_TEMPLATES[0] (open, editable, with accepted + pending requests!)
-    //    - users[1..25] create upcoming events across UM6P landmarks (creating both single pins and area clusters on Map!)
+    // 3. Upcoming events with multi-image galleries (event_images + synced cover_image_url)
+    const LOCKED_EVENT_INDEX = 5; // Board Games & Catan Night (needed_people = 3)
     const upcomingEvents = [];
+    let eventImageCount = 0;
+
     for (let i = 0; i < UPCOMING_TEMPLATES.length; i++) {
-        const [category, title, place, description, neededPeople] = UPCOMING_TEMPLATES[i];
+        const [category, title, place, description, neededPeople, imageCount] = UPCOMING_TEMPLATES[i];
         const creator = users[i];
         const starts_at = futureStart(i);
         const ends_at = new Date(starts_at.getTime() + 2 * 60 * 60 * 1000);
+        const gallery = buildEventGallery(category, imageCount);
+        const status = i === LOCKED_EVENT_INDEX ? 'locked' : 'open';
 
         const event = await prisma.event.create({
             data: {
@@ -307,41 +402,183 @@ async function main() {
                 category,
                 place,
                 description,
-                cover_image_url: `/events/defaults/${category === 'arts' ? 'art' : category === 'other' ? 'others' : category}.png`,
+                cover_image_url: gallery[0],
                 needed_people: neededPeople,
                 starts_at,
                 ends_at,
-                status: 'open',
+                status,
                 room: { create: {} },
+                images: {
+                    create: gallery.map((image_url, position) => ({
+                        image_url,
+                        position,
+                    })),
+                },
             },
             include: { room: { select: { id: true } } },
         });
         upcomingEvents.push(event);
+        eventImageCount += gallery.length;
     }
-    console.log(`Created ${upcomingEvents.length} upcoming events`);
 
-    // 4. Applications & Group Chat messages on upcoming events:
-    //    Give users[26..39] active accepted/pending applications spread across upcomingEvents
-    //    so Explore shows overlapping participant avatars (1/10, 2/4, etc.) & My Events / Chat are active!
-    const remainingApplicants = users.slice(UPCOMING_TEMPLATES.length);
+    // One cancelled upcoming event (tests cancelled badge, filters, system message & notifications)
+    const cancelledStart = futureStart(10);
+    cancelledStart.setUTCHours(20, 0, 0, 0);
+    const cancelledGallery = buildEventGallery('social', 2);
+    const cancelledEvent = await prisma.event.create({
+        data: {
+            creator_id: users[42].id,
+            title: 'Rooftop Acoustic Night (Cancelled)',
+            category: 'social',
+            place: 'ABS & Auditorium, UM6P Benguerir',
+            description: 'Cancelled due to windy weather forecast — will reschedule next week.',
+            cover_image_url: cancelledGallery[0],
+            needed_people: 12,
+            starts_at: cancelledStart,
+            ends_at: new Date(cancelledStart.getTime() + 2 * 60 * 60 * 1000),
+            status: 'cancelled',
+            room: { create: {} },
+            images: {
+                create: cancelledGallery.map((image_url, position) => ({
+                    image_url,
+                    position,
+                })),
+            },
+        },
+        include: { room: { select: { id: true } } },
+    });
+    eventImageCount += cancelledGallery.length;
+    console.log(
+        `Created ${upcomingEvents.length} upcoming events (+1 cancelled) with ${eventImageCount} gallery images`,
+    );
+
+    // 4. Applications, group chats, unread states & notifications
     const messagesToSeed = [];
     const notificationsToSeed = [];
+    const primaryUser = users[0]; // amine_01
+    const primaryEvent = upcomingEvents[0]; // Friendly 5v5 Football Match (4 images!)
+    const lockedEvent = upcomingEvents[LOCKED_EVENT_INDEX];
 
-    for (let i = 0; i < remainingApplicants.length; i++) {
-        const applicant = remainingApplicants[i];
-        const targetEvent = upcomingEvents[i % 7]; // cluster participants on first 7 events so avatars show nicely
-        const status = i % 4 === 3 ? 'pending' : 'accepted';
+    // 4a. Fill amine_01's own event with 3 accepted members + 3 pending requests
+    //     (great for testing New requests, Total members, clickable profiles, accept/reject/kick, and chat!)
+    const primaryAccepted = [users[26], users[27], users[28]];
+    const primaryPending = [users[29], users[30], users[31]];
+
+    for (let i = 0; i < primaryAccepted.length; i++) {
+        const applicant = primaryAccepted[i];
+        await prisma.application.create({
+            data: {
+                event_id: primaryEvent.id,
+                applicant_id: applicant.id,
+                status: 'accepted',
+                created_at: new Date(now.getTime() - (6 - i) * 30 * 60 * 1000),
+            },
+        });
+        await prisma.roomReadState.create({
+            data: { room_id: primaryEvent.room.id, user_id: applicant.id },
+        });
+    }
+
+    for (let i = 0; i < primaryPending.length; i++) {
+        const applicant = primaryPending[i];
+        await prisma.application.create({
+            data: {
+                event_id: primaryEvent.id,
+                applicant_id: applicant.id,
+                status: 'pending',
+                created_at: new Date(now.getTime() - (3 - i) * 15 * 60 * 1000),
+            },
+        });
+        notificationsToSeed.push({
+            user_id: primaryUser.id,
+            event_id: primaryEvent.id,
+            type: 'applied',
+            is_read: false,
+            created_at: new Date(now.getTime() - (3 - i) * 15 * 60 * 1000),
+        });
+    }
+
+    // Seed lively chat messages in amine_01's event (including a system message)
+    const primaryChatMessages = [
+        {
+            room_id: primaryEvent.room.id,
+            sender_id: null,
+            type: 'system',
+            content: `${primaryAccepted[0].display_name} joined the event.`,
+            created_at: new Date(now.getTime() - 90 * 60 * 1000),
+        },
+        {
+            room_id: primaryEvent.room.id,
+            sender_id: primaryUser.id,
+            type: 'user',
+            content: 'Welcome to the group chat! Meet 10 mins before kickoff near pitch B bleachers.',
+            created_at: new Date(now.getTime() - 60 * 60 * 1000),
+        },
+        {
+            room_id: primaryEvent.room.id,
+            sender_id: primaryAccepted[0].id,
+            type: 'user',
+            content: 'I can bring a spare ball and bibs if needed!',
+            created_at: new Date(now.getTime() - 40 * 60 * 1000),
+        },
+        {
+            room_id: primaryEvent.room.id,
+            sender_id: primaryAccepted[1].id,
+            type: 'user',
+            content: 'Awesome, see you all on the pitch. Does anyone have extra shin guards?',
+            created_at: new Date(now.getTime() - 25 * 60 * 1000),
+        },
+        {
+            room_id: primaryEvent.room.id,
+            sender_id: primaryAccepted[2].id,
+            type: 'user',
+            content: 'I have an extra pair — I will bring them along!',
+            created_at: new Date(now.getTime() - 10 * 60 * 1000),
+        },
+    ];
+    await prisma.message.createMany({ data: primaryChatMessages });
+
+    // 4b. Fill lockedEvent (needed_people = 3) so status === 'locked' matches real capacity 3/3!
+    const lockedMembers = [users[32], users[33], users[34]];
+    for (const member of lockedMembers) {
+        await prisma.application.create({
+            data: {
+                event_id: lockedEvent.id,
+                applicant_id: member.id,
+                status: 'accepted',
+                created_at: new Date(now.getTime() - 45 * 60 * 1000),
+            },
+        });
+        await prisma.roomReadState.create({
+            data: { room_id: lockedEvent.room.id, user_id: member.id },
+        });
+    }
+    messagesToSeed.push({
+        room_id: lockedEvent.room.id,
+        sender_id: null,
+        type: 'system',
+        content: 'Event is now full and locked!',
+        created_at: new Date(now.getTime() - 30 * 60 * 1000),
+    });
+
+    // 4c. Spread remaining non-creator users across other upcoming events (one active event each!)
+    const otherApplicants = users.slice(35, 42);
+    for (let i = 0; i < otherApplicants.length; i++) {
+        const applicant = otherApplicants[i];
+        const targetIndex = [1, 2, 3, 4, 6, 7, 11][i % 7];
+        const targetEvent = upcomingEvents[targetIndex];
+        const status = i % 3 === 2 ? 'pending' : 'accepted';
 
         await prisma.application.create({
             data: {
                 event_id: targetEvent.id,
                 applicant_id: applicant.id,
                 status,
-                created_at: now,
+                created_at: new Date(now.getTime() - (20 + i) * 60 * 1000),
             },
         });
 
-        if (status === 'accepted' && targetEvent.room) {
+        if (status === 'accepted') {
             await prisma.roomReadState.create({
                 data: { room_id: targetEvent.room.id, user_id: applicant.id },
             });
@@ -350,7 +587,7 @@ async function main() {
                 sender_id: applicant.id,
                 type: 'user',
                 content: `Hey everyone! Excited for ${targetEvent.title} at ${targetEvent.place.split(',')[0]}.`,
-                created_at: new Date(now.getTime() - (10 - i) * 60 * 1000),
+                created_at: new Date(now.getTime() - (15 - i) * 60 * 1000),
             });
         } else {
             notificationsToSeed.push({
@@ -363,18 +600,128 @@ async function main() {
         }
     }
 
-    // Add a pending request to amine_01's event (upcomingEvents[0]) from user[39] if not already
-    // and give amine_01 (users[0]) a second non-overlapping joined event?
-    // Note: amine_01 already created upcomingEvents[0]; let's also ensure upcomingEvents[0] has chat + pending requests!
-    if (upcomingEvents[0].room) {
-        messagesToSeed.push({
-            room_id: upcomingEvents[0].room.id,
-            sender_id: users[0].id,
+    // 4d. Give amine_01 non-overlapping participation states across upcoming events
+    //     so My Events, Explore status badges, Leave/Cancel request, and Unread chat can all be tested!
+    //     - upcomingEvents[1] (day +2, 11:00): accepted (with unread chat messages!)
+    //     - upcomingEvents[2] (day +3, 14:00): pending (test Cancel request)
+    //     - upcomingEvents[3] (day +4, 16:00): rejected (test Request declined badge)
+    //     - cancelledEvent (day +11, 20:00): rejected + cancelled notification
+    const joinedEvent = upcomingEvents[1];
+    const pendingEvent = upcomingEvents[2];
+    const rejectedEvent = upcomingEvents[3];
+
+    await prisma.application.create({
+        data: {
+            event_id: joinedEvent.id,
+            applicant_id: primaryUser.id,
+            status: 'accepted',
+            created_at: new Date(now.getTime() - 4 * 60 * 60 * 1000),
+        },
+    });
+    const firstJoinedMsg = await prisma.message.create({
+        data: {
+            room_id: joinedEvent.room.id,
+            sender_id: joinedEvent.creator_id,
             type: 'user',
-            content: 'Welcome to the group chat! Meet 10 mins before kickoff near the main bleachers.',
-            created_at: new Date(now.getTime() - 25 * 60 * 1000),
-        });
-    }
+            content: 'Hey! Court 2 is booked from 11:00. Who needs an extra racket?',
+            created_at: new Date(now.getTime() - 3 * 60 * 60 * 1000),
+        },
+    });
+    // Place amine_01's read cursor before the newer unread message below
+    await prisma.roomReadState.create({
+        data: {
+            room_id: joinedEvent.room.id,
+            user_id: primaryUser.id,
+            last_read_message_id: firstJoinedMsg.id,
+        },
+    });
+    messagesToSeed.push(
+        {
+            room_id: joinedEvent.room.id,
+            sender_id: joinedEvent.creator_id,
+            type: 'user',
+            content: 'Just a heads up — I brought two spare cans of padel balls!',
+            created_at: new Date(now.getTime() - 20 * 60 * 1000),
+        },
+        {
+            room_id: joinedEvent.room.id,
+            sender_id: users[35].id,
+            type: 'user',
+            content: 'Nice, I am heading over 5 minutes early to warm up.',
+            created_at: new Date(now.getTime() - 12 * 60 * 1000),
+        },
+    );
+
+    await prisma.application.create({
+        data: {
+            event_id: pendingEvent.id,
+            applicant_id: primaryUser.id,
+            status: 'pending',
+            created_at: new Date(now.getTime() - 2 * 60 * 60 * 1000),
+        },
+    });
+    await prisma.application.create({
+        data: {
+            event_id: rejectedEvent.id,
+            applicant_id: primaryUser.id,
+            status: 'rejected',
+            created_at: new Date(now.getTime() - 5 * 60 * 60 * 1000),
+        },
+    });
+    await prisma.application.create({
+        data: {
+            event_id: cancelledEvent.id,
+            applicant_id: primaryUser.id,
+            status: 'rejected',
+            created_at: new Date(now.getTime() - 24 * 60 * 60 * 1000),
+        },
+    });
+    messagesToSeed.push({
+        room_id: cancelledEvent.room.id,
+        sender_id: null,
+        type: 'system',
+        content: 'This event was cancelled by its creator.',
+        created_at: new Date(now.getTime() - 60 * 60 * 1000),
+    });
+
+    // Diverse notifications for amine_01
+    notificationsToSeed.push(
+        {
+            user_id: primaryUser.id,
+            event_id: joinedEvent.id,
+            type: 'accepted',
+            is_read: false,
+            created_at: new Date(now.getTime() - 3 * 60 * 60 * 1000),
+        },
+        {
+            user_id: primaryUser.id,
+            event_id: upcomingEvents[4].id,
+            type: 'invited',
+            is_read: false,
+            created_at: new Date(now.getTime() - 90 * 60 * 1000),
+        },
+        {
+            user_id: primaryUser.id,
+            event_id: rejectedEvent.id,
+            type: 'rejected',
+            is_read: true,
+            created_at: new Date(now.getTime() - 4 * 60 * 60 * 1000),
+        },
+        {
+            user_id: primaryUser.id,
+            event_id: joinedEvent.id,
+            type: 'edited',
+            is_read: true,
+            created_at: new Date(now.getTime() - 2 * 60 * 60 * 1000),
+        },
+        {
+            user_id: primaryUser.id,
+            event_id: cancelledEvent.id,
+            type: 'cancelled',
+            is_read: true,
+            created_at: new Date(now.getTime() - 60 * 60 * 1000),
+        },
+    );
 
     if (messagesToSeed.length > 0) {
         await prisma.message.createMany({ data: messagesToSeed });
@@ -383,12 +730,13 @@ async function main() {
         await prisma.notification.createMany({ data: notificationsToSeed });
     }
 
-    // 5. Past completed events + Ratings + Community Memory Photos + Hearts + Comments!
+    // 5. Past completed events + Event Gallery Images + Read-only chat history + Ratings + Memories!
     let pastCount = 0;
     let photoCount = 0;
     let ratingCount = 0;
     let heartCount = 0;
     let commentCount = 0;
+    let pastGalleryCount = 0;
 
     for (let i = 0; i < PAST_MEMORY_TEMPLATES.length; i++) {
         const [
@@ -404,9 +752,11 @@ async function main() {
             comments,
         ] = PAST_MEMORY_TEMPLATES[i];
 
-        const creator = users[(i + 1) % 15]; // amine_01 (users[0]) participates in several past events!
+        const creator = users[(i + 1) % 15]; // amine_01 participates in several past events!
         const ends_at = new Date(now.getTime() - daysAgo * 24 * 60 * 60 * 1000);
         const starts_at = new Date(ends_at.getTime() - 2 * 60 * 60 * 1000);
+
+        const galleryUrls = [...new Set([coverUrl, ...photos.map(([url]) => url)])];
 
         const pastEvent = await prisma.event.create({
             data: {
@@ -415,21 +765,28 @@ async function main() {
                 category,
                 place,
                 description,
-                cover_image_url: coverUrl,
+                cover_image_url: galleryUrls[0],
                 needed_people: neededPeople,
                 starts_at,
                 ends_at,
                 status: 'passed',
                 created_at: new Date(starts_at.getTime() - 2 * 24 * 60 * 60 * 1000),
                 room: { create: {} },
+                images: {
+                    create: galleryUrls.map((image_url, position) => ({
+                        image_url,
+                        position,
+                    })),
+                },
             },
             include: { room: { select: { id: true } } },
         });
         pastCount++;
+        pastGalleryCount += galleryUrls.length;
 
-        // Attendees for this past event (always include users[0] on even indexes so Amine can rate & post photos!)
+        // Attendees (include amine_01 on even indexes so Amine can rate & post memory photos!)
         const attendeePool = [
-            ...(i % 2 === 0 && creator.id !== users[0].id ? [users[0]] : []),
+            ...(i % 2 === 0 && creator.id !== primaryUser.id ? [primaryUser] : []),
             users[(i + 16) % users.length],
             users[(i + 17) % users.length],
             users[(i + 18) % users.length],
@@ -452,8 +809,30 @@ async function main() {
             }
         }
 
-        // Ratings (skip users[0] on i === 0 so Amine still has an open 7-day rating prompt!)
-        const raters = attendeePool.filter((u) => !(i === 0 && u.id === users[0].id));
+        // Seed brief read-only chat history on past events
+        if (pastEvent.room) {
+            await prisma.message.createMany({
+                data: [
+                    {
+                        room_id: pastEvent.room.id,
+                        sender_id: creator.id,
+                        type: 'user',
+                        content: `Thanks everyone for coming to ${title}!`,
+                        created_at: new Date(ends_at.getTime() + 10 * 60 * 1000),
+                    },
+                    {
+                        room_id: pastEvent.room.id,
+                        sender_id: attendeePool[0]?.id ?? creator.id,
+                        type: 'user',
+                        content: 'Had a blast — already added my photos to Memories!',
+                        created_at: new Date(ends_at.getTime() + 25 * 60 * 1000),
+                    },
+                ],
+            });
+        }
+
+        // Ratings (skip amine_01 on i === 0 so Amine still has an open 7-day rating prompt!)
+        const raters = attendeePool.filter((u) => !(i === 0 && u.id === primaryUser.id));
         for (let r = 0; r < Math.min(reviews.length, raters.length); r++) {
             const [score, comment] = reviews[r];
             await prisma.rating.create({
@@ -485,7 +864,7 @@ async function main() {
             photoCount++;
         }
 
-        // Memory hearts
+        // Memory hearts (kept clear of amine_01 so toggling hearts works immediately)
         const heartUsers = users.slice(5, 11 + ((i * 3) % 8));
         for (const hUser of heartUsers) {
             await prisma.memoryHeart.create({
@@ -515,12 +894,13 @@ async function main() {
     }
 
     console.log(
-        `Created ${pastCount} past events with ${ratingCount} ratings, ${photoCount} memory photos, ${heartCount} hearts, and ${commentCount} comments.`,
+        `Created ${pastCount} past events (${pastGalleryCount} gallery images) with ${ratingCount} ratings, ${photoCount} memory photos, ${heartCount} hearts, and ${commentCount} comments.`,
     );
-    console.log(`\nDone! Log in with:`);
-    console.log(`  Email:    ${users[0].email}`);
-    console.log(`  Password: ${DEMO_PASSWORD}`);
-    console.log(`(Or any other seed user like ${users[1].email} / ${users[26].email})`);
+    console.log('\nDone! Test accounts (all use the same password):');
+    console.log(`  Password:       ${DEMO_PASSWORD}`);
+    console.log(`  Main demo user: ${primaryUser.email}  (creator w/ 4-photo event, requests, accepted, pending, rejected, unread chat, notifications, memories, open rating)`);
+    console.log(`  Fresh tester:   ${freshUser.email}   (no active event/applications — ideal for testing Create Event & ticket Apply)`);
+    console.log(`  Admin tester:   ${seedAdmin.email}   (admin dashboard access at /admin)`);
 }
 
 main()
