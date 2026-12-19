@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Search, X, UserRound } from 'lucide-react'
+import { Eye, Search, X } from 'lucide-react'
 import { inviteFriend } from '../../friends/api/friends.api'
 import type { Friend } from '../../friends/types/friend.types'
-import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
+import Avatar from '../../../shared/ui/Avatar'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 import { useToast } from '../../../shared/ui/useToast'
 import UserProfileModal, {
@@ -163,8 +163,7 @@ export default function InviteFriendsModal({
               return (
                 <div
                   key={friend.id}
-                  className="flex shrink-0 items-center gap-3
-            rounded-2xl bg-white p-3"
+                  className="flex shrink-0 items-center gap-3 rounded-2xl border border-[#ece7f7] bg-white p-3 shadow-xs transition-all hover:border-[#d8cef0] hover:bg-[#FAF9FD]"
                 >
                   <button
                     type="button"
@@ -181,26 +180,39 @@ export default function InviteFriendsModal({
                       })
                     }
                     aria-label={`View ${friend.display_name}'s profile`}
-                    className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-xl p-1 -m-1 text-left transition-colors hover:bg-[#f5f3fc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+                    className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
                   >
-                    {friend.avatar_url ? (
-                      <img
-                        src={resolveImageUrl(friend.avatar_url)}
-                        alt={friend.display_name}
-                        className="size-10 shrink-0 rounded-full object-cover ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4] sm:size-14"
+                    <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-[#cfc2f0]">
+                      <Avatar
+                        src={friend.avatar_url}
+                        name={friend.display_name}
+                        size="responsive"
                       />
-                    ) : (
-                      <div
-                        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#E8E3F5] ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4] sm:size-14"
-                      >
-                        <UserRound size={24} className="text-[#81719F]" />
-                      </div>
-                    )}
 
-                    <div className="min-w-0">
-                      <p className="truncate text-sm group-hover:text-[#584189] group-hover:underline sm:text-lg">
-                        {friend.display_name}
-                      </p>
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-[#35265b]/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                      >
+                        <Eye size={18} />
+                      </span>
+
+                      <span
+                        className={`absolute bottom-0 right-0 z-10 size-3.5 rounded-full border-2 border-white ${
+                          friend.is_online ? 'bg-green-500' : 'bg-gray-400'
+                        }`}
+                        title={friend.is_online ? 'Online' : 'Offline'}
+                      />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <p className="truncate text-sm font-medium text-[#222222] transition-colors group-hover:text-[#584189] sm:text-base">
+                          {friend.display_name}
+                        </p>
+                        <span className="hidden shrink-0 rounded-full bg-[#f0ebfb] px-2 py-0.5 text-[11px] font-medium text-[#6e67c5] opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
+                          View profile
+                        </span>
+                      </div>
 
                       <p className="truncate text-xs text-[#777777] sm:text-sm">
                         @{friend.username}

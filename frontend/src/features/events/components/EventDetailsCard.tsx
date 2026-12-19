@@ -4,6 +4,7 @@ import {
   Camera,
   ChevronLeft,
   ChevronRight,
+  Eye,
   Images,
   MapPin,
   Users,
@@ -249,25 +250,39 @@ export default function EventDetailsCard({
           type="button"
           onClick={() => setIsCreatorProfileOpen(true)}
           aria-label={`View ${event.creator.display_name}'s profile`}
-          className="group flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl p-1 -m-1 text-left transition-colors hover:bg-[#f5f3fc]"
+          className="group flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl p-1 -m-1 text-left transition-colors hover:bg-[#FAF9FD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
         >
-          {showCreatorAvatar ? (
-            <img
-              src={resolvedCreatorAvatar}
-              alt={event.creator.display_name}
-              onError={() => setFailedAvatarSrc(resolvedCreatorAvatar ?? null)}
-              className="size-12 shrink-0 sm:size-16 rounded-full object-cover ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4]"
-            />
-          ) : (
-            <div className="flex size-12 shrink-0 sm:size-16 items-center justify-center rounded-full bg-ac-background ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4]">
-              <UserRound size={24} className="text-[#81719F]" />
-            </div>
-          )}
+          <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-[#cfc2f0]">
+            {showCreatorAvatar ? (
+              <img
+                src={resolvedCreatorAvatar}
+                alt={event.creator.display_name}
+                onError={() => setFailedAvatarSrc(resolvedCreatorAvatar ?? null)}
+                className="size-12 shrink-0 rounded-full object-cover sm:size-16"
+              />
+            ) : (
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-ac-background sm:size-16">
+                <UserRound size={24} className="text-[#81719F]" />
+              </div>
+            )}
+
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-[#35265b]/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+            >
+              <Eye size={18} />
+            </span>
+          </div>
 
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-lg font-semibold text-[#222222] group-hover:underline">
-              {event.creator.display_name}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="truncate text-lg font-semibold text-[#222222] transition-colors group-hover:text-[#584189]">
+                {event.creator.display_name}
+              </span>
+              <span className="hidden shrink-0 rounded-full bg-[#f0ebfb] px-2 py-0.5 text-[11px] font-medium text-[#6e67c5] opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
+                View profile
+              </span>
+            </div>
 
             <span className="text-sm text-[#22222280]">Event creator</span>
           </div>

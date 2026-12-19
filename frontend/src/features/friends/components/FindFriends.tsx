@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Check, Search, UserPlus, X } from 'lucide-react'
+import { Check, Eye, Search, UserPlus, X } from 'lucide-react'
 import { searchUsers } from '../api/friends.api'
 import type { PublicUser, Friend } from '../types/friend.types'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 import Avatar from '../../../shared/ui/Avatar'
 import Alert from '../../../shared/ui/Alert'
+import UserProfileModal, {
+  type ProfilePreviewUser,
+} from '../../profiles/components/UserProfileModal'
 
 type FindFriendsProps = {
   friends: Friend[]
@@ -26,6 +29,7 @@ export default function FindFriends({
   const [error, setError] = useState('')
   const [addingUserId, setAddingUserId] = useState<string | null>(null)
   const [actionError, setActionError] = useState('')
+  const [selectedProfile, setSelectedProfile] = useState<ProfilePreviewUser | null>(null)
 
   const trimmedQuery = query.trim()
 
@@ -160,18 +164,47 @@ export default function FindFriends({
             return (
               <div
                 key={person.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-[#ece7f7] bg-white px-3.5 py-3 shadow-xs transition-colors hover:border-[#d8cef0] hover:bg-[#FAF9FD]"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-[#ece7f7] bg-white px-3.5 py-3 shadow-xs transition-all hover:border-[#d8cef0] hover:bg-[#FAF9FD]"
               >
-                <div className="flex min-w-0 items-center gap-3.5">
-                  <Avatar src={person.avatar_url} name={person.display_name} size="responsive" />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedProfile({
+                      id: person.id,
+                      username: person.username,
+                      display_name: person.display_name,
+                      avatar_url: person.avatar_url,
+                      bio: person.bio,
+                      created_at: person.created_at,
+                      ...(isFriend ? { roleLabel: 'Friend' } : {}),
+                    })
+                  }
+                  aria-label={`View ${isSelf ? 'your' : `${person.display_name}'s`} profile`}
+                  className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+                >
+                  <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-[#cfc2f0]">
+                    <Avatar src={person.avatar_url} name={person.display_name} size="responsive" />
 
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-[#222222] sm:text-base">
-                      {person.display_name}
-                    </p>
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-[#35265b]/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                    >
+                      <Eye size={18} />
+                    </span>
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <p className="truncate text-sm font-medium text-[#222222] transition-colors group-hover:text-[#584189] sm:text-base">
+                        {person.display_name}
+                      </p>
+                      <span className="hidden shrink-0 rounded-full bg-[#f0ebfb] px-2 py-0.5 text-[11px] font-medium text-[#6e67c5] opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
+                        View profile
+                      </span>
+                    </div>
                     <p className="truncate text-xs text-[#777777] sm:text-sm">@{person.username}</p>
                   </div>
-                </div>
+                </button>
 
                 {isSelf ? (
                   <span className="shrink-0 rounded-full bg-[#f0ebfb] px-3 py-1.5 text-xs font-medium text-[#6e67c5]">
@@ -197,6 +230,14 @@ export default function FindFriends({
             )
           })}
         </div>
+      )}
+
+      {selectedProfile && (
+        <UserProfileModal
+          key={selectedProfile.id}
+          user={selectedProfile}
+          onClose={() => setSelectedProfile(null)}
+        />
       )}
     </div>
   )

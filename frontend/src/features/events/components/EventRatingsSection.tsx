@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react'
-import { Star, UserRound } from 'lucide-react'
+import { Eye, Star } from 'lucide-react'
 import type { EventRatingsData } from '../types/rating.types'
-import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import StarRating from './StarRating'
 import { getEventRatings, createRating } from '../api/events.api'
 import type { EventDetails } from '../types/event.types'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { ApiError } from '../../../shared/api/ApiError'
+import Avatar from '../../../shared/ui/Avatar'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 import Textarea from '../../../shared/ui/Textarea'
 import Alert from '../../../shared/ui/Alert'
+import UserProfileModal, {
+  type ProfilePreviewUser,
+} from '../../profiles/components/UserProfileModal'
 
 type EventRatingsSectionProps = {
   event: EventDetails
@@ -29,6 +32,7 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
   const [hasSubmitted, setHasSubmitted] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
   const [hasRatingConflict, setHasRatingConflict] = useState(false)
+  const [selectedProfile, setSelectedProfile] = useState<ProfilePreviewUser | null>(null)
 
   const endTime = new Date(event.ends_at).getTime()
   const sevenDays = 7 * 24 * 60 * 60 * 1000
@@ -219,29 +223,47 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
             data.ratings.map((rating) => (
               <article key={rating.id} className="flex flex-col gap-3 rounded-xl bg-[#F5F3FC] p-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    {rating.rater.avatar_url ? (
-                      <img
-                        src={resolveImageUrl(rating.rater.avatar_url)}
-                        alt={rating.rater.display_name}
-                        className="size-11 shrink-0 rounded-full object-cover"
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedProfile({
+                        ...rating.rater,
+                        roleLabel: 'Attendee',
+                      })
+                    }
+                    aria-label={`View ${rating.rater.display_name}'s profile`}
+                    className="group flex min-w-0 cursor-pointer items-center gap-3 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+                  >
+                    <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-[#cfc2f0]">
+                      <Avatar
+                        src={rating.rater.avatar_url}
+                        name={rating.rater.display_name}
+                        size="xs"
                       />
-                    ) : (
-                      <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#e0daf2]">
-                        <UserRound size={22} className="text-[#81719F]" />
-                      </div>
-                    )}
+
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-[#35265b]/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                      >
+                        <Eye size={16} />
+                      </span>
+                    </div>
 
                     <div className="min-w-0">
-                      <p className="wrap-break-word font-medium text-[#222222]">
-                        {rating.rater.display_name}
-                      </p>
+                      <div className="flex items-center gap-2">
+                        <p className="truncate font-medium text-[#222222] transition-colors group-hover:text-[#584189]">
+                          {rating.rater.display_name}
+                        </p>
+                        <span className="hidden shrink-0 rounded-full bg-[#f0ebfb] px-2 py-0.5 text-[11px] font-medium text-[#6e67c5] opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
+                          View profile
+                        </span>
+                      </div>
 
                       <p className="text-xs text-[#777777]">
                         {new Date(rating.created_at).toLocaleDateString('en-GB')}
                       </p>
                     </div>
-                  </div>
+                  </button>
 
                   <StarRating value={rating.score} size={18} />
                 </div>
@@ -256,6 +278,14 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
           )}
         </>
       ) : null}
+
+      {selectedProfile && (
+        <UserProfileModal
+          key={selectedProfile.id}
+          user={selectedProfile}
+          onClose={() => setSelectedProfile(null)}
+        />
+      )}
     </section>
   )
 }

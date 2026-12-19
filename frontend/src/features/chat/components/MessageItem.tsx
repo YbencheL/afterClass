@@ -1,3 +1,4 @@
+import { Eye } from 'lucide-react'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import type { ChatMessage } from '../types/chat.types'
 import type { ProfilePreviewUser } from '../../profiles/components/UserProfileModal'
@@ -54,22 +55,34 @@ export default function MessageItem({
               })
             }
             aria-label={`View ${sender.display_name}'s profile`}
-            className="group flex cursor-pointer items-center gap-2 rounded-full pr-1 text-left transition-colors hover:text-[#584189]"
+            className="group flex cursor-pointer items-center gap-2 rounded-full pr-1 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
           >
-            {sender.avatar_url ? (
-              <img
-                src={resolveImageUrl(sender.avatar_url)}
-                alt={sender.display_name}
-                className="size-8 rounded-full object-cover ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4]"
-              />
-            ) : (
-              <div className="flex size-8 items-center justify-center rounded-full bg-[#ebe7ff] text-sm ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4]">
-                {senderName.charAt(0).toUpperCase()}
-              </div>
-            )}
+            <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-[#cfc2f0]">
+              {sender.avatar_url ? (
+                <img
+                  src={resolveImageUrl(sender.avatar_url)}
+                  alt={sender.display_name}
+                  className="size-8 rounded-full object-cover"
+                />
+              ) : (
+                <div className="flex size-8 items-center justify-center rounded-full bg-[#ebe7ff] text-sm">
+                  {senderName.charAt(0).toUpperCase()}
+                </div>
+              )}
 
-            <span className="text-sm text-[#333333] group-hover:text-[#584189] group-hover:underline">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-[#35265b]/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+              >
+                <Eye size={14} />
+              </span>
+            </div>
+
+            <span className="text-sm text-[#333333] transition-colors group-hover:text-[#584189]">
               {senderName} - {role}
+            </span>
+            <span className="hidden shrink-0 rounded-full bg-[#f0ebfb] px-2 py-0.5 text-[11px] font-medium text-[#6e67c5] opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
+              View profile
             </span>
           </button>
         ) : (

@@ -104,14 +104,36 @@ export default function AdminUsersTable({
             {filteredUsers.map((user) => (
               <tr key={user.id} className="transition-colors hover:bg-[#FAF9FD]">
                 <td className="px-4 py-4">
-                  <div className="flex items-center gap-3">
-                    <Avatar src={user.avatar_url} size="xs" />
-                    <div>
-                      <p className="text-sm font-medium text-[#222222]">{user.display_name}</p>
+                  <button
+                    type="button"
+                    onClick={() => onView(user.id)}
+                    aria-label={`View ${user.display_name}'s profile`}
+                    className="group flex min-w-0 cursor-pointer items-center gap-3 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+                  >
+                    <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-[#cfc2f0]">
+                      <Avatar src={user.avatar_url} name={user.display_name} size="xs" />
 
-                      <p className="text-xs text-[#777777]">@{user.username}</p>
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-[#35265b]/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                      >
+                        <Eye size={16} />
+                      </span>
                     </div>
-                  </div>
+
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="truncate text-sm font-medium text-[#222222] transition-colors group-hover:text-[#584189]">
+                          {user.display_name}
+                        </p>
+                        <span className="hidden shrink-0 rounded-full bg-[#f0ebfb] px-2 py-0.5 text-[11px] font-medium text-[#6e67c5] opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
+                          View profile
+                        </span>
+                      </div>
+
+                      <p className="truncate text-xs text-[#777777]">@{user.username}</p>
+                    </div>
+                  </button>
                 </td>
 
                 <td className="px-4 py-4 text-sm text-[#585858]">{user.email}</td>

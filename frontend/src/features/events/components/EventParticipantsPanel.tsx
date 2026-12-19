@@ -1,8 +1,8 @@
-import { UserRound } from 'lucide-react'
+import { Eye, UserRound } from 'lucide-react'
 import type { EventApplication, EventMember } from '../types/event.types'
 import { useState } from 'react'
 import type { Friend } from '../../friends/types/friend.types'
-import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
+import Avatar from '../../../shared/ui/Avatar'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 import ConfirmModal from '../../../shared/ui/ConfirmModal'
 import UserProfileModal, {
@@ -178,11 +178,9 @@ export default function EventParticipantsPanel({
               pendingRequests.map((request) => (
                 <div
                   key={request.id}
-                  className="grid grid-cols-[40px_minmax(0,1fr)]
-                  items-center gap-2 rounded-2xl bg-white p-2
-                  sm:grid-cols-[64px_minmax(0,1fr)_160px] sm:gap-4"
+                  className="grid grid-cols-1 items-center gap-2 rounded-2xl border border-[#ece7f7] bg-white p-2 shadow-xs transition-all hover:border-[#d8cef0] hover:bg-[#FAF9FD] sm:grid-cols-[minmax(0,1fr)_160px] sm:gap-4"
                 >
-                  {/* Image */}
+                  {/* Image & Name */}
                   <button
                     type="button"
                     onClick={() =>
@@ -192,39 +190,36 @@ export default function EventParticipantsPanel({
                       })
                     }
                     aria-label={`View ${request.applicant.display_name}'s profile`}
-                    className="group w-fit cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+                    className="group flex min-w-0 cursor-pointer items-center gap-2 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 sm:gap-4"
                   >
-                    {request.applicant.avatar_url ? (
-                      <img
-                        src={resolveImageUrl(request.applicant.avatar_url)}
-                        alt={request.applicant.display_name}
-                        className="size-10 rounded-full object-cover ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4] sm:size-14"
-                      />
-                    ) : (
-                      <div
-                        className="flex size-10 items-center justify-center rounded-full bg-ac-background ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4] sm:size-14"
-                      >
-                        <UserRound size={22} className="text-[#81719F]" />
+                    <div className="flex shrink-0 items-center sm:w-16">
+                      <div className="relative w-fit rounded-full ring-2 ring-transparent transition-all group-hover:ring-[#cfc2f0]">
+                        <Avatar
+                          src={request.applicant.avatar_url}
+                          name={request.applicant.display_name}
+                          size="responsive"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-[#35265b]/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                        >
+                          <Eye size={18} />
+                        </span>
                       </div>
-                    )}
-                  </button>
+                    </div>
 
-                  {/* Name */}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setSelectedProfile({
-                        ...request.applicant,
-                        roleLabel: 'Applicant',
-                      })
-                    }
-                    className="min-w-0 cursor-pointer truncate text-left text-sm text-[#222222] transition-colors hover:text-[#584189] hover:underline sm:text-lg"
-                  >
-                    {request.applicant.display_name}
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
+                      <span className="truncate text-sm font-medium text-[#222222] transition-colors group-hover:text-[#584189] sm:text-base">
+                        {request.applicant.display_name}
+                      </span>
+                      <span className="hidden shrink-0 rounded-full bg-[#f0ebfb] px-2 py-0.5 text-[11px] font-medium text-[#6e67c5] opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
+                        View profile
+                      </span>
+                    </div>
                   </button>
 
                   {/* Decision */}
-                  <div className="col-span-2 flex justify-end gap-2 sm:col-span-1">
+                  <div className="flex justify-end gap-2">
                     <button
                       type="button"
                       disabled={
@@ -268,11 +263,9 @@ export default function EventParticipantsPanel({
               return (
                 <div
                   key={member.id}
-                  className="grid grid-cols-[40px_minmax(0,1fr)]
-                  items-center gap-2 rounded-2xl bg-white p-2
-                  sm:grid-cols-[64px_minmax(0,1fr)_160px] sm:gap-4"
+                  className="grid grid-cols-1 items-center gap-2 rounded-2xl border border-[#ece7f7] bg-white p-2 shadow-xs transition-all hover:border-[#d8cef0] hover:bg-[#FAF9FD] sm:grid-cols-[minmax(0,1fr)_160px] sm:gap-4"
                 >
-                  {/* Image */}
+                  {/* Image & Name */}
                   <button
                     type="button"
                     onClick={() =>
@@ -282,39 +275,36 @@ export default function EventParticipantsPanel({
                       })
                     }
                     aria-label={`View ${member.display_name}'s profile`}
-                    className="group w-fit cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+                    className="group flex min-w-0 cursor-pointer items-center gap-2 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 sm:gap-4"
                   >
-                    {member.avatar_url ? (
-                      <img
-                        src={resolveImageUrl(member.avatar_url)}
-                        alt={member.display_name}
-                        className="size-10 rounded-full object-cover ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4] sm:size-14"
-                      />
-                    ) : (
-                      <div
-                        className="flex size-10 items-center justify-center rounded-full bg-ac-background ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4] sm:size-14"
-                      >
-                        <UserRound size={22} className="text-[#81719F]" />
+                    <div className="flex shrink-0 items-center sm:w-16">
+                      <div className="relative w-fit rounded-full ring-2 ring-transparent transition-all group-hover:ring-[#cfc2f0]">
+                        <Avatar
+                          src={member.avatar_url}
+                          name={member.display_name}
+                          size="responsive"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-[#35265b]/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                        >
+                          <Eye size={18} />
+                        </span>
                       </div>
-                    )}
-                  </button>
+                    </div>
 
-                  {/* Name */}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setSelectedProfile({
-                        ...member,
-                        roleLabel: 'Member',
-                      })
-                    }
-                    className="min-w-0 cursor-pointer truncate text-left text-sm text-[#222222] transition-colors hover:text-[#584189] hover:underline sm:text-lg"
-                  >
-                    {member.display_name}
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
+                      <span className="truncate text-sm font-medium text-[#222222] transition-colors group-hover:text-[#584189] sm:text-base">
+                        {member.display_name}
+                      </span>
+                      <span className="hidden shrink-0 rounded-full bg-[#f0ebfb] px-2 py-0.5 text-[11px] font-medium text-[#6e67c5] opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
+                        View profile
+                      </span>
+                    </div>
                   </button>
 
                   {/* Decision */}
-                  <div className="col-span-2 flex justify-end sm:col-span-1">
+                  <div className="flex justify-end">
                     {isCreator ? (
                       <button
                         type="button"
