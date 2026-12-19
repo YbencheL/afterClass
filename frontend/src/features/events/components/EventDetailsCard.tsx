@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 import {
   CalendarDays,
   Camera,
@@ -109,11 +109,13 @@ export default function EventDetailsCard({
   const hasMultipleImages = galleryUrls.length > 1
   const safeImageIndex = activeImageIndex < galleryUrls.length ? activeImageIndex : 0
 
-  const advanceImage = useCallback(() => {
-    setActiveImageIndex((prev) => (prev + 1) % galleryUrls.length)
-  }, [galleryUrls.length])
-
-  useHoverSlideshow(galleryUrls.length, isImageHovered && !isGalleryOpen, advanceImage, 700, 2500)
+  useHoverSlideshow(
+    galleryUrls.length,
+    isImageHovered && !isGalleryOpen,
+    () => setActiveImageIndex((prev) => (prev + 1) % galleryUrls.length),
+    700,
+    2500,
+  )
 
   function resolveGallerySrc(url: string) {
     return failedGalleryUrls.includes(url) ? fallbackCoverSrc : url

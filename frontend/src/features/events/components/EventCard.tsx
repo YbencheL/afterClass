@@ -10,7 +10,7 @@ import {
   UsersRound,
   XCircle,
 } from 'lucide-react'
-import { useCallback, useState, type MouseEvent, type ReactNode } from 'react'
+import { useState, type MouseEvent, type ReactNode } from 'react'
 import type { Event } from '../types/event.types'
 import { Link, useNavigate } from 'react-router'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
@@ -118,11 +118,13 @@ export default function EventCard({
 
   const safeImageIndex = activeImageIndex < galleryUrls.length ? activeImageIndex : 0
 
-  const advanceImage = useCallback(() => {
-    setActiveImageIndex((prev) => (prev + 1) % galleryUrls.length)
-  }, [galleryUrls.length])
-
-  useHoverSlideshow(galleryUrls.length, isImageHovered && !isGalleryOpen, advanceImage, 700, 2200)
+  useHoverSlideshow(
+    galleryUrls.length,
+    isImageHovered && !isGalleryOpen,
+    () => setActiveImageIndex((prev) => (prev + 1) % galleryUrls.length),
+    700,
+    2200,
+  )
 
   function resolveGallerySrc(url: string) {
     return failedGalleryUrls.includes(url) ? fallbackImage : url

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import type { Event } from '../types/event.types'
 import { categoryImages } from './categoryImages'
@@ -32,6 +32,12 @@ export function useHoverSlideshow(
   initialDelayMs = 700,
   intervalMs = 2200,
 ) {
+  const onAdvanceRef = useRef(onAdvance)
+
+  useEffect(() => {
+    onAdvanceRef.current = onAdvance
+  }, [onAdvance])
+
   useEffect(() => {
     if (!isActive || count <= 1) return
     if (
@@ -43,13 +49,13 @@ export function useHoverSlideshow(
 
     let intervalId: number | null = null
     const timeoutId = window.setTimeout(() => {
-      onAdvance()
-      intervalId = window.setInterval(onAdvance, intervalMs)
+      onAdvanceRef.current()
+      intervalId = window.setInterval(() => onAdvanceRef.current(), intervalMs)
     }, initialDelayMs)
 
     return () => {
       window.clearTimeout(timeoutId)
       if (intervalId !== null) window.clearInterval(intervalId)
     }
-  }, [count, isActive, onAdvance, initialDelayMs, intervalMs])
+  }, [count, isActive, initialDelayMs, intervalMs])
 }
