@@ -34,6 +34,9 @@ const timeFormat = new Intl.DateTimeFormat('en-GB', {
 const HANDLE_WIDTH = 56
 const TRACK_PADDING = 4
 const CONFIRM_THRESHOLD = 0.78
+const CUT_FINISH_MIN_MS = 380
+
+const TICKET_TEETH_BG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8' viewBox='0 0 16 8'%3E%3Cpath d='M0 8V7L4 2L8 7L12 2L16 7V8Z' fill='%23eae4f8'/%3E%3Cpath d='M0 7L4 2L8 7L12 2L16 7' fill='none' stroke='%23b7a5e4' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")`
 
 export default function JoinEventTicketModal({
   event,
@@ -75,6 +78,18 @@ function JoinEventTicketContent({
   const startRatioRef = useRef(0)
   const currentRatioRef = useRef(0)
   const hasTriggeredRef = useRef(false)
+  const isMountedRef = useRef(true)
+  const finishTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+      if (finishTimerRef.current !== null) {
+        window.clearTimeout(finishTimerRef.current)
+      }
+    }
+  }, [])
 
   useLayoutEffect(() => {
     const track = trackRef.current
@@ -115,18 +130,32 @@ function JoinEventTicketContent({
     setSubmitError('')
     setDragRatio(1)
     currentRatioRef.current = 1
+    const startedAt = Date.now()
 
     try {
       await onConfirmJoin(event)
+      const remaining = CUT_FINISH_MIN_MS - (Date.now() - startedAt)
+      if (remaining > 0) {
+        await new Promise<void>((resolve) => {
+          finishTimerRef.current = window.setTimeout(() => {
+            finishTimerRef.current = null
+            resolve()
+          }, remaining)
+        })
+      }
+      if (!isMountedRef.current) return
       setSent(true)
     } catch (err) {
+      if (!isMountedRef.current) return
       hasTriggeredRef.current = false
       setDragRatio(0)
       currentRatioRef.current = 0
       setSubmitError(err instanceof Error ? err.message : 'Failed to send your request.')
     } finally {
-      setIsSubmitting(false)
-      setIsDragging(false)
+      if (isMountedRef.current) {
+        setIsSubmitting(false)
+        setIsDragging(false)
+      }
     }
   }
 
@@ -183,6 +212,21 @@ function JoinEventTicketContent({
     .map((part) => part[0])
     .join('')
 
+  const cutProgress = sent ? 1 : dragRatio
+  const cutPercent = Math.round(cutProgress * 1000) / 10
+  const isDetached = isSubmitting || sent
+  const isCutting = cutProgress > 0 && cutProgress < 1
+
+  const stubTranslateY = sent
+    ? 20
+    : isSubmitting
+      ? 24
+      : cutProgress * 4 + cutProgress * cutProgress * 11
+  const stubRotate = sent ? 0 : isSubmitting ? -1.5 : -cutProgress * 4.4
+  const scissorTilt =
+    isDragging && isCutting ? Math.sin(cutProgress * Math.PI * 10) * 10 : 0
+  const springTiming = isDragging ? undefined : 'cubic-bezier(0.22, 1, 0.36, 1)'
+
   return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#21202c]/35 p-3 backdrop-blur-md sm:p-6"
@@ -195,7 +239,7 @@ function JoinEventTicketContent({
         aria-modal="true"
         aria-labelledby="join-ticket-title"
         onClick={(e) => e.stopPropagation()}
-        className="relative my-auto w-full max-w-[420px]"
+        className="relative my-auto w-full max-w-[420px] pb-6"
       >
         <button
           type="button"
@@ -208,7 +252,12 @@ function JoinEventTicketContent({
         </button>
 
         {/* Top Event Card */}
-        <div className="relative z-10 rounded-3xl bg-white p-3.5 shadow-[0_24px_55px_rgba(33,32,44,0.28)]">
+        <div
+          style={{ transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
+          className={`relative z-10 rounded-3xl bg-white p-3.5 shadow-[0_24px_55px_rgba(33,32,44,0.28)] transition-transform duration-350 motion-reduce:transition-none ${
+            isDetached ? '-translate-y-1' : 'translate-y-0'
+          }`}
+        >
           <div className="relative aspect-[2.15/1] w-full overflow-hidden rounded-2xl bg-[#ece7fa]">
             <img
               src={coverSrc}
@@ -306,10 +355,59 @@ function JoinEventTicketContent({
               </p>
             </div>
           </div>
+
+          {/* Perforation seam line along bottom edge of top card */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-4 bottom-0 h-0.5"
+          >
+            <div className="absolute inset-0 border-t-2 border-dashed border-[#b7a5e4]/50" />
+            <div
+              style={{
+                left: `${cutPercent}%`,
+                transitionTimingFunction: springTiming,
+              }}
+              className={`absolute inset-y-0 right-0 border-t-2 border-dashed border-[#908AE0] ${
+                isDragging ? '' : 'transition-[left] duration-350 motion-reduce:transition-none'
+              }`}
+            />
+            {isCutting && (
+              <span
+                style={{ left: `${cutPercent}%` }}
+                className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#7d76d6] ring-4 ring-[#b7a5e4]/45"
+              />
+            )}
+          </div>
         </div>
 
         {/* Bottom Ticket Summary Stub */}
-        <div className="relative mx-4 -mt-3 rounded-b-3xl border-2 border-t-0 border-[#b7a5e4] bg-[#eae4f8] px-4 pt-6 pb-4 shadow-[0_18px_40px_rgba(33,32,44,0.22)]">
+        <div
+          style={{
+            transformOrigin: '100% 0%',
+            transform: `translateY(${stubTranslateY.toFixed(2)}px) rotate(${stubRotate.toFixed(2)}deg)`,
+            transitionTimingFunction: springTiming,
+          }}
+          className={`relative z-0 mx-4 -mt-2 rounded-b-3xl border-2 border-t-0 border-[#b7a5e4] bg-[#eae4f8] px-4 pt-5 pb-4 will-change-transform ${
+            isDetached
+              ? 'shadow-[0_24px_48px_rgba(33,32,44,0.28)]'
+              : 'shadow-[0_18px_40px_rgba(33,32,44,0.22)]'
+          } ${
+            isDragging
+              ? ''
+              : 'transition-[transform,box-shadow] duration-350 motion-reduce:transform-none motion-reduce:transition-none'
+          }`}
+        >
+          {/* Serrated top cut edge revealed as the stub separates */}
+          <div
+            aria-hidden="true"
+            style={{
+              backgroundImage: TICKET_TEETH_BG,
+              backgroundRepeat: 'repeat-x',
+              backgroundSize: '16px 8px',
+            }}
+            className="pointer-events-none absolute -top-[7px] -right-[2px] -left-[2px] h-2"
+          />
+
           {/* Ticket side notches */}
           <span
             aria-hidden="true"
@@ -324,8 +422,14 @@ function JoinEventTicketContent({
             Ticket summary
           </p>
 
-          {!sent ? (
-            <>
+          {/* Pre-cut content (fades and folds away cleanly after cutting) */}
+          <div
+            aria-hidden={sent}
+            className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+              sent ? 'pointer-events-none grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'
+            }`}
+          >
+            <div className="overflow-hidden">
               <div className="my-2.5 border-t border-dashed border-[#b7a5e4]" />
 
               <div className="flex items-center gap-3">
@@ -364,10 +468,13 @@ function JoinEventTicketContent({
                   aria-hidden="true"
                   style={{
                     width:
-                      dragRatio > 0 ? `${Math.round(HANDLE_WIDTH / 2 + dragRatio * maxTravel)}px` : '0px',
+                      dragRatio > 0
+                        ? `${Math.round(HANDLE_WIDTH / 2 + dragRatio * maxTravel)}px`
+                        : '0px',
+                    transitionTimingFunction: springTiming,
                   }}
                   className={`pointer-events-none absolute inset-y-0 left-0 bg-[#ede7fb] ${
-                    isDragging ? '' : 'transition-[width] duration-200 ease-out'
+                    isDragging ? '' : 'transition-[width] duration-300 motion-reduce:transition-none'
                   }`}
                 />
 
@@ -380,7 +487,7 @@ function JoinEventTicketContent({
 
                 <div
                   role="slider"
-                  tabIndex={isSubmitting ? -1 : 0}
+                  tabIndex={isSubmitting || sent ? -1 : 0}
                   aria-label="Slide to send your join request"
                   aria-valuemin={0}
                   aria-valuemax={100}
@@ -398,31 +505,51 @@ function JoinEventTicketContent({
                   style={{
                     width: `${HANDLE_WIDTH}px`,
                     transform: `translateX(${dragRatio * maxTravel}px)`,
+                    transitionTimingFunction: springTiming,
                   }}
                   className={`relative z-10 flex h-full cursor-grab items-center justify-center rounded-xl bg-[#908AE0] text-white shadow-sm hover:bg-[#7d76d6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 active:cursor-grabbing touch-none ${
-                    isDragging ? '' : 'transition-transform duration-200 ease-out'
+                    isDragging
+                      ? ''
+                      : 'transition-transform duration-300 motion-reduce:transition-none'
                   }`}
                 >
                   {isSubmitting ? (
                     <LoadingSpinner size={18} />
                   ) : (
-                    <Scissors size={18} aria-hidden="true" />
+                    <Scissors
+                      size={18}
+                      aria-hidden="true"
+                      style={{
+                        transform: `rotate(${scissorTilt.toFixed(1)}deg) scale(${isDragging ? 1.08 : 1})`,
+                      }}
+                      className="transition-transform duration-150 motion-reduce:transform-none"
+                    />
                   )}
                 </div>
               </div>
-            </>
-          ) : (
-            <>
+            </div>
+          </div>
+
+          {/* Post-cut confirmation banner */}
+          <div
+            aria-hidden={!sent}
+            className={`grid transition-[grid-template-rows,opacity,transform] duration-350 ease-out motion-reduce:transition-none ${
+              sent
+                ? 'grid-rows-[1fr] translate-y-0 opacity-100 delay-75'
+                : 'pointer-events-none grid-rows-[0fr] translate-y-1.5 opacity-0'
+            }`}
+          >
+            <div className="overflow-hidden">
               <div className="my-2.5 border-t border-dashed border-[#b7a5e4]" />
               <div
-                role="status"
+                role={sent ? 'status' : undefined}
                 className="flex items-center justify-center gap-2 rounded-2xl border border-[#8fcba0] bg-[#dff4e4] px-4 py-3 text-sm font-medium text-[#1f3b26]"
               >
                 <CheckSquare size={18} className="shrink-0 text-[#2b6f40]" aria-hidden="true" />
                 <span>Request sent successfully</span>
               </div>
-            </>
-          )}
+            </div>
+          </div>
         </div>
       </div>
     </div>,
