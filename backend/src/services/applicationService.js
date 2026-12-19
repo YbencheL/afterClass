@@ -7,7 +7,8 @@ import {locked as notifyLocked,
     rejected as notifyRejected,
     applied as notifyApplied,
     kicked as notifykicked,
-    withdrawn as notifyWithdrawn } from "./notifService.js";
+    withdrawn as notifyWithdrawn,
+    waitlistPromoted as notifyWaitlistPromoted } from "./notifService.js";
 import prisma from "../db.js";
 
 export async function applyToEvent(eventId, userId) {
@@ -189,6 +190,7 @@ export async function withdrawn(tx, eventId, userId) {
 
     // Reopen a locked event if it hasn't started.
     let eventStatus = event.status;
+    const notifications = [];
 
     if (event.status === 'locked' && event.starts_at > clock()) {
         await tx.event.update({
@@ -201,6 +203,21 @@ export async function withdrawn(tx, eventId, userId) {
         });
 
         eventStatus = 'open';
+
+        const nextWaitlisted = await tx.waitlistEntry.findFirst({
+            where: { event_id: eventId },
+            orderBy: [{ created_at: 'asc' }, { id: 'asc' }],
+            select: { id: true, user_id: true }
+        });
+
+        if (nextWaitlisted) {
+            await tx.waitlistEntry.delete({ where: { id: nextWaitlisted.id } });
+            const promoNotification = await notifyWaitlistPromoted(tx, eventId, nextWaitlisted.user_id);
+            notifications.push({
+                user_id: nextWaitlisted.user_id,
+                notification: promoNotification
+            });
+        }
     }
 
     //save a system message
@@ -222,6 +239,10 @@ export async function withdrawn(tx, eventId, userId) {
 
     //notify the event creator
     const notification = await notifyWithdrawn(tx, eventId, event.creator_id);
+    notifications.push({
+        user_id: event.creator_id,
+        notification: notification
+    });
 
     return {
         application: {
@@ -244,10 +265,7 @@ export async function withdrawn(tx, eventId, userId) {
                 reason: 'withdraw'
             }
             : null,
-        notifications: [{
-            user_id: event.creator_id,
-            notification: notification
-        }]
+        notifications
     };
 }
 
@@ -486,6 +504,7 @@ export async function kickApplication(applicationId, creatorId) {
         });
 
         let eventStatus = event.status;
+        const notifications = [];
 
         //if the event was full , reopen it before it starts
         if (event.status === 'locked' && event.starts_at > clock()) {
@@ -499,6 +518,21 @@ export async function kickApplication(applicationId, creatorId) {
             });
 
             eventStatus = 'open';
+
+            const nextWaitlisted = await tx.waitlistEntry.findFirst({
+                where: { event_id: event.id },
+                orderBy: [{ created_at: 'asc' }, { id: 'asc' }],
+                select: { id: true, user_id: true }
+            });
+
+            if (nextWaitlisted) {
+                await tx.waitlistEntry.delete({ where: { id: nextWaitlisted.id } });
+                const promoNotification = await notifyWaitlistPromoted(tx, event.id, nextWaitlisted.user_id);
+                notifications.push({
+                    user_id: nextWaitlisted.user_id,
+                    notification: promoNotification
+                });
+            }
         }
 
         // save system message
@@ -516,6 +550,10 @@ export async function kickApplication(applicationId, creatorId) {
 
         //save notification for the kicked participant 
         const notification = await notifykicked(tx, event.id, application.applicant_id);
+        notifications.push({
+            user_id: application.applicant_id,
+            notification: notification
+        });
 
         return {
             application: {
@@ -535,10 +573,7 @@ export async function kickApplication(applicationId, creatorId) {
                 reason: 'kicked'
             },
 
-            notifications: [{
-                user_id: application.applicant_id,
-                notification: notification
-            }]
+            notifications
         };
     });
 }

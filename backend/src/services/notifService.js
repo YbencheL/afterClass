@@ -36,6 +36,10 @@ const invited = async (tx, eventId, userId) => {
     return await createNotification(tx, 'invited', eventId, userId);
 }
 
+const waitlistPromoted = async (tx, eventId, userId) => {
+    return await createNotification(tx, 'waitlist_promoted', eventId, userId);
+}
+
 export { 
     applied, 
     withdrawn, 
@@ -45,5 +49,6 @@ export {
     cancelled, 
     edited, 
     kicked,
-    invited 
+    invited,
+    waitlistPromoted
 };

@@ -8,6 +8,7 @@ export type NotificationType =
   | 'edited'
   | 'kicked'
   | 'invited'
+  | 'waitlist_promoted'
 
 export type Notification = {
   id: string

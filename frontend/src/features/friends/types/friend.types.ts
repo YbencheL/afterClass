@@ -19,6 +19,13 @@ export type FriendActionResponse = {
   message: string
 }
 
+export type PublicUserStats = {
+  events_hosted: number
+  events_attended: number
+  average_rating: number | null
+  ratings_count: number
+}
+
 export type PublicUser = {
   id: string
   username: string
@@ -26,6 +33,8 @@ export type PublicUser = {
   avatar_url: string | null
   bio: string | null
   created_at: string
+  stats?: PublicUserStats
+  badges?: string[]
 }
 
 export type PublicUserResponse = {

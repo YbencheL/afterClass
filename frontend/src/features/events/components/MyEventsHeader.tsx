@@ -5,8 +5,8 @@ import { CalendarDays, MapPin, Tag, ListFilter, RotateCcw } from 'lucide-react'
 import FilterDropdown from '../../../shared/ui/FilterDropdown'
 
 type MyEventsHeaderProps = {
-  activeTab: 'created' | 'joined'
-  onTabChange: (tab: 'created' | 'joined') => void
+  activeTab: 'created' | 'joined' | 'saved'
+  onTabChange: (tab: 'created' | 'joined' | 'saved') => void
   filters: MyEventsFilters
   onFiltersChange: (filters: MyEventsFilters) => void
 }
@@ -97,6 +97,15 @@ export default function MyEventsHeader({
         >
           Joined events
         </button>
+        <button
+          type="button"
+          onClick={() => onTabChange('saved')}
+          className={`flex-1 whitespace-nowrap cursor-pointer rounded-full px-4 py-2 text-sm transition-colors ${
+            activeTab === 'saved' ? 'bg-[#ded7ef]' : 'bg-transparent'
+          }`}
+        >
+          Saved
+        </button>
       </div>
       {/* Separator */}
       <div
@@ -178,7 +187,7 @@ export default function MyEventsHeader({
         px-5 py-3 text-center text-sm text-[#333333]
         whitespace-nowrap transition-colors hover:bg-[#cfc4e6]
         sm:w-auto min-[1350px]:order-4 min-[1350px]:ml-auto
-        ${activeTab === 'joined' ? 'hidden sm:block sm:invisible' : ''}`}
+        ${activeTab !== 'created' ? 'hidden sm:block sm:invisible' : ''}`}
       >
         Create event
       </Link>

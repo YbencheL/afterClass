@@ -721,6 +721,13 @@ async function main() {
             is_read: true,
             created_at: new Date(now.getTime() - 60 * 60 * 1000),
         },
+        {
+            user_id: primaryUser.id,
+            event_id: joinedEvent.id,
+            type: 'waitlist_promoted',
+            is_read: true,
+            created_at: new Date(now.getTime() - 5 * 60 * 60 * 1000),
+        },
     );
 
     if (messagesToSeed.length > 0) {
@@ -896,11 +903,261 @@ async function main() {
     console.log(
         `Created ${pastCount} past events (${pastGalleryCount} gallery images) with ${ratingCount} ratings, ${photoCount} memory photos, ${heartCount} hearts, and ${commentCount} comments.`,
     );
+
+    // 6. Seed new community features (Waitlist, Saved Events, DMs, Group Polls, Host Reputation, Reports)
+
+    // 6a. Waitlist entries on the locked event (Board Games & Catan Night, 3/3 full)
+    await prisma.waitlistEntry.createMany({
+        data: [
+            {
+                id: crypto.randomUUID(),
+                event_id: lockedEvent.id,
+                user_id: users[43].id,
+                created_at: new Date(now.getTime() - 25 * 60 * 1000),
+            },
+            {
+                id: crypto.randomUUID(),
+                event_id: lockedEvent.id,
+                user_id: primaryUser.id,
+                created_at: new Date(now.getTime() - 10 * 60 * 1000),
+            },
+        ],
+        skipDuplicates: true,
+    });
+
+    // 6b. Saved / bookmarked events
+    await prisma.savedEvent.createMany({
+        data: [
+            { event_id: upcomingEvents[4].id, user_id: primaryUser.id, created_at: new Date(now.getTime() - 6 * 60 * 60 * 1000) },
+            { event_id: upcomingEvents[6].id, user_id: primaryUser.id, created_at: new Date(now.getTime() - 4 * 60 * 60 * 1000) },
+            { event_id: upcomingEvents[12].id, user_id: primaryUser.id, created_at: new Date(now.getTime() - 2 * 60 * 60 * 1000) },
+            { event_id: primaryEvent.id, user_id: freshUser.id, created_at: new Date(now.getTime() - 60 * 60 * 1000) },
+        ],
+        skipDuplicates: true,
+    });
+
+    // 6c. Direct messages (1-on-1 friend chats)
+    const dmPairs = [
+        [
+            primaryUser,
+            users[1], // Yasmine
+            [
+                [users[1], 'Hey Amine! Are you still hosting the 5v5 tomorrow?'],
+                [primaryUser, 'Yes! Pitch B at 18:00 — feel free to bring a friend.'],
+                [users[1], 'Awesome, also see you at Sunset Padel!'],
+            ],
+        ],
+        [
+            primaryUser,
+            users[2], // Omar
+            [
+                [users[2], 'Down for a quick chess blitz before class?'],
+                [primaryUser, 'For sure, meeting at the Student Center at 13:30.'],
+            ],
+        ],
+        [
+            primaryUser,
+            freshUser,
+            [
+                [freshUser, 'Hey! Just joined AfterClass — any fun events this week?'],
+                [primaryUser, 'Welcome! Check out the football match or padel doubles on Explore.'],
+            ],
+        ],
+    ];
+
+    let dmCount = 0;
+    for (const [u1, u2, thread] of dmPairs) {
+        const [user_a_id, user_b_id] = u1.id < u2.id ? [u1.id, u2.id] : [u2.id, u1.id];
+        const conv = await prisma.directConversation.upsert({
+            where: { user_a_id_user_b_id: { user_a_id, user_b_id } },
+            update: {},
+            create: { user_a_id, user_b_id, updated_at: now },
+        });
+        for (let m = 0; m < thread.length; m++) {
+            const [sender, content] = thread[m];
+            await prisma.directMessage.create({
+                data: {
+                    conversation_id: conv.id,
+                    sender_id: sender.id,
+                    content,
+                    created_at: new Date(now.getTime() - (thread.length - m) * 18 * 60 * 1000),
+                },
+            });
+            dmCount++;
+        }
+        await prisma.directConversation.update({
+            where: { id: conv.id },
+            data: { updated_at: new Date(now.getTime() - 18 * 60 * 1000) },
+        });
+    }
+
+    // 6d. Group chat polls inside primaryEvent and joinedEvent
+    const poll1 = await prisma.chatPoll.create({
+        data: {
+            id: crypto.randomUUID(),
+            room_id: primaryEvent.room.id,
+            creator_id: primaryUser.id,
+            question: 'Which pitch should we book for kickoff?',
+            created_at: new Date(now.getTime() - 55 * 60 * 1000),
+            options: {
+                create: [
+                    { id: crypto.randomUUID(), label: 'Pitch A (Main)', position: 0 },
+                    { id: crypto.randomUUID(), label: 'Pitch B (North)', position: 1 },
+                    { id: crypto.randomUUID(), label: 'Indoor Court', position: 2 },
+                ],
+            },
+        },
+        include: { options: { orderBy: { position: 'asc' } } },
+    });
+    await prisma.chatPollVote.createMany({
+        data: [
+            { poll_id: poll1.id, option_id: poll1.options[1].id, user_id: primaryAccepted[0].id },
+            { poll_id: poll1.id, option_id: poll1.options[1].id, user_id: primaryAccepted[1].id },
+            { poll_id: poll1.id, option_id: poll1.options[0].id, user_id: primaryAccepted[2].id },
+        ],
+        skipDuplicates: true,
+    });
+
+    const poll2 = await prisma.chatPoll.create({
+        data: {
+            id: crypto.randomUUID(),
+            room_id: primaryEvent.room.id,
+            creator_id: primaryAccepted[0].id,
+            question: 'Should we grab coffee/juice after the match?',
+            created_at: new Date(now.getTime() - 30 * 60 * 1000),
+            options: {
+                create: [
+                    { id: crypto.randomUUID(), label: 'Yes, cafeteria terrace', position: 0 },
+                    { id: crypto.randomUUID(), label: 'Maybe next time', position: 1 },
+                ],
+            },
+        },
+        include: { options: { orderBy: { position: 'asc' } } },
+    });
+    await prisma.chatPollVote.createMany({
+        data: [
+            { poll_id: poll2.id, option_id: poll2.options[0].id, user_id: primaryUser.id },
+            { poll_id: poll2.id, option_id: poll2.options[0].id, user_id: primaryAccepted[0].id },
+        ],
+        skipDuplicates: true,
+    });
+
+    const padelPoll = await prisma.chatPoll.create({
+        data: {
+            id: crypto.randomUUID(),
+            room_id: joinedEvent.room.id,
+            creator_id: joinedEvent.creator_id,
+            question: 'Format for our padel doubles?',
+            created_at: new Date(now.getTime() - 40 * 60 * 1000),
+            options: {
+                create: [
+                    { id: crypto.randomUUID(), label: 'King of the court', position: 0 },
+                    { id: crypto.randomUUID(), label: 'Fixed pairs tournament', position: 1 },
+                ],
+            },
+        },
+        include: { options: { orderBy: { position: 'asc' } } },
+    });
+    await prisma.chatPollVote.createMany({
+        data: [
+            { poll_id: padelPoll.id, option_id: padelPoll.options[0].id, user_id: joinedEvent.creator_id },
+        ],
+        skipDuplicates: true,
+    });
+
+    // 6e. One past event hosted by primaryUser (gives amine_01 real host ratings & "Top Host" badge!)
+    const hostedPastEnd = new Date(now.getTime() - 8 * 24 * 60 * 60 * 1000);
+    const hostedPastStart = new Date(hostedPastEnd.getTime() - 2 * 60 * 60 * 1000);
+    const hostedPastEvent = await prisma.event.create({
+        data: {
+            creator_id: primaryUser.id,
+            title: 'Evening Table Tennis Cup',
+            category: 'games',
+            place: 'Student Center, UM6P Benguerir',
+            description: 'Quick knockout ping-pong evening hosted at the Student Center lounge.',
+            cover_image_url: '/events/defaults/games.png',
+            needed_people: 8,
+            starts_at: hostedPastStart,
+            ends_at: hostedPastEnd,
+            status: 'passed',
+            created_at: new Date(hostedPastStart.getTime() - 2 * 24 * 60 * 60 * 1000),
+            room: { create: {} },
+            images: {
+                create: [
+                    { image_url: '/events/defaults/games.png', position: 0 },
+                    { image_url: '/events/defaults/social.png', position: 1 },
+                ],
+            },
+        },
+    });
+    const hostPastRaters = [users[1], users[2], users[3]];
+    for (let r = 0; r < hostPastRaters.length; r++) {
+        await prisma.application.create({
+            data: {
+                event_id: hostedPastEvent.id,
+                applicant_id: hostPastRaters[r].id,
+                status: 'accepted',
+                created_at: hostedPastStart,
+            },
+        });
+        await prisma.rating.create({
+            data: {
+                event_id: hostedPastEvent.id,
+                rater_id: hostPastRaters[r].id,
+                score: r === 2 ? 4 : 5,
+                comment: r === 0 ? 'Super fun organizer, everything ran on time!' : 'Great tournament energy!',
+                created_at: new Date(hostedPastEnd.getTime() + (r + 1) * 60 * 60 * 1000),
+            },
+        });
+    }
+
+    // 6f. Moderation reports for /admin -> Reports tab
+    await prisma.report.createMany({
+        data: [
+            {
+                id: crypto.randomUUID(),
+                reporter_id: users[4].id,
+                target_type: 'event',
+                target_id: upcomingEvents[12].id,
+                reason: 'Spam or misleading',
+                details: 'Location details seem copied from another meetup — please double check.',
+                status: 'open',
+                created_at: new Date(now.getTime() - 3 * 60 * 60 * 1000),
+            },
+            {
+                id: crypto.randomUUID(),
+                reporter_id: users[6].id,
+                target_type: 'user',
+                target_id: users[29].id,
+                reason: 'Fake account or impersonation',
+                details: 'Sample open user report for moderation queue testing.',
+                status: 'open',
+                created_at: new Date(now.getTime() - 90 * 60 * 1000),
+            },
+            {
+                id: crypto.randomUUID(),
+                reporter_id: users[7].id,
+                target_type: 'message',
+                target_id: '1',
+                reason: 'Other',
+                details: 'Test report already resolved by admin.',
+                status: 'resolved',
+                reviewed_by_id: seedAdmin.id,
+                created_at: new Date(now.getTime() - 24 * 60 * 60 * 1000),
+                resolved_at: new Date(now.getTime() - 12 * 60 * 60 * 1000),
+            },
+        ],
+    });
+
+    console.log(
+        `Seeded extra features: 2 waitlist entries, 4 saved events, ${dmPairs.length} DM threads (${dmCount} messages), 3 polls, 1 rated host event (Top Host badge), and 3 moderation reports.`,
+    );
     console.log('\nDone! Test accounts (all use the same password):');
     console.log(`  Password:       ${DEMO_PASSWORD}`);
-    console.log(`  Main demo user: ${primaryUser.email}  (creator w/ 4-photo event, requests, accepted, pending, rejected, unread chat, notifications, memories, open rating)`);
-    console.log(`  Fresh tester:   ${freshUser.email}   (no active event/applications — ideal for testing Create Event & ticket Apply)`);
-    console.log(`  Admin tester:   ${seedAdmin.email}   (admin dashboard access at /admin)`);
+    console.log(`  Main demo user: ${primaryUser.email}  (Top Host w/ 4-photo event, waitlist, saved events, DMs, polls, unread chat, notifications, memories)`);
+    console.log(`  Locked host:    ${users[5].email}   (creator of locked 3/3 event w/ 2 waitlisted users — test kick/withdraw promotion)`);
+    console.log(`  Fresh tester:   ${freshUser.email}   (no active event/applications, has DM & saved event — ideal for Create Event & ticket Apply)`);
+    console.log(`  Admin tester:   ${seedAdmin.email}   (admin dashboard + Reports moderation queue at /admin)`);
 }
 
 main()

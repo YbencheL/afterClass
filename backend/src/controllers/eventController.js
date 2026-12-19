@@ -48,8 +48,9 @@ export const getEventsController = catchAsync(async(req, res) => {
         from: data.from,
         to: data.to,
         sort: data.sort,
-        free_slots: data.free_slots
-    });
+        free_slots: data.free_slots,
+        fits_schedule: data.fits_schedule,
+    }, req.user.id);
 
     const totalPages  = Math.ceil(total / limit);
 

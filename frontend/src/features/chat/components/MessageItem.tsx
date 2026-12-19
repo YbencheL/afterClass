@@ -1,4 +1,4 @@
-import { Eye } from 'lucide-react'
+import { Eye, Flag } from 'lucide-react'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import type { ChatMessage } from '../types/chat.types'
 import type { ProfilePreviewUser } from '../../profiles/components/UserProfileModal'
@@ -8,6 +8,7 @@ type MessageItemProps = {
   currentUserId: string | undefined
   creatorId: string
   onSelectProfile: (user: ProfilePreviewUser) => void
+  onReportMessage?: (message: ChatMessage) => void
 }
 
 export default function MessageItem({
@@ -15,6 +16,7 @@ export default function MessageItem({
   currentUserId,
   creatorId,
   onSelectProfile,
+  onReportMessage,
 }: MessageItemProps) {
   const sender = message.sender
 
@@ -100,6 +102,18 @@ export default function MessageItem({
         )}
 
         <span className="text-xs text-[#999999]">{time}</span>
+
+        {!isOwnMessage && onReportMessage && (
+          <button
+            type="button"
+            onClick={() => onReportMessage(message)}
+            aria-label="Report message"
+            title="Report message"
+            className="cursor-pointer rounded-full p-1 text-[#b7a5b0] transition-colors hover:bg-[#fdf1f1] hover:text-[#a94c55]"
+          >
+            <Flag size={12} aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {/* Message bubble */}

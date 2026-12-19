@@ -22,6 +22,7 @@ const defaultFilters: EventFilters = {
   date: 'any',
   sort: 'soonest',
   freeSpotsOnly: false,
+  fitsSchedule: false,
 }
 const applicationLabels = {
   pending: 'Request pending',
@@ -66,7 +67,11 @@ export default function ExplorePage() {
   const { filters } = query
   const visibleEvents = data?.events ?? []
   const hasFilters = Boolean(
-    filters.category || filters.place || filters.date !== 'any' || filters.freeSpotsOnly,
+    filters.category ||
+      filters.place ||
+      filters.date !== 'any' ||
+      filters.freeSpotsOnly ||
+      filters.fitsSchedule,
   )
 
   useEffect(() => {
@@ -84,6 +89,7 @@ export default function ExplorePage() {
             place: filters.place,
             sort: filters.sort,
             free_slots: filters.freeSpotsOnly ? 'true' : undefined,
+            fits_schedule: filters.fitsSchedule ? 'true' : undefined,
             ...getDateRange(filters.date),
           },
           signal,

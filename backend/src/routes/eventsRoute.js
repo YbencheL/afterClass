@@ -95,13 +95,18 @@ const getEventsRules = [
     
     query('sort')
         .optional()
-        .isIn(['soonest', 'newest'])
+        .isIn(['soonest', 'newest', 'for_you'])
         .withMessage('Invalid sort value'),
 
     query('free_slots')
         .optional()
         .isIn(['true', 'false'])
-        .withMessage('free_slots must be true or false')
+        .withMessage('free_slots must be true or false'),
+
+    query('fits_schedule')
+        .optional()
+        .isIn(['true', 'false'])
+        .withMessage('fits_schedule must be true or false')
 ];
 
 router.post(

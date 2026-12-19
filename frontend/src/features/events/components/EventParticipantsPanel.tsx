@@ -33,6 +33,7 @@ type EventParticipantsPanelProps = {
   currentUserId: string | undefined
   addingFriendId: string | null
   onAddFriend: (userId: string) => Promise<void>
+  waitlistCount?: number
 }
 
 export default function EventParticipantsPanel({
@@ -56,6 +57,7 @@ export default function EventParticipantsPanel({
   currentUserId,
   addingFriendId,
   onAddFriend,
+  waitlistCount = 0,
 }: EventParticipantsPanelProps) {
   const [activeTab, setActiveTab] = useState<'requests' | 'members'>('requests')
   const [memberToKick, setMemberToKick] = useState<{
@@ -153,6 +155,15 @@ export default function EventParticipantsPanel({
         <span className="text-center">Decision</span>
       </div>
       <div className="my-3 border-t border-[#D9D9D9]" />
+
+      {isCreator && waitlistCount > 0 && (
+        <div className="mx-4 mb-3 flex items-center justify-between rounded-2xl border border-[#dcd4ef] bg-[#f6f3fd] px-4 py-2 text-xs text-[#4b3c6b]">
+          <span>
+            <strong>{waitlistCount}</strong> {waitlistCount === 1 ? 'person' : 'people'} on the waitlist
+          </span>
+          <span className="text-[#6e64cc]">Auto-notified if a spot opens</span>
+        </div>
+      )}
 
       {/* Members list */}
       <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto px-4 pb-4">

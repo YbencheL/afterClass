@@ -15,6 +15,7 @@ import GuestOnlyRoute from '../features/auth/components/GuestOnlyRoute'
 import EventDetailsPage from '../features/events/pages/EventDetailsPage'
 import FriendsPage from '../features/friends/page/FriendsPage'
 import GroupChatPage from '../features/chat/pages/GroupChatPage'
+import DirectMessagesPage from '../features/chat/pages/DirectMessagesPage'
 import PrivacyPolicyPage from '../features/legal/pages/PrivacyPolicyPage'
 import TermsOfServicePage from '../features/legal/pages/TermsOfServicePage'
 import AdminRoute from '../features/auth/components/AdminRoute'
@@ -55,6 +56,8 @@ export default function AppRouter() {
             <Route path="/events/:eventId/chat" element={<GroupChatPage />} />
             <Route path="/profile" element={<ExplorePage />} />
             <Route path="/friends" element={<FriendsPage />} />
+            <Route path="/messages" element={<DirectMessagesPage />} />
+            <Route path="/messages/:friendId" element={<DirectMessagesPage />} />
             <Route element={<AdminRoute />}>
               <Route path="/admin" element={<AdminPage />} />
             </Route>

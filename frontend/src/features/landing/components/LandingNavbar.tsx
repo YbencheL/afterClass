@@ -3,6 +3,7 @@ import { Menu, X, UsersRound, ShieldCheck } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '../../auth/hooks/useAuth'
 import NotificationBell from '../../notifications/components/NotificationBell'
+import MessagesButton from '../../chat/components/MessagesButton'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 
 type LandingNavbarProps = {
@@ -208,6 +209,9 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
                 </span>
               )}
             </button>
+
+            {/* Messages (compact circular button matching notifications) */}
+            <MessagesButton key={`dm-${user.id}`} />
 
             {/* Notifications */}
             <NotificationBell key={user.id} />

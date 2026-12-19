@@ -88,3 +88,26 @@ export function publishUnreadCount(userId, roomId, unreadCount) {
         unread_count: unreadCount
     })
 }
+
+// broadcast a new direct message to both participants
+export function publishDirectMessage(userIds, message) {
+    try {
+        for (const userId of userIds) {
+            sendToUser(userId, 'dm.message', { message });
+        }
+    } catch (error) {
+        console.error('Direct message broadcast failed:', error);
+    }
+}
+
+// broadcast an updated/new poll to all current room members
+export async function publishRoomPoll(roomId, poll) {
+    try {
+        const memberIds = await getRoomMemberIds(roomId);
+        for (const userId of memberIds) {
+            sendToUser(userId, 'room.poll', { room_id: roomId, poll });
+        }
+    } catch (error) {
+        console.error('Room poll broadcast failed:', error);
+    }
+}

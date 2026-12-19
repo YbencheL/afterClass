@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { X, CalendarDays, UserCheck } from 'lucide-react'
+import { X, CalendarDays, MessageCircle, UserCheck } from 'lucide-react'
+import { useNavigate } from 'react-router'
 import Avatar from '../../../shared/ui/Avatar'
 import type { Friend } from '../types/friend.types'
 
@@ -9,6 +10,7 @@ type FriendProfileModalProps = {
 }
 
 export default function FriendProfileModal({ friend, onClose }: FriendProfileModalProps) {
+  const navigate = useNavigate()
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -98,12 +100,22 @@ export default function FriendProfileModal({ friend, onClose }: FriendProfileMod
           </div>
         </div>
 
-        <div
-          className="mt-6 flex items-center justify-center
-          gap-2 rounded-xl bg-ac-secondary p-3 text-sm"
-        >
-          <UserCheck size={20} />
-          Friends
+        <div className="mt-6 flex items-center gap-2">
+          <div className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-ac-secondary p-3 text-sm">
+            <UserCheck size={20} />
+            Friends
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              onClose()
+              navigate(`/messages/${friend.id}`)
+            }}
+            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#908AE0] px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-[#7d76d6]"
+          >
+            <MessageCircle size={18} />
+            Message
+          </button>
         </div>
       </div>
     </dialog>

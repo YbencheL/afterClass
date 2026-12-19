@@ -12,6 +12,7 @@ import {
     verifyPendingToken
 } from './../services/jwtService.js';
 import { twoFaFailLimit } from './../utils/failLimit.js';
+import { getUserReputation } from '../services/featureService.js';
 
 const generate2Fa = catchAsync(async (req, res) => {
 
@@ -140,9 +141,15 @@ const findingUser = catchAsync(async function(req, res) {
     if (!user || user.deleted_at)
         throw new AppError('no such username', 404);
 
+    const reputation = await getUserReputation(user.id);
+
     res.status(200).json({
         status: 'success',
-        data: PublicUser(user)
+        data: {
+            ...PublicUser(user),
+            stats: reputation.stats,
+            badges: reputation.badges,
+        }
     })
 });
 

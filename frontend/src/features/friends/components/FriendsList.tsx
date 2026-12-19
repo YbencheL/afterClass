@@ -1,4 +1,5 @@
-import { Eye, UserMinus, Users } from 'lucide-react'
+import { Eye, MessageCircle, UserMinus, Users } from 'lucide-react'
+import { Link } from 'react-router'
 import Avatar from '../../../shared/ui/Avatar'
 import EmptyState from '../../../shared/ui/EmptyState'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
@@ -94,16 +95,26 @@ export default function FriendsList({
                 </div>
               </button>
 
-              <button
-                type="button"
-                onClick={() => onRemoveFriend(friend)}
-                disabled={removingFriendId !== null}
-                aria-label={`Remove ${friend.display_name} from friends`}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F5B9C0] bg-[#FDF1F1] px-3 py-2 text-xs font-medium text-[#A94C55] transition-colors hover:bg-[#FBE5E7] disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:py-2.5 sm:text-sm"
-              >
-                <UserMinus size={15} aria-hidden="true" />
-                <span>{removingFriendId === friend.id ? 'Removing...' : 'Remove'}</span>
-              </button>
+              <div className="flex shrink-0 items-center gap-2">
+                <Link
+                  to={`/messages/${friend.id}`}
+                  aria-label={`Message ${friend.display_name}`}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#cfc2ee] bg-[#f2edfc] px-3 py-2 text-xs font-medium text-[#4b3280] transition-colors hover:bg-[#e5dcf8] sm:px-4 sm:py-2.5 sm:text-sm"
+                >
+                  <MessageCircle size={15} aria-hidden="true" />
+                  <span className="hidden sm:inline">Message</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => onRemoveFriend(friend)}
+                  disabled={removingFriendId !== null}
+                  aria-label={`Remove ${friend.display_name} from friends`}
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#F5B9C0] bg-[#FDF1F1] px-3 py-2 text-xs font-medium text-[#A94C55] transition-colors hover:bg-[#FBE5E7] disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:py-2.5 sm:text-sm"
+                >
+                  <UserMinus size={15} aria-hidden="true" />
+                  <span>{removingFriendId === friend.id ? 'Removing...' : 'Remove'}</span>
+                </button>
+              </div>
             </div>
           ))}
         </div>

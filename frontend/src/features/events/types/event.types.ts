@@ -16,6 +16,9 @@ export type Event = {
   ends_at: string
   cover_image_url: string | null
   images?: EventImage[]
+  is_saved?: boolean
+  friends_attending_count?: number
+  waitlist_count?: number
   accepted_count: number
   preview_members?: {
     id: string
@@ -32,7 +35,7 @@ export type Event = {
   }
 }
 
-export type EventSort = 'soonest' | 'newest'
+export type EventSort = 'soonest' | 'newest' | 'for_you'
 
 export type EventListQuery = {
   page?: number
@@ -43,6 +46,7 @@ export type EventListQuery = {
   to?: string
   sort?: EventSort
   free_slots?: 'true' | 'false'
+  fits_schedule?: 'true' | 'false'
 }
 
 export type ApplicationStatus = 'pending' | 'accepted' | 'rejected' | 'withdrawn'
@@ -130,6 +134,9 @@ export type EventDetails = Event & {
   state: EventStatus | 'past'
   is_creator: boolean
   my_application_status: ApplicationStatus | null
+  is_saved?: boolean
+  waitlist_count?: number
+  my_waitlist_position?: number | null
   room_id: string | null
   creator: Event['creator'] & {
     is_online: boolean

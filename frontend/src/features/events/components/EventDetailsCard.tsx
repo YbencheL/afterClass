@@ -1,15 +1,18 @@
 import { useState } from 'react'
 import {
   CalendarDays,
+  CalendarPlus,
   Camera,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
   Eye,
   Images,
   MapPin,
   Users,
   UserRound,
 } from 'lucide-react'
+import { buildGoogleCalendarUrl, downloadEventIcs } from '../utils/calendarExport'
 import { Link } from 'react-router'
 import type { ApplicationStatus, EventDetails } from '../types/event.types'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
@@ -334,6 +337,28 @@ export default function EventDetailsCard({
         <p className="whitespace-pre-wrap wrap-break-word text-[#222222B2]">
           {event.description || 'No description provided.'}
         </p>
+
+        {lifecycleStatus === 'upcoming' && (
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => downloadEventIcs(event)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#dfd8f0] bg-[#f5f3fc] px-3.5 py-1.5 text-xs font-medium text-[#442477] transition-colors hover:bg-[#e8e3f5]"
+            >
+              <CalendarPlus size={14} aria-hidden="true" />
+              Add to calendar (.ics)
+            </button>
+            <a
+              href={buildGoogleCalendarUrl(event)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#dfd8f0] bg-[#f5f3fc] px-3.5 py-1.5 text-xs font-medium text-[#442477] transition-colors hover:bg-[#e8e3f5]"
+            >
+              <ExternalLink size={13} aria-hidden="true" />
+              Google Calendar
+            </a>
+          </div>
+        )}
       </div>
       {lifecycleStatus === 'completed' && now >= new Date(event.ends_at).getTime() && (
         <>

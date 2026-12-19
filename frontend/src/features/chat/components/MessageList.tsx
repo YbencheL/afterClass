@@ -10,6 +10,7 @@ type MessageListProps = {
   creatorId: string
   initialUnread: UnreadSnapshot | null
   onSelectProfile: (user: ProfilePreviewUser) => void
+  onReportMessage?: (message: ChatMessage) => void
 }
 
 export default function MessageList({
@@ -17,6 +18,7 @@ export default function MessageList({
   creatorId,
   initialUnread,
   onSelectProfile,
+  onReportMessage,
 }: MessageListProps) {
   const { user } = useAuth()
   const firstUnreadMessageId =
@@ -51,6 +53,7 @@ export default function MessageList({
             currentUserId={user?.id}
             creatorId={creatorId}
             onSelectProfile={onSelectProfile}
+            onReportMessage={onReportMessage}
           />
         </Fragment>
       ))}

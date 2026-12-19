@@ -1,21 +1,26 @@
 import { useLocation, useNavigate } from 'react-router'
 import { useState, useEffect } from 'react'
-import { CheckCircle, X, AlertCircle } from 'lucide-react'
+import { CheckCircle, X, AlertCircle, Bookmark } from 'lucide-react'
 import MyEventsHeader from '../components/MyEventsHeader'
 import CreatedEvents from '../components/CreatedEvents'
 import JoinedEvents from '../components/JoinedEvents'
-import type { MyEventsFilters } from '../types/event.types'
-import { listCreatedEvents, listJoinedEvents } from '../api/events.api'
+import EventCard from '../components/EventCard'
+import JoinEventTicketModal from '../components/JoinEventTicketModal'
+import type { Event, MyEventsFilters } from '../types/event.types'
+import { applyToEvent, listCreatedEvents, listJoinedEvents } from '../api/events.api'
+import { listSavedEvents } from '../api/features.api'
 import type { CreatedEvent, JoinedEvent } from '../types/event.types'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 import Button from '../../../shared/ui/Button'
+import EmptyState from '../../../shared/ui/EmptyState'
+import { useToast } from '../../../shared/ui/useToast'
 
 export default function MyEventsPage() {
   const location = useLocation()
   const navigate = useNavigate()
 
   const [successMessage, setSuccessMessage] = useState<string>(location.state?.successMessage ?? '')
-  const [activeTab, setActiveTab] = useState<'created' | 'joined'>('created')
+  const [activeTab, setActiveTab] = useState<'created' | 'joined' | 'saved'>('created')
   const [filters, setFilters] = useState<MyEventsFilters>({
     date: '',
     location: '',
@@ -24,6 +29,9 @@ export default function MyEventsPage() {
   })
   const [createdEvents, setCreatedEvents] = useState<CreatedEvent[]>([])
   const [joinedEvents, setJoinedEvents] = useState<JoinedEvent[]>([])
+  const [savedEvents, setSavedEvents] = useState<Event[]>([])
+  const [ticketEvent, setTicketEvent] = useState<Event | null>(null)
+  const { showToast } = useToast()
 
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
@@ -48,7 +56,7 @@ export default function MyEventsPage() {
     }
   }, [location, navigate])
 
-  function handleTabChange(tab: 'created' | 'joined') {
+  function handleTabChange(tab: 'created' | 'joined' | 'saved') {
     if (tab === activeTab) return
 
     setIsLoading(true)
@@ -72,11 +80,17 @@ export default function MyEventsPage() {
           if (!controller.signal.aborted) {
             setCreatedEvents(events)
           }
-        } else {
+        } else if (activeTab === 'joined') {
           const events = await listJoinedEvents(controller.signal)
 
           if (!controller.signal.aborted) {
             setJoinedEvents(events)
+          }
+        } else {
+          const events = await listSavedEvents(controller.signal)
+
+          if (!controller.signal.aborted) {
+            setSavedEvents(events)
           }
         }
       } catch (err) {
@@ -181,17 +195,48 @@ export default function MyEventsPage() {
                 hasActiveFilters={hasActiveFilters}
                 onResetFilters={resetFilters}
               />
-            ) : (
+            ) : activeTab === 'joined' ? (
               <JoinedEvents
                 filters={filters}
                 events={joinedEvents}
                 hasActiveFilters={hasActiveFilters}
                 onResetFilters={resetFilters}
               />
+            ) : savedEvents.length === 0 ? (
+              <EmptyState
+                icon={Bookmark}
+                title="No saved events yet"
+                message="Bookmark events on Explore or from an event page to keep them here."
+              />
+            ) : (
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:gap-7">
+                {savedEvents
+                  .filter(
+                    (ev) =>
+                      (filters.category === 'all' || ev.category === filters.category) &&
+                      (!filters.location.trim() ||
+                        ev.place.toLowerCase().includes(filters.location.trim().toLowerCase())),
+                  )
+                  .map((ev) => (
+                    <EventCard
+                      key={ev.id}
+                      event={ev}
+                      onJoin={(target) => setTicketEvent(target)}
+                    />
+                  ))}
+              </div>
             )}
           </div>
         </div>
       </main>
+      <JoinEventTicketModal
+        event={ticketEvent}
+        onClose={() => setTicketEvent(null)}
+        onConfirmJoin={async (target) => {
+          await applyToEvent(target.id)
+          showToast({ message: `Join request sent for "${target.title}".`, variant: 'success' })
+        }}
+      />
     </>
   )
 }

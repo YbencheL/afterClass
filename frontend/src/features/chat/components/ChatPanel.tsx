@@ -1,10 +1,12 @@
 import type { EventDetails } from '../../events/types/event.types'
 import MessageInput from './MessageInput'
 import { useState, useEffect, useRef, useLayoutEffect } from 'react'
-import { ArrowDown } from 'lucide-react'
+import { ArrowDown, BarChart3, Eye } from 'lucide-react'
 import type { ChatMessage, UnreadSnapshot } from '../types/chat.types'
 import { getChatMessages, markChatAsRead, listChatRooms } from '../api/chat.api'
 import MessageList from './MessageList'
+import RoomPollsPanel from './RoomPollsPanel'
+import ReportModal from '../../events/components/ReportModal'
 import { useWebSocket } from '../../../shared/realtime/useWebSocket'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import type { ProfilePreviewUser } from '../../profiles/components/UserProfileModal'
@@ -35,6 +37,8 @@ export default function ChatPanel({ creator, roomId, onSelectProfile }: ChatPane
   const [isReadOnly, setIsReadOnly] = useState(true)
   const { subscribe, send, isConnected } = useWebSocket()
   const [sendError, setSendError] = useState('')
+  const [showPolls, setShowPolls] = useState(false)
+  const [reportMessage, setReportMessage] = useState<{ id: number; preview: string } | null>(null)
 
   const latestMessageId = messages[messages.length - 1]?.id
 
@@ -236,27 +240,53 @@ export default function ChatPanel({ creator, roomId, onSelectProfile }: ChatPane
               })
             }
             aria-label={`View ${creator.display_name}'s profile`}
-            className="group flex min-w-0 flex-1 cursor-pointer items-center gap-4 rounded-2xl p-1 -m-1 text-left transition-colors hover:bg-[#f5f3fc]"
+            className="group flex min-w-0 flex-1 cursor-pointer items-center gap-4 rounded-2xl p-1 -m-1 text-left transition-colors hover:bg-[#FAF9FD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
           >
-            {creator.avatar_url ? (
-              <img
-                src={resolveImageUrl(creator.avatar_url)}
-                alt={creator.display_name}
-                className="size-12 shrink-0 rounded-full object-cover ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4]"
-              />
-            ) : (
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#ebe7ff] ring-2 ring-transparent transition-all group-hover:ring-[#b7a5e4]">
-                {creator.display_name.charAt(0).toUpperCase()}
-              </div>
-            )}
+            <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-[#cfc2f0]">
+              {creator.avatar_url ? (
+                <img
+                  src={resolveImageUrl(creator.avatar_url)}
+                  alt={creator.display_name}
+                  className="size-12 shrink-0 rounded-full object-cover"
+                />
+              ) : (
+                <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#ebe7ff]">
+                  {creator.display_name.charAt(0).toUpperCase()}
+                </div>
+              )}
+
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-[#35265b]/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+              >
+                <Eye size={16} />
+              </span>
+            </div>
 
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-xl font-normal group-hover:underline">
-                {creator.display_name}'s event group
-              </h2>
+              <div className="flex items-center gap-2">
+                <h2 className="truncate text-xl font-normal text-[#222222] transition-colors group-hover:text-[#584189]">
+                  {creator.display_name}'s event group
+                </h2>
+                <span className="hidden shrink-0 rounded-full bg-[#f0ebfb] px-2 py-0.5 text-[11px] font-medium text-[#6e67c5] opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
+                  View profile
+                </span>
+              </div>
 
               <p className="text-sm text-[#777777]">Creator</p>
             </div>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowPolls((prev) => !prev)}
+            className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+              showPolls
+                ? 'border-[#908AE0] bg-[#e5ddf8] text-[#371e6b]'
+                : 'border-[#dfd8f0] bg-white text-[#4f4863] hover:bg-[#f4f0fc]'
+            }`}
+          >
+            <BarChart3 size={13} aria-hidden="true" />
+            Polls
           </button>
           <span
             role="status"
@@ -274,6 +304,13 @@ export default function ChatPanel({ creator, roomId, onSelectProfile }: ChatPane
           </span>
         </div>
       </div>
+      {showPolls && (
+        <RoomPollsPanel
+          roomId={roomId}
+          isReadOnly={isReadOnly}
+          onClose={() => setShowPolls(false)}
+        />
+      )}
       {/* Message history */}
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div
@@ -312,6 +349,9 @@ export default function ChatPanel({ creator, roomId, onSelectProfile }: ChatPane
               creatorId={creator.id}
               initialUnread={initialUnread}
               onSelectProfile={onSelectProfile}
+              onReportMessage={(msg) =>
+                setReportMessage({ id: msg.id, preview: msg.content.slice(0, 100) })
+              }
             />
           )}
         </div>
@@ -348,6 +388,15 @@ export default function ChatPanel({ creator, roomId, onSelectProfile }: ChatPane
         ) : (
           <MessageInput onSend={handleSendMessage} isConnected={isConnected} />
         ))}
+      {reportMessage && (
+        <ReportModal
+          isOpen
+          targetType="message"
+          targetId={String(reportMessage.id)}
+          targetLabel={reportMessage.preview}
+          onClose={() => setReportMessage(null)}
+        />
+      )}
     </section>
   )
 }

@@ -2,12 +2,15 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   CalendarDays,
+  CalendarPlus,
   CheckSquare,
+  ExternalLink,
   MapPin,
   Scissors,
   UsersRound,
   X,
 } from 'lucide-react'
+import { buildGoogleCalendarUrl, downloadEventIcs } from '../utils/calendarExport'
 import type { Event } from '../types/event.types'
 import { categoryImages } from '../utils/categoryImages'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
@@ -547,6 +550,26 @@ function JoinEventTicketContent({
               >
                 <CheckSquare size={18} className="shrink-0 text-[#2b6f40]" aria-hidden="true" />
                 <span>Request sent successfully</span>
+              </div>
+
+              <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => downloadEventIcs(event)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#b7a5e4] bg-white px-3.5 py-1.5 text-xs font-medium text-[#442477] transition-colors hover:bg-[#f6f3fd]"
+                >
+                  <CalendarPlus size={14} aria-hidden="true" />
+                  Download .ics
+                </button>
+                <a
+                  href={buildGoogleCalendarUrl(event)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#b7a5e4] bg-white px-3.5 py-1.5 text-xs font-medium text-[#442477] transition-colors hover:bg-[#f6f3fd]"
+                >
+                  <ExternalLink size={13} aria-hidden="true" />
+                  Google Calendar
+                </a>
               </div>
             </div>
           </div>

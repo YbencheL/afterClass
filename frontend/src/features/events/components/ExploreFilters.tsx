@@ -38,6 +38,7 @@ const categoryOptions = [
 const sortOptions = [
   { value: 'soonest', label: 'Soonest' },
   { value: 'newest', label: 'Newest' },
+  { value: 'for_you', label: 'For you' },
 ]
 
 export type EventFilters = {
@@ -46,6 +47,7 @@ export type EventFilters = {
   date: 'any' | 'today' | 'week'
   sort: EventSort
   freeSpotsOnly: boolean
+  fitsSchedule: boolean
 }
 
 type ExploreFiltersProps = {
@@ -150,6 +152,36 @@ export default function ExploreFilters({
           <ToggleLeft className="size-5 text-zinc-500" />
         )}
         Free spots only
+      </button>
+
+      <button
+        type="button"
+        aria-pressed={filters.fitsSchedule}
+        onClick={() =>
+          onChange({
+            ...filters,
+            fitsSchedule: !filters.fitsSchedule,
+          })
+        }
+        className={`
+    inline-flex w-full cursor-pointer items-center justify-center
+    gap-2 rounded-full border px-4 py-2.5
+    text-sm shadow-sm transition-all duration-200
+    hover:shadow-md focus-visible:outline-2
+    focus-visible:outline-violet-600 lg:w-auto
+    ${
+      filters.fitsSchedule
+        ? 'border-violet-200 bg-[#e4dcf7]'
+        : 'border-white bg-white/85 text-zinc-800 hover:bg-white'
+    }
+  `}
+      >
+        {filters.fitsSchedule ? (
+          <ToggleRight className="size-5 text-violet-600" />
+        ) : (
+          <ToggleLeft className="size-5 text-zinc-500" />
+        )}
+        Fits my schedule
       </button>
       {hasActiveFilters && onClearFilters && (
         <button

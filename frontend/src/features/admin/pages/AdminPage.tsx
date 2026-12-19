@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react'
-import { ShieldCheck } from 'lucide-react'
+import { Flag, ShieldCheck } from 'lucide-react'
 import { listAdminUsers, deleteAdminUser } from '../api/admin.api'
+import {
+  listAdminReports,
+  updateAdminReportStatus,
+  type ModerationReport,
+  type ReportStatus,
+} from '../../events/api/features.api'
 import type { AdminUser } from '../types/admin.types'
 import AdminUsersTable from '../components/AdminUsersTable'
 import UserDetailsModal from '../components/UserDetailsModal'
@@ -23,7 +29,57 @@ export default function AdminPage() {
   const [deletingUserId, setDeletingUserId] = useState<string | null>(null)
   const [deleteError, setDeleteError] = useState('')
   const [userPendingDelete, setUserPendingDelete] = useState<AdminUser | null>(null)
+  const [activeTab, setActiveTab] = useState<'users' | 'reports'>('users')
+  const [reports, setReports] = useState<ModerationReport[]>([])
+  const [reportFilter, setReportFilter] = useState<'all' | ReportStatus>('open')
+  const [isLoadingReports, setIsLoadingReports] = useState(false)
+  const [updatingReportId, setUpdatingReportId] = useState<string | null>(null)
   const { showToast } = useToast()
+
+  useEffect(() => {
+    if (activeTab !== 'reports') return
+    const controller = new AbortController()
+
+    async function loadReports() {
+      setIsLoadingReports(true)
+      try {
+        const data = await listAdminReports(reportFilter, controller.signal)
+        if (!controller.signal.aborted) setReports(data)
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          showToast({
+            message: err instanceof Error ? err.message : 'Failed to load reports.',
+            variant: 'error',
+          })
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsLoadingReports(false)
+      }
+    }
+
+    void loadReports()
+    return () => controller.abort()
+  }, [activeTab, reportFilter, showToast])
+
+  async function handleReportAction(reportId: string, status: ReportStatus) {
+    setUpdatingReportId(reportId)
+    try {
+      const updated = await updateAdminReportStatus(reportId, status)
+      setReports((prev) =>
+        reportFilter === 'all'
+          ? prev.map((item) => (item.id === updated.id ? updated : item))
+          : prev.filter((item) => item.id !== updated.id),
+      )
+      showToast({ message: `Report marked as ${status}.`, variant: 'success' })
+    } catch (err) {
+      showToast({
+        message: err instanceof Error ? err.message : 'Failed to update report.',
+        variant: 'error',
+      })
+    } finally {
+      setUpdatingReportId(null)
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -118,15 +174,41 @@ export default function AdminPage() {
     <main className="w-full px-2 pt-28 pb-2">
       <div className="rounded-3xl border border-[#E0D9EE] bg-ac-background p-4 sm:p-8">
         {/* Header */}
-        <div className="mb-8 flex items-center gap-4">
-          <div className="rounded-2xl bg-[#D8CFEE] p-4">
-            <ShieldCheck size={30} className="text-[#81719F]" />
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="rounded-2xl bg-[#D8CFEE] p-4">
+              <ShieldCheck size={30} className="text-[#81719F]" />
+            </div>
+
+            <div>
+              <h1 className="text-3xl text-[#222222]">Administration</h1>
+
+              <p className="mt-1 text-sm text-[#777777]">
+                Manage users and review moderation reports.
+              </p>
+            </div>
           </div>
 
-          <div>
-            <h1 className="text-3xl text-[#222222]">Administration</h1>
-
-            <p className="mt-1 text-sm text-[#777777]">Manage users and their accounts.</p>
+          <div className="flex rounded-full bg-white p-1 shadow-xs">
+            <button
+              type="button"
+              onClick={() => setActiveTab('users')}
+              className={`cursor-pointer rounded-full px-5 py-2 text-sm font-medium transition-colors ${
+                activeTab === 'users' ? 'bg-[#ded7ef] text-[#35265b]' : 'text-[#59555f]'
+              }`}
+            >
+              Users
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('reports')}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium transition-colors ${
+                activeTab === 'reports' ? 'bg-[#ded7ef] text-[#35265b]' : 'text-[#59555f]'
+              }`}
+            >
+              <Flag size={14} aria-hidden="true" />
+              Reports
+            </button>
           </div>
         </div>
 
@@ -147,38 +229,120 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* Users section */}
-        <section className="rounded-2xl bg-white p-4 sm:p-6">
-          <h2 className="mb-6 text-xl text-[#222222]">Users management</h2>
+        {/* Users or Reports section */}
+        {activeTab === 'users' ? (
+          <section className="rounded-2xl bg-white p-4 sm:p-6">
+            <h2 className="mb-6 text-xl text-[#222222]">Users management</h2>
 
-          {isLoading ? (
-            <p className="py-10 text-center text-[#777777]">Loading users...</p>
-          ) : error ? (
-            <div className="flex flex-col items-center gap-4 py-10">
-              <p className="text-center text-red-600">{error}</p>
+            {isLoading ? (
+              <p className="py-10 text-center text-[#777777]">Loading users...</p>
+            ) : error ? (
+              <div className="flex flex-col items-center gap-4 py-10">
+                <p className="text-center text-red-600">{error}</p>
 
-              <Button onClick={() => setRefreshKey((prev) => prev + 1)}>Try again</Button>
+                <Button onClick={() => setRefreshKey((prev) => prev + 1)}>Try again</Button>
+              </div>
+            ) : users.length === 0 ? (
+              <p className="py-10 text-center text-[#777777]">No users found.</p>
+            ) : (
+              <>
+                {deleteError && (
+                  <Alert variant="error" className="mb-4">
+                    {deleteError}
+                  </Alert>
+                )}
+
+                <AdminUsersTable
+                  users={users}
+                  onView={setSelectedUserId}
+                  onEdit={setEditingUser}
+                  onDelete={requestUserDelete}
+                  deletingUserId={deletingUserId}
+                />
+              </>
+            )}
+          </section>
+        ) : (
+          <section className="rounded-2xl bg-white p-4 sm:p-6">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-xl text-[#222222]">Moderation reports</h2>
+              <div className="flex gap-1.5 rounded-full bg-[#f5f3fc] p-1">
+                {(['open', 'resolved', 'dismissed', 'all'] as const).map((status) => (
+                  <button
+                    key={status}
+                    type="button"
+                    onClick={() => setReportFilter(status)}
+                    className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium capitalize transition-colors ${
+                      reportFilter === status
+                        ? 'bg-[#ded7ef] text-[#35265b]'
+                        : 'text-[#68687c] hover:text-[#222222]'
+                    }`}
+                  >
+                    {status}
+                  </button>
+                ))}
+              </div>
             </div>
-          ) : users.length === 0 ? (
-            <p className="py-10 text-center text-[#777777]">No users found.</p>
-          ) : (
-            <>
-              {deleteError && (
-                <Alert variant="error" className="mb-4">
-                  {deleteError}
-                </Alert>
-              )}
 
-              <AdminUsersTable
-                users={users}
-                onView={setSelectedUserId}
-                onEdit={setEditingUser}
-                onDelete={requestUserDelete}
-                deletingUserId={deletingUserId}
-              />
-            </>
-          )}
-        </section>
+            {isLoadingReports ? (
+              <p className="py-10 text-center text-[#777777]">Loading reports...</p>
+            ) : reports.length === 0 ? (
+              <p className="py-10 text-center text-[#777777]">No {reportFilter} reports.</p>
+            ) : (
+              <div className="space-y-3">
+                {reports.map((report) => (
+                  <div
+                    key={report.id}
+                    className="flex flex-col justify-between gap-3 rounded-2xl border border-[#ece6f7] bg-[#faf9fd] p-4 sm:flex-row sm:items-center"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="rounded-full bg-[#e8e1fa] px-2.5 py-0.5 font-medium capitalize text-[#4a3285]">
+                          {report.target_type.replace('_', ' ')}
+                        </span>
+                        <span className="rounded-full border border-[#dfd8f0] bg-white px-2.5 py-0.5 capitalize text-[#59555f]">
+                          {report.status}
+                        </span>
+                        <span className="text-[#777777]">
+                          by @{report.reporter.username} ·{' '}
+                          {new Date(report.created_at).toLocaleDateString('en-GB')}
+                        </span>
+                      </div>
+                      <p className="text-sm font-medium text-[#222222]">{report.reason}</p>
+                      {report.details && (
+                        <p className="text-xs text-[#5c5a66]">{report.details}</p>
+                      )}
+                      <p className="font-mono text-[11px] text-[#777777]">
+                        Target ID: {report.target_id}
+                      </p>
+                    </div>
+
+                    {report.status === 'open' && (
+                      <div className="flex shrink-0 gap-2">
+                        <button
+                          type="button"
+                          disabled={updatingReportId === report.id}
+                          onClick={() => void handleReportAction(report.id, 'resolved')}
+                          className="cursor-pointer rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+                        >
+                          Resolve
+                        </button>
+                        <button
+                          type="button"
+                          disabled={updatingReportId === report.id}
+                          onClick={() => void handleReportAction(report.id, 'dismissed')}
+                          className="cursor-pointer rounded-xl border border-[#dfd8f0] bg-white px-3.5 py-2 text-xs font-medium text-[#59555f] hover:bg-[#f2eefb] disabled:opacity-50"
+                        >
+                          Dismiss
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       </div>
       {selectedUserId !== null && (
         <UserDetailsModal

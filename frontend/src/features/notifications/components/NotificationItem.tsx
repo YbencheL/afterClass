@@ -16,6 +16,7 @@ const notificationMessages: Record<NotificationType, string> = {
   edited: 'The event details have been updated.',
   kicked: 'You have been removed from the event.',
   invited: 'You have been invited to join an event.',
+  waitlist_promoted: 'A spot opened up on your waitlisted event — apply now!',
 }
 
 export default function NotificationItem({

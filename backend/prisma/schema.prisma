@@ -45,6 +45,20 @@ enum NotificationType {
   edited
   kicked
   invited
+  waitlist_promoted
+}
+
+enum ReportTargetType {
+  event
+  user
+  message
+  memory_comment
+}
+
+enum ReportStatus {
+  open
+  resolved
+  dismissed
 }
 
 model User {
@@ -72,9 +86,18 @@ model User {
   read_states     RoomReadState[]
   notifications   Notification[]
   ratings         Rating[]
-  memory_photos   MemoryPhoto[]
-  memory_hearts   MemoryHeart[]
-  memory_comments MemoryComment[]
+  memory_photos      MemoryPhoto[]
+  memory_hearts      MemoryHeart[]
+  memory_comments    MemoryComment[]
+  waitlist_entries   WaitlistEntry[]
+  saved_events       SavedEvent[]
+  dm_conversations_a DirectConversation[] @relation("DmUserA")
+  dm_conversations_b DirectConversation[] @relation("DmUserB")
+  dm_messages        DirectMessage[]
+  created_polls      ChatPoll[]
+  poll_votes         ChatPollVote[]
+  reports_filed      Report[]             @relation("ReportReporter")
+  reports_reviewed   Report[]             @relation("ReportReviewer")
 
   @@unique([oauth_provider, oauth_id])
   @@map("users")
@@ -124,10 +147,12 @@ model Event {
   room          Room?
   notifications Notification[]
   ratings       Rating[]
-  memory_photos   MemoryPhoto[]
-  memory_hearts   MemoryHeart[]
-  memory_comments MemoryComment[]
-  images          EventImage[]
+  memory_photos    MemoryPhoto[]
+  memory_hearts    MemoryHeart[]
+  memory_comments  MemoryComment[]
+  images           EventImage[]
+  waitlist_entries WaitlistEntry[]
+  saved_by         SavedEvent[]
 
   @@index([status, starts_at], map: "idx_events_status_starts")
   @@index([category, starts_at], map: "idx_events_category_starts")
@@ -170,6 +195,7 @@ model Room {
   event       Event           @relation(fields: [event_id], references: [id])
   messages    Message[]
   read_states RoomReadState[]
+  polls       ChatPoll[]
 
   @@map("rooms")
 }
@@ -270,4 +296,127 @@ model MemoryComment {
 
   @@index([event_id, created_at], map: "idx_memory_comments_event_created")
   @@map("memory_comments")
+}
+
+model WaitlistEntry {
+  id         String   @id @default(uuid()) @db.Uuid
+  event_id   String   @db.Uuid
+  user_id    String   @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  event Event @relation(fields: [event_id], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([event_id, user_id])
+  @@index([event_id, created_at], map: "idx_waitlist_event_created")
+  @@map("waitlist_entries")
+}
+
+model SavedEvent {
+  event_id   String   @db.Uuid
+  user_id    String   @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  event Event @relation(fields: [event_id], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@id([event_id, user_id])
+  @@index([user_id, created_at], map: "idx_saved_events_user_created")
+  @@map("saved_events")
+}
+
+model DirectConversation {
+  id                  String   @id @default(uuid()) @db.Uuid
+  user_a_id           String   @db.Uuid
+  user_b_id           String   @db.Uuid
+  user_a_last_read_id Int?
+  user_b_last_read_id Int?
+  created_at          DateTime @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime @default(now()) @db.Timestamptz(6)
+
+  user_a   User            @relation("DmUserA", fields: [user_a_id], references: [id], onDelete: Cascade)
+  user_b   User            @relation("DmUserB", fields: [user_b_id], references: [id], onDelete: Cascade)
+  messages DirectMessage[]
+
+  @@unique([user_a_id, user_b_id])
+  @@index([user_a_id, updated_at], map: "idx_dm_conv_user_a")
+  @@index([user_b_id, updated_at], map: "idx_dm_conv_user_b")
+  @@map("direct_conversations")
+}
+
+model DirectMessage {
+  id              Int      @id @default(autoincrement())
+  conversation_id String   @db.Uuid
+  sender_id       String   @db.Uuid
+  content         String   @db.VarChar(2000)
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+
+  conversation DirectConversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
+  sender       User               @relation(fields: [sender_id], references: [id], onDelete: Cascade)
+
+  @@index([conversation_id, id], map: "idx_dm_messages_conv_id")
+  @@map("direct_messages")
+}
+
+model ChatPoll {
+  id         String   @id @default(uuid()) @db.Uuid
+  room_id    String   @db.Uuid
+  creator_id String   @db.Uuid
+  question   String   @db.VarChar(200)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  room    Room             @relation(fields: [room_id], references: [id], onDelete: Cascade)
+  creator User             @relation(fields: [creator_id], references: [id], onDelete: Cascade)
+  options ChatPollOption[]
+  votes   ChatPollVote[]
+
+  @@index([room_id, created_at], map: "idx_chat_polls_room_created")
+  @@map("chat_polls")
+}
+
+model ChatPollOption {
+  id       String @id @default(uuid()) @db.Uuid
+  poll_id  String @db.Uuid
+  label    String @db.VarChar(120)
+  position Int    @default(0)
+
+  poll  ChatPoll       @relation(fields: [poll_id], references: [id], onDelete: Cascade)
+  votes ChatPollVote[]
+
+  @@index([poll_id, position], map: "idx_chat_poll_options_poll")
+  @@map("chat_poll_options")
+}
+
+model ChatPollVote {
+  poll_id   String   @db.Uuid
+  option_id String   @db.Uuid
+  user_id   String   @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  poll   ChatPoll       @relation(fields: [poll_id], references: [id], onDelete: Cascade)
+  option ChatPollOption @relation(fields: [option_id], references: [id], onDelete: Cascade)
+  user   User           @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@id([poll_id, user_id])
+  @@index([option_id], map: "idx_chat_poll_votes_option")
+  @@map("chat_poll_votes")
+}
+
+model Report {
+  id             String           @id @default(uuid()) @db.Uuid
+  reporter_id    String           @db.Uuid
+  target_type    ReportTargetType
+  target_id      String           @db.VarChar(100)
+  reason         String           @db.VarChar(100)
+  details        String?          @db.VarChar(1000)
+  status         ReportStatus     @default(open)
+  reviewed_by_id String?          @db.Uuid
+  created_at     DateTime         @default(now()) @db.Timestamptz(6)
+  resolved_at    DateTime?        @db.Timestamptz(6)
+
+  reporter    User  @relation("ReportReporter", fields: [reporter_id], references: [id], onDelete: Cascade)
+  reviewed_by User? @relation("ReportReviewer", fields: [reviewed_by_id], references: [id], onDelete: SetNull)
+
+  @@index([status, created_at], map: "idx_reports_status_created")
+  @@map("reports")
 }

@@ -223,7 +223,7 @@ export async function updateEvent(eventId, userId, data) {
     return result;
 }
 
-export async function getEvents(page = 1, limit = 10, filters = {}) {
+export async function getEvents(page = 1, limit = 10, filters = {}, viewerId = null) {
     const skip = (page - 1) * limit;
 
     const where = {
@@ -252,75 +252,191 @@ export async function getEvents(page = 1, limit = 10, filters = {}) {
         throw new AppError('From date must be before To date',400,codes.VALIDATION_ERROR);
     }
 
+    if (filters.fits_schedule === 'true' && viewerId) {
+        const now = clock();
+        const [myActiveEvents, myActiveApps] = await Promise.all([
+            prisma.event.findMany({
+                where: {
+                    creator_id: viewerId,
+                    status: { in: ['open', 'locked'] },
+                    ends_at: { gt: now },
+                },
+                select: { starts_at: true, ends_at: true },
+            }),
+            prisma.application.findMany({
+                where: {
+                    applicant_id: viewerId,
+                    status: { in: ['pending', 'accepted'] },
+                    event: {
+                        status: { in: ['open', 'locked'] },
+                        ends_at: { gt: now },
+                    },
+                },
+                select: { event: { select: { starts_at: true, ends_at: true } } },
+            }),
+        ]);
+
+        const busySlots = [
+            ...myActiveEvents,
+            ...myActiveApps.map((app) => app.event),
+        ];
+
+        if (busySlots.length > 0) {
+            where.NOT = busySlots.map((slot) => ({
+                AND: [
+                    { starts_at: { lt: slot.ends_at } },
+                    { ends_at: { gt: slot.starts_at } },
+                ],
+            }));
+        }
+    }
+
+    let friendIds = new Set();
+    let preferredCategories = new Set();
+    let savedEventIds = new Set();
+
+    if (viewerId) {
+        const [friendships, pastCategories, savedRows] = await Promise.all([
+            prisma.friendship.findMany({
+                where: {
+                    OR: [{ user_id: viewerId }, { friend_id: viewerId }],
+                },
+                select: { user_id: true, friend_id: true },
+            }),
+            filters.sort === 'for_you'
+                ? prisma.application.findMany({
+                    where: { applicant_id: viewerId, status: { in: ['accepted', 'pending'] } },
+                    select: { event: { select: { category: true } } },
+                    take: 30,
+                })
+                : Promise.resolve([]),
+            prisma.savedEvent.findMany({
+                where: { user_id: viewerId },
+                select: { event_id: true },
+            }),
+        ]);
+
+        for (const row of friendships) {
+            friendIds.add(row.user_id === viewerId ? row.friend_id : row.user_id);
+        }
+        for (const row of pastCategories) {
+            preferredCategories.add(row.event.category);
+        }
+        for (const row of savedRows) {
+            savedEventIds.add(row.event_id);
+        }
+    }
+
     const orderBy = filters.sort === 'newest'
         ? [{ created_at: 'desc' }, { id: 'asc' }]
         : [{ starts_at: 'asc'}, { id: 'asc'}];
-    const events = await prisma.event.findMany({
-        where: where,
-        skip: skip,
-        take: limit,
-        orderBy: orderBy,
 
-        include: {
-            creator: {
-                select: {
-                    id: true,
-                    username: true,
-                    display_name: true,
-                    avatar_url: true,
-                    bio: true,
-                    created_at: true
-                }
-            },
-            room: {
-                select: {
-                    id:true
-                }
-            },
-            images: {
-                orderBy: [{ position: 'asc' }, { created_at: 'asc' }],
-                select: { id: true, image_url: true, position: true }
-            },
-            applications: {
-                where: {
-                    status: 'accepted'
-                },
-                take: 2,
-                orderBy: {
-                    created_at: 'asc'
-                },
-                select: {
-                    applicant: {
-                        select: {
-                            id: true,
-                            username: true,
-                            display_name: true,
-                            avatar_url: true
-                        }
-                    }
-                }
-            },
-            _count: {
-                select: {
-                    applications: {
-                        where: {
-                            status: 'accepted'
-                        }
-                    }
-                }
-            },
-            ratings: {
-                select: {score: true}
+    const includeSpec = {
+        creator: {
+            select: {
+                id: true,
+                username: true,
+                display_name: true,
+                avatar_url: true,
+                bio: true,
+                created_at: true
             }
+        },
+        room: {
+            select: {
+                id:true
+            }
+        },
+        images: {
+            orderBy: [{ position: 'asc' }, { created_at: 'asc' }],
+            select: { id: true, image_url: true, position: true }
+        },
+        applications: {
+            where: {
+                status: 'accepted'
+            },
+            orderBy: {
+                created_at: 'asc'
+            },
+            select: {
+                applicant: {
+                    select: {
+                        id: true,
+                        username: true,
+                        display_name: true,
+                        avatar_url: true
+                    }
+                }
+            }
+        },
+        _count: {
+            select: {
+                applications: {
+                    where: {
+                        status: 'accepted'
+                    }
+                },
+                waitlist_entries: true,
+            }
+        },
+        ratings: {
+            select: {score: true}
         }
-    });
+    };
 
-    const total = await prisma.event.count({
-        where: where
-    });
+    const decorateEvent = (event) => {
+        const friendsAttending = friendIds.size > 0
+            ? event.applications.filter((app) => friendIds.has(app.applicant.id)).length
+            : 0;
+        const mapped = mapListEvent(event);
+        return {
+            ...mapped,
+            is_saved: savedEventIds.has(event.id),
+            friends_attending_count: friendsAttending,
+            waitlist_count: event._count.waitlist_entries ?? 0,
+        };
+    };
+
+    if (filters.sort === 'for_you') {
+        const allEvents = await prisma.event.findMany({
+            where,
+            orderBy: [{ starts_at: 'asc' }, { id: 'asc' }],
+            include: includeSpec,
+        });
+
+        const ranked = allEvents
+            .map((event) => {
+                const decorated = decorateEvent(event);
+                const friendScore = decorated.friends_attending_count * 10;
+                const categoryScore = preferredCategories.has(event.category) ? 5 : 0;
+                const savedScore = decorated.is_saved ? 3 : 0;
+                const openScore = event.status === 'open' ? 2 : 0;
+                return { decorated, score: friendScore + categoryScore + savedScore + openScore };
+            })
+            .sort((a, b) => b.score - a.score || new Date(a.decorated.starts_at) - new Date(b.decorated.starts_at))
+            .map((item) => item.decorated);
+
+        return {
+            events: ranked.slice(skip, skip + limit),
+            total: ranked.length,
+        };
+    }
+
+    const [events, total] = await Promise.all([
+        prisma.event.findMany({
+            where: where,
+            skip: skip,
+            take: limit,
+            orderBy: orderBy,
+            include: includeSpec,
+        }),
+        prisma.event.count({
+            where: where
+        }),
+    ]);
 
     return {
-        events: events.map(mapListEvent),
+        events: events.map(decorateEvent),
         total: total
     };
 }
@@ -386,19 +502,43 @@ export async function getEventById(eventId, userId) {
         throw new AppError('Event not found', 404, codes.NOT_FOUND);
     }
 
-    const myApplication = await prisma.application.findUnique({
-        where: {
-            event_id_applicant_id: {
-                event_id: eventId,
-                applicant_id: userId
+    const [myApplication, savedEntry, waitlistEntries] = await Promise.all([
+        prisma.application.findUnique({
+            where: {
+                event_id_applicant_id: {
+                    event_id: eventId,
+                    applicant_id: userId
+                }
+            },
+            select: {
+                status: true
             }
-        },
-        select: {
-            status: true
-        }
-    });
+        }),
+        prisma.savedEvent.findUnique({
+            where: {
+                event_id_user_id: {
+                    event_id: eventId,
+                    user_id: userId
+                }
+            },
+            select: { event_id: true }
+        }),
+        prisma.waitlistEntry.findMany({
+            where: { event_id: eventId },
+            orderBy: [{ created_at: 'asc' }, { id: 'asc' }],
+            select: { user_id: true }
+        })
+    ]);
 
-    return mapEventDetail(event, userId, myApplication);
+    const waitlistIdx = waitlistEntries.findIndex((entry) => entry.user_id === userId);
+    const detail = mapEventDetail(event, userId, myApplication);
+
+    return {
+        ...detail,
+        is_saved: Boolean(savedEntry),
+        waitlist_count: waitlistEntries.length,
+        my_waitlist_position: waitlistIdx >= 0 ? waitlistIdx + 1 : null,
+    };
 }
 
 export async function cancelEventInTransaction(tx, eventId, userId) {

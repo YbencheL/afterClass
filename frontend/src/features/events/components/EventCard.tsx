@@ -1,4 +1,5 @@
 import {
+  Bookmark,
   CalendarDays,
   CheckCircle2,
   ChevronLeft,
@@ -10,6 +11,7 @@ import {
   UsersRound,
   XCircle,
 } from 'lucide-react'
+import { toggleSavedEvent } from '../api/features.api'
 import { useState, type MouseEvent, type ReactNode } from 'react'
 import type { Event } from '../types/event.types'
 import { Link, useNavigate } from 'react-router'
@@ -115,6 +117,24 @@ export default function EventCard({
   const [isImageHovered, setIsImageHovered] = useState(false)
   const [isGalleryOpen, setIsGalleryOpen] = useState(false)
   const [failedGalleryUrls, setFailedGalleryUrls] = useState<string[]>([])
+  const [isSaved, setIsSaved] = useState(Boolean(event.is_saved))
+  const [isSaving, setIsSaving] = useState(false)
+
+  async function handleToggleSave(e: MouseEvent<HTMLButtonElement>) {
+    e.stopPropagation()
+    if (isSaving) return
+    setIsSaving(true)
+    const nextOptimistic = !isSaved
+    setIsSaved(nextOptimistic)
+    try {
+      const confirmed = await toggleSavedEvent(event.id)
+      setIsSaved(confirmed)
+    } catch {
+      setIsSaved(!nextOptimistic)
+    } finally {
+      setIsSaving(false)
+    }
+  }
 
   const safeImageIndex = activeImageIndex < galleryUrls.length ? activeImageIndex : 0
 
@@ -279,6 +299,21 @@ export default function EventCard({
             </span>
           </span>
         </div>
+
+        <button
+          type="button"
+          onClick={handleToggleSave}
+          disabled={isSaving}
+          aria-label={isSaved ? 'Remove bookmark' : 'Save event'}
+          aria-pressed={isSaved}
+          className={`pointer-events-auto absolute bottom-2.5 left-2.5 z-10 grid size-8 cursor-pointer place-items-center rounded-full shadow-xs backdrop-blur-xs transition-all hover:scale-105 ${
+            isSaved
+              ? 'bg-[#7c69c9] text-white'
+              : 'bg-white/90 text-[#4c4560] hover:bg-white'
+          }`}
+        >
+          <Bookmark size={14} className={isSaved ? 'fill-current' : ''} aria-hidden="true" />
+        </button>
       </div>
       <div className="flex flex-1 flex-col px-3.5 pt-2.5 pb-3">
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 text-sm leading-snug text-zinc-600">
@@ -312,6 +347,14 @@ export default function EventCard({
             {event.title}
           </Link>
         </h2>
+
+        {event.friends_attending_count && event.friends_attending_count > 0 ? (
+          <p className="mb-1 inline-flex w-fit items-center gap-1 rounded-full bg-[#efeaf9] px-2.5 py-0.5 text-[11px] font-medium text-[#584189]">
+            <UsersRound size={12} aria-hidden="true" />
+            {event.friends_attending_count}{' '}
+            {event.friends_attending_count === 1 ? 'friend' : 'friends'} going
+          </p>
+        ) : null}
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-2">
           <div className="flex min-w-0 items-center gap-2.5">

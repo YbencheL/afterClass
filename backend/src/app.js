@@ -22,6 +22,13 @@ import roomsRoute from './routes/roomsRoute.js';
 import uploadsRoute from './routes/uploadsRoute.js';
 import ratingsRoute from './routes/ratingsRoute.js';
 import memoriesRoute from './routes/memoriesRoute.js';
+import {
+    eventFeaturesRouter,
+    dmRouter,
+    pollsRouter,
+    reportsRouter,
+    adminReportsRouter,
+} from './routes/featuresRoute.js';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -62,11 +69,16 @@ app.use('/api/notifications', notificationRoute);
 app.use('/api/gdpr', gdprRoute);
 app.use('/api/friends', friendsRoute);
 app.use('/api/admin', adminRoute);
+app.use('/api/admin/reports', adminReportsRouter);
 //
+app.use('/api/events', eventFeaturesRouter);
 app.use('/api/events', eventsRoute);
 app.use('/api/events', applicationsRoute);
 app.use('/api/applications', applicationsRoute);
 app.use('/api/rooms', roomsRoute);
+app.use('/api', pollsRouter);
+app.use('/api/dm', dmRouter);
+app.use('/api/reports', reportsRouter);
 app.use('/api/uploads', uploadsRoute);
 app.use('/api/events', ratingsRoute);
 app.use('/api/memories', memoriesRoute);

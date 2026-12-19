@@ -26,6 +26,13 @@ import Button from '../../../shared/ui/Button'
 import ConfirmModal from '../../../shared/ui/ConfirmModal'
 import { useToast } from '../../../shared/ui/useToast'
 import JoinEventTicketModal from '../components/JoinEventTicketModal'
+import ShareEventModal from '../components/ShareEventModal'
+import ReportModal from '../components/ReportModal'
+import {
+  joinEventWaitlist,
+  leaveEventWaitlist,
+  toggleSavedEvent,
+} from '../api/features.api'
 
 export default function EventDetailsPage() {
   const { eventId } = useParams<{ eventId: string }>()
@@ -59,6 +66,10 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
   const [applyError, setApplyError] = useState('')
   const [isApplyTicketOpen, setIsApplyTicketOpen] = useState(false)
   const [confirmAction, setConfirmAction] = useState<'cancel-event' | 'withdraw' | null>(null)
+  const [isShareOpen, setIsShareOpen] = useState(false)
+  const [isReportOpen, setIsReportOpen] = useState(false)
+  const [isSavingEvent, setIsSavingEvent] = useState(false)
+  const [isUpdatingWaitlist, setIsUpdatingWaitlist] = useState(false)
   const { user } = useAuth()
   const { showToast } = useToast()
   const currentUserId = user?.id
@@ -100,6 +111,75 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
   const canCancelRequest = !isCreator && isEventActive && event?.my_application_status === 'pending'
 
   const canLeaveEvent = !isCreator && isEventActive && event?.my_application_status === 'accepted'
+
+  const canWaitlist =
+    event !== null &&
+    !isCreator &&
+    isEventActive &&
+    event.status === 'locked' &&
+    new Date(event.starts_at).getTime() > now &&
+    event.my_application_status !== 'accepted'
+
+  async function handleToggleSaveEvent() {
+    if (!event || isSavingEvent) return
+    setIsSavingEvent(true)
+    try {
+      const nextSaved = await toggleSavedEvent(event.id)
+      setResult((prev) =>
+        prev && prev.event && prev.event.id === event.id
+          ? { ...prev, event: { ...prev.event, is_saved: nextSaved } }
+          : prev,
+      )
+      showToast({
+        message: nextSaved ? 'Event saved to My Events.' : 'Removed from saved events.',
+        variant: 'info',
+      })
+    } catch (err) {
+      showToast({
+        message: err instanceof Error ? err.message : 'Failed to update bookmark.',
+        variant: 'error',
+      })
+    } finally {
+      setIsSavingEvent(false)
+    }
+  }
+
+  async function handleToggleWaitlist() {
+    if (!event || isUpdatingWaitlist) return
+    setIsUpdatingWaitlist(true)
+    try {
+      const meta =
+        event.my_waitlist_position != null
+          ? await leaveEventWaitlist(event.id)
+          : await joinEventWaitlist(event.id)
+      setResult((prev) =>
+        prev && prev.event && prev.event.id === event.id
+          ? {
+              ...prev,
+              event: {
+                ...prev.event,
+                waitlist_count: meta.waitlist_count,
+                my_waitlist_position: meta.my_waitlist_position,
+              },
+            }
+          : prev,
+      )
+      showToast({
+        message:
+          meta.my_waitlist_position != null
+            ? `Joined waitlist at position #${meta.my_waitlist_position}.`
+            : 'Left the waitlist.',
+        variant: meta.my_waitlist_position != null ? 'success' : 'info',
+      })
+    } catch (err) {
+      showToast({
+        message: err instanceof Error ? err.message : 'Could not update waitlist.',
+        variant: 'error',
+      })
+    } finally {
+      setIsUpdatingWaitlist(false)
+    }
+  }
 
   const canApply =
     event !== null &&
@@ -475,6 +555,15 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
                 canApply={canApply}
                 isApplying={isApplying}
                 onApply={handleApply}
+                isSaved={Boolean(event.is_saved)}
+                isSaving={isSavingEvent}
+                onToggleSave={handleToggleSaveEvent}
+                onShare={() => setIsShareOpen(true)}
+                onReport={() => setIsReportOpen(true)}
+                canWaitlist={canWaitlist}
+                waitlistPosition={event.my_waitlist_position ?? null}
+                isUpdatingWaitlist={isUpdatingWaitlist}
+                onToggleWaitlist={handleToggleWaitlist}
                 eventId={event.id}
               />
               {applyError && (
@@ -515,6 +604,7 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
                   currentUserId={currentUserId}
                   addingFriendId={addingFriendId}
                   onAddFriend={handleAddFriend}
+                  waitlistCount={event.waitlist_count ?? 0}
                 />
               </div>
             </>
@@ -537,6 +627,23 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
         onClose={() => setIsApplyTicketOpen(false)}
         onConfirmJoin={handleConfirmTicketApply}
       />
+      {event && (
+        <>
+          <ShareEventModal
+            isOpen={isShareOpen}
+            eventId={event.id}
+            title={event.title}
+            onClose={() => setIsShareOpen(false)}
+          />
+          <ReportModal
+            isOpen={isReportOpen}
+            targetType="event"
+            targetId={event.id}
+            targetLabel={event.title}
+            onClose={() => setIsReportOpen(false)}
+          />
+        </>
+      )}
       <ConfirmModal
         isOpen={confirmAction !== null}
         title={

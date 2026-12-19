@@ -1,9 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
-import { CalendarDays, UserCheck, UserPlus, X } from 'lucide-react'
+import { useNavigate } from 'react-router'
+import {
+  Award,
+  CalendarDays,
+  Flag,
+  MessageCircle,
+  Star,
+  UserCheck,
+  UserPlus,
+  X,
+} from 'lucide-react'
 import Avatar from '../../../shared/ui/Avatar'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 import { addFriend, findUserByUsername, listFriends } from '../../friends/api/friends.api'
+import type { PublicUserStats } from '../../friends/types/friend.types'
 import { useAuth } from '../../auth/hooks/useAuth'
+import ReportModal from '../../events/components/ReportModal'
 
 export type ProfilePreviewUser = {
   id: string
@@ -14,6 +26,8 @@ export type ProfilePreviewUser = {
   created_at?: string
   is_online?: boolean
   roleLabel?: string
+  stats?: PublicUserStats
+  badges?: string[]
 }
 
 type UserProfileModalProps = {
@@ -23,8 +37,10 @@ type UserProfileModalProps = {
 
 export default function UserProfileModal({ user, onClose }: UserProfileModalProps) {
   const { user: currentUser } = useAuth()
+  const navigate = useNavigate()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const isSelf = currentUser?.id === user.id
+  const [isReportOpen, setIsReportOpen] = useState(false)
 
   const [profile, setProfile] = useState<ProfilePreviewUser>(user)
   const [isLoadingProfile, setIsLoadingProfile] = useState(
@@ -41,9 +57,16 @@ export default function UserProfileModal({ user, onClose }: UserProfileModalProp
     const dialog = dialogRef.current
     if (!dialog) return
 
-    dialog.showModal()
-    return () => dialog.close()
-  }, [])
+    if (isReportOpen) {
+      if (dialog.open) dialog.close()
+      return
+    }
+
+    if (!dialog.open) dialog.showModal()
+    return () => {
+      if (dialog.open) dialog.close()
+    }
+  }, [isReportOpen])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -169,6 +192,16 @@ export default function UserProfileModal({ user, onClose }: UserProfileModalProp
               </span>
             )}
 
+            {profile.badges?.slice(0, 3).map((badge) => (
+              <span
+                key={badge}
+                className="inline-flex items-center gap-1 rounded-full border border-[#d6c9f4] bg-[#f4f0fc] px-2.5 py-0.5 text-[11px] font-medium text-[#4a3285]"
+              >
+                <Award size={11} aria-hidden="true" />
+                {badge}
+              </span>
+            ))}
+
             {profile.is_online !== undefined && (
               <span className="inline-flex items-center gap-1.5 text-xs text-ac-muted">
                 <span
@@ -180,6 +213,36 @@ export default function UserProfileModal({ user, onClose }: UserProfileModalProp
               </span>
             )}
           </div>
+
+          {profile.stats && (
+            <div className="mt-3 grid w-full grid-cols-3 gap-2 rounded-2xl border border-[#ece6f7] bg-[#f8f6fd] p-3 text-center">
+              <div>
+                <p className="text-base font-semibold text-[#2d263d] tabular-nums">
+                  {profile.stats.events_hosted}
+                </p>
+                <p className="text-[11px] text-ac-muted">Hosted</p>
+              </div>
+              <div>
+                <p className="text-base font-semibold text-[#2d263d] tabular-nums">
+                  {profile.stats.events_attended}
+                </p>
+                <p className="text-[11px] text-ac-muted">Attended</p>
+              </div>
+              <div>
+                <p className="inline-flex items-center justify-center gap-1 text-base font-semibold text-[#2d263d] tabular-nums">
+                  {profile.stats.average_rating !== null ? (
+                    <>
+                      <Star size={14} className="fill-amber-400 text-amber-400" aria-hidden="true" />
+                      {profile.stats.average_rating}
+                    </>
+                  ) : (
+                    '—'
+                  )}
+                </p>
+                <p className="text-[11px] text-ac-muted">Host rating</p>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="my-5 border-t border-ac-border" />
@@ -227,9 +290,22 @@ export default function UserProfileModal({ user, onClose }: UserProfileModalProp
             )}
 
             {isFriend ? (
-              <div className="flex items-center justify-center gap-2 rounded-xl bg-ac-secondary p-3 text-sm font-medium text-[#4a3a6b]">
-                <UserCheck size={18} />
-                Friends
+              <div className="flex items-center gap-2">
+                <div className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-ac-secondary p-3 text-sm font-medium text-[#4a3a6b]">
+                  <UserCheck size={18} />
+                  Friends
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose()
+                    navigate(`/messages/${profile.id}`)
+                  }}
+                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#908AE0] px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-[#7d76d6]"
+                >
+                  <MessageCircle size={18} />
+                  Message
+                </button>
               </div>
             ) : (
               <button
@@ -250,9 +326,26 @@ export default function UserProfileModal({ user, onClose }: UserProfileModalProp
                     : 'Add friend'}
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => setIsReportOpen(true)}
+              className="mt-3 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl py-1.5 text-xs text-[#a94c55] transition-colors hover:bg-[#fdf1f1]"
+            >
+              <Flag size={13} aria-hidden="true" />
+              Report user
+            </button>
           </div>
         )}
       </div>
+
+      <ReportModal
+        isOpen={isReportOpen}
+        targetType="user"
+        targetId={profile.id}
+        targetLabel={`${profile.display_name} (@${profile.username})`}
+        onClose={() => setIsReportOpen(false)}
+      />
     </dialog>
   )
 }

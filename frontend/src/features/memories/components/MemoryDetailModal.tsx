@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Expand,
+  Flag,
   Heart,
   MapPin,
   MessageCircle,
@@ -34,6 +35,7 @@ import Input from '../../../shared/ui/Input'
 import Textarea from '../../../shared/ui/Textarea'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
 import { useToast } from '../../../shared/ui/useToast'
+import ReportModal from '../../events/components/ReportModal'
 
 type MemoryDetailModalProps = {
   memory: MemoryEvent | null
@@ -106,6 +108,7 @@ function MemoryDetailContent({
   const [isPostingComment, setIsPostingComment] = useState(false)
   const [commentError, setCommentError] = useState('')
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+  const [reportComment, setReportComment] = useState<{ id: string; content: string } | null>(null)
   const appliedInitialPhotoRef = useRef(false)
 
   const photosCount = detail?.photos.length ?? 0
@@ -637,9 +640,27 @@ function MemoryDetailContent({
                           <span className="text-xs font-semibold text-[#222222]">
                             {comment.author.display_name}
                           </span>
-                          <span className="text-[10px] text-ac-muted">
-                            {new Date(comment.created_at).toLocaleDateString('en-GB')}
-                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[10px] text-ac-muted">
+                              {new Date(comment.created_at).toLocaleDateString('en-GB')}
+                            </span>
+                            {comment.author.id !== user?.id && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setReportComment({
+                                    id: comment.id,
+                                    content: comment.content.slice(0, 100),
+                                  })
+                                }
+                                aria-label="Report comment"
+                                title="Report comment"
+                                className="cursor-pointer rounded-full p-0.5 text-[#b7a5b0] hover:bg-[#fdf1f1] hover:text-[#a94c55]"
+                              >
+                                <Flag size={11} aria-hidden="true" />
+                              </button>
+                            )}
+                          </div>
                         </div>
                         <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-[#4b4757]">
                           {comment.content}
@@ -783,6 +804,13 @@ function MemoryDetailContent({
           </div>
         </div>
       )}
+      <ReportModal
+        isOpen={reportComment !== null}
+        targetType="memory_comment"
+        targetId={reportComment?.id ?? ''}
+        targetLabel={reportComment?.content}
+        onClose={() => setReportComment(null)}
+      />
     </div>,
     document.body,
   )
