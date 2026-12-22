@@ -11,6 +11,7 @@ export default function MessagesButton() {
   const { pathname } = useLocation()
   const { subscribe, isConnected } = useWebSocket()
   const [unreadCount, setUnreadCount] = useState(0)
+  const [requestCount, setRequestCount] = useState(0)
   const [refreshVersion, setRefreshVersion] = useState(0)
 
   const isActive = pathname.startsWith('/messages')
@@ -20,9 +21,10 @@ export default function MessagesButton() {
 
     async function loadCount() {
       try {
-        const count = await getDmUnreadCount(controller.signal)
+        const counts = await getDmUnreadCount(controller.signal)
         if (!controller.signal.aborted) {
-          setUnreadCount(count)
+          setUnreadCount(counts.unread_count)
+          setRequestCount(counts.request_count)
         }
       } catch {
         // Keep badge silent if unread lookup fails temporarily.
@@ -35,10 +37,17 @@ export default function MessagesButton() {
 
   useEffect(() => {
     return subscribe((payload) => {
-      if (payload.event !== 'dm.message') return
-      const data = payload.data as { message?: DirectMessageItem } | null
-      if (!data?.message || data.message.sender_id === user?.id) return
-      setRefreshVersion((prev) => prev + 1)
+      if (payload.event === 'dm.message') {
+        const data = payload.data as { message?: DirectMessageItem } | null
+        if (!data?.message || data.message.sender_id === user?.id) return
+        setRefreshVersion((prev) => prev + 1)
+      } else if (
+        payload.event === 'dm.request_accepted' ||
+        payload.event === 'dm.request_deleted' ||
+        payload.event === 'friend.updated'
+      ) {
+        setRefreshVersion((prev) => prev + 1)
+      }
     })
   }, [subscribe, user?.id])
 
@@ -48,11 +57,17 @@ export default function MessagesButton() {
     return () => window.removeEventListener('afterclass:dm-read', handleDmRead)
   }, [])
 
+  const totalBadge = unreadCount + requestCount
+  const label =
+    requestCount > 0
+      ? `Messages (${unreadCount} unread, ${requestCount} requests)`
+      : `Messages (${unreadCount} unread)`
+
   return (
     <Link
       to="/messages"
-      aria-label={`Messages (${unreadCount} unread)`}
-      title="Private messages"
+      aria-label={label}
+      title={requestCount > 0 ? `${requestCount} message request(s)` : 'Private messages'}
       className={`relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-full transition-colors ${
         isActive
           ? 'bg-[#cfc2f0] text-[#351f6b] ring-2 ring-[#b7a5e4]/60'
@@ -61,9 +76,9 @@ export default function MessagesButton() {
     >
       <MessageCircle size={20} aria-hidden="true" />
 
-      {unreadCount > 0 && (
+      {totalBadge > 0 && (
         <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#D66D7C] px-1 text-[10px] font-medium text-white tabular-nums">
-          {unreadCount > 99 ? '99+' : unreadCount}
+          {totalBadge > 99 ? '99+' : totalBadge}
         </span>
       )}
     </Link>

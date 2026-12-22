@@ -221,82 +221,165 @@ export async function getEventShareQr(eventId) {
 }
 
 // ---------------------------------------------------------------------------
-// 5. Direct messages (1-on-1 friend chat)
+// 5. Direct messages (1-on-1 chat + Instagram-style message requests)
 // ---------------------------------------------------------------------------
 
 function sortPair(idA, idB) {
     return idA < idB ? [idA, idB] : [idB, idA];
 }
 
-async function ensureFriendship(userId, friendId) {
+async function areFriends(userId, otherUserId) {
     const friendship = await prisma.friendship.findFirst({
         where: {
+            status: 'accepted',
             OR: [
-                { user_id: userId, friend_id: friendId },
-                { user_id: friendId, friend_id: userId },
+                { user_id: userId, friend_id: otherUserId },
+                { user_id: otherUserId, friend_id: userId },
             ],
         },
         select: { user_id: true },
     });
-    if (!friendship) {
-        throw new AppError('You can only message friends', 403, codes.FORBIDDEN);
-    }
+    return Boolean(friendship);
+}
+
+function buildConversationMeta(conv, viewerId, isFriend) {
+    const isRequest = Boolean(conv.is_request) && !isFriend;
+    const isIncomingRequest =
+        isRequest && Boolean(conv.request_initiator_id) && conv.request_initiator_id !== viewerId;
+    const isOutgoingRequest =
+        isRequest && conv.request_initiator_id === viewerId;
+    return {
+        is_request: isRequest,
+        request_initiator_id: isRequest ? conv.request_initiator_id : null,
+        is_incoming_request: isIncomingRequest,
+        is_outgoing_request: isOutgoingRequest,
+        is_friend: isFriend,
+    };
 }
 
 export async function listConversations(userId) {
-    const conversations = await prisma.directConversation.findMany({
-        where: {
-            OR: [{ user_a_id: userId }, { user_b_id: userId }],
-        },
-        orderBy: { updated_at: 'desc' },
-        include: {
-            user_a: {
-                select: { id: true, username: true, display_name: true, avatar_url: true, bio: true, created_at: true },
+    const [conversations, acceptedFriendships] = await Promise.all([
+        prisma.directConversation.findMany({
+            where: {
+                OR: [{ user_a_id: userId }, { user_b_id: userId }],
             },
-            user_b: {
-                select: { id: true, username: true, display_name: true, avatar_url: true, bio: true, created_at: true },
+            orderBy: { updated_at: 'desc' },
+            include: {
+                user_a: {
+                    select: { id: true, username: true, display_name: true, avatar_url: true, bio: true, created_at: true },
+                },
+                user_b: {
+                    select: { id: true, username: true, display_name: true, avatar_url: true, bio: true, created_at: true },
+                },
+                messages: {
+                    take: 1,
+                    orderBy: { id: 'desc' },
+                    select: { id: true, sender_id: true, content: true, created_at: true },
+                },
             },
-            messages: {
-                take: 1,
-                orderBy: { id: 'desc' },
-                select: { id: true, sender_id: true, content: true, created_at: true },
-            },
-        },
-    });
+        }),
+        prisma.friendship.findMany({
+            where: { user_id: userId, status: 'accepted' },
+            select: { friend_id: true },
+        }),
+    ]);
 
-    return conversations.map((conv) => {
-        const peer = conv.user_a_id === userId ? conv.user_b : conv.user_a;
-        return {
-            id: conv.id,
-            updated_at: conv.updated_at,
-            peer: {
-                ...PublicUser(peer),
-                is_online: isOnline(peer.id),
-            },
-            last_message: conv.messages[0] ?? null,
-        };
-    });
+    const friendIdSet = new Set(acceptedFriendships.map((f) => f.friend_id));
+
+    const mapped = await Promise.all(
+        conversations.map(async (conv) => {
+            const peer = conv.user_a_id === userId ? conv.user_b : conv.user_a;
+            const lastMessage = conv.messages[0] ?? null;
+            const isFriend = friendIdSet.has(peer.id);
+            const meta = buildConversationMeta(conv, userId, isFriend);
+
+            // Hide empty incoming requests until the sender actually sends a message
+            if (meta.is_incoming_request && !lastMessage) {
+                return null;
+            }
+
+            const lastReadId =
+                conv.user_a_id === userId ? conv.user_a_last_read_id : conv.user_b_last_read_id;
+
+            const unreadCount = lastMessage
+                ? await prisma.directMessage.count({
+                    where: {
+                        conversation_id: conv.id,
+                        sender_id: { not: userId },
+                        ...(lastReadId !== null ? { id: { gt: lastReadId } } : {}),
+                    },
+                })
+                : 0;
+
+            return {
+                id: conv.id,
+                updated_at: conv.updated_at,
+                peer: {
+                    ...PublicUser(peer),
+                    is_online: isOnline(peer.id),
+                },
+                last_message: lastMessage,
+                unread_count: unreadCount,
+                ...meta,
+            };
+        }),
+    );
+
+    return mapped.filter(Boolean);
 }
 
-export async function getOrCreateConversation(userId, friendId) {
-    if (userId === friendId) {
+export async function getOrCreateConversation(userId, targetUserId) {
+    if (userId === targetUserId) {
         throw new AppError('Cannot message yourself', 400, codes.VALIDATION_ERROR);
     }
     const target = await prisma.user.findUnique({
-        where: { id: friendId },
+        where: { id: targetUserId },
         select: { id: true, deleted_at: true, username: true, display_name: true, avatar_url: true, bio: true, created_at: true },
     });
     if (!target || target.deleted_at) {
         throw new AppError('User not found', 404, codes.NOT_FOUND);
     }
-    await ensureFriendship(userId, friendId);
 
-    const [user_a_id, user_b_id] = sortPair(userId, friendId);
-    const conv = await prisma.directConversation.upsert({
+    const isFriend = await areFriends(userId, targetUserId);
+    const [user_a_id, user_b_id] = sortPair(userId, targetUserId);
+
+    let conv = await prisma.directConversation.findUnique({
         where: { user_a_id_user_b_id: { user_a_id, user_b_id } },
-        update: {},
-        create: { user_a_id, user_b_id },
+        include: {
+            messages: { take: 1, select: { id: true } },
+        },
     });
+
+    if (!conv) {
+        conv = await prisma.directConversation.create({
+            data: {
+                user_a_id,
+                user_b_id,
+                is_request: !isFriend,
+                request_initiator_id: isFriend ? null : userId,
+            },
+            include: {
+                messages: { take: 1, select: { id: true } },
+            },
+        });
+    } else if (isFriend && conv.is_request) {
+        conv = await prisma.directConversation.update({
+            where: { id: conv.id },
+            data: { is_request: false, request_initiator_id: null },
+            include: {
+                messages: { take: 1, select: { id: true } },
+            },
+        });
+    } else if (!isFriend && conv.is_request && conv.messages.length === 0 && conv.request_initiator_id !== userId) {
+        // Nobody has sent a message yet — reassign initiator to whoever opens it to write first
+        conv = await prisma.directConversation.update({
+            where: { id: conv.id },
+            data: { request_initiator_id: userId },
+            include: {
+                messages: { take: 1, select: { id: true } },
+            },
+        });
+    }
 
     return {
         id: conv.id,
@@ -305,13 +388,21 @@ export async function getOrCreateConversation(userId, friendId) {
             ...PublicUser(target),
             is_online: isOnline(target.id),
         },
+        unread_count: 0,
+        ...buildConversationMeta(conv, userId, isFriend),
     };
 }
 
 export async function listDirectMessages(conversationId, userId) {
     const conv = await prisma.directConversation.findUnique({
         where: { id: conversationId },
-        select: { id: true, user_a_id: true, user_b_id: true },
+        select: {
+            id: true,
+            user_a_id: true,
+            user_b_id: true,
+            is_request: true,
+            request_initiator_id: true,
+        },
     });
     if (!conv) throw new AppError('Conversation not found', 404, codes.NOT_FOUND);
     if (conv.user_a_id !== userId && conv.user_b_id !== userId) {
@@ -372,22 +463,50 @@ export async function markDirectConversationRead(conversationId, userId) {
 }
 
 export async function getDmUnreadCount(userId) {
-    const conversations = await prisma.directConversation.findMany({
-        where: {
-            OR: [{ user_a_id: userId }, { user_b_id: userId }],
-        },
-        select: {
-            id: true,
-            user_a_id: true,
-            user_a_last_read_id: true,
-            user_b_last_read_id: true,
-        },
-    });
+    const [conversations, acceptedFriendships] = await Promise.all([
+        prisma.directConversation.findMany({
+            where: {
+                OR: [{ user_a_id: userId }, { user_b_id: userId }],
+            },
+            select: {
+                id: true,
+                user_a_id: true,
+                user_b_id: true,
+                user_a_last_read_id: true,
+                user_b_last_read_id: true,
+                is_request: true,
+                request_initiator_id: true,
+                _count: { select: { messages: true } },
+            },
+        }),
+        prisma.friendship.findMany({
+            where: { user_id: userId, status: 'accepted' },
+            select: { friend_id: true },
+        }),
+    ]);
 
-    if (conversations.length === 0) return { unread_count: 0 };
+    if (conversations.length === 0) return { unread_count: 0, request_count: 0 };
+
+    const friendIdSet = new Set(acceptedFriendships.map((f) => f.friend_id));
+    let requestCount = 0;
 
     const counts = await Promise.all(
         conversations.map((conv) => {
+            const peerId = conv.user_a_id === userId ? conv.user_b_id : conv.user_a_id;
+            const isFriend = friendIdSet.has(peerId);
+            const isIncomingRequest =
+                conv.is_request &&
+                !isFriend &&
+                Boolean(conv.request_initiator_id) &&
+                conv.request_initiator_id !== userId;
+
+            if (isIncomingRequest) {
+                if (conv._count.messages > 0) {
+                    requestCount += 1;
+                }
+                return Promise.resolve(0);
+            }
+
             const lastReadId =
                 conv.user_a_id === userId ? conv.user_a_last_read_id : conv.user_b_last_read_id;
             return prisma.directMessage.count({
@@ -401,21 +520,30 @@ export async function getDmUnreadCount(userId) {
     );
 
     const total = counts.reduce((sum, count) => sum + count, 0);
-    return { unread_count: total };
+    return { unread_count: total, request_count: requestCount };
 }
 
 export async function sendDirectMessage(conversationId, userId, content) {
     const trimmed = content.trim();
     const conv = await prisma.directConversation.findUnique({
         where: { id: conversationId },
-        select: { id: true, user_a_id: true, user_b_id: true },
+        select: {
+            id: true,
+            user_a_id: true,
+            user_b_id: true,
+            is_request: true,
+            request_initiator_id: true,
+        },
     });
     if (!conv) throw new AppError('Conversation not found', 404, codes.NOT_FOUND);
     if (conv.user_a_id !== userId && conv.user_b_id !== userId) {
         throw new AppError('Access denied', 403, codes.FORBIDDEN);
     }
 
-    const message = await runTransaction(async (tx) => {
+    const peerId = conv.user_a_id === userId ? conv.user_b_id : conv.user_a_id;
+    const isFriend = await areFriends(userId, peerId);
+
+    const result = await runTransaction(async (tx) => {
         const created = await tx.directMessage.create({
             data: {
                 conversation_id: conversationId,
@@ -428,20 +556,96 @@ export async function sendDirectMessage(conversationId, userId, content) {
                 },
             },
         });
+
+        let nextIsRequest = conv.is_request && !isFriend;
+        let nextInitiatorId = nextIsRequest ? conv.request_initiator_id : null;
+
+        // If recipient replies to an incoming message request, automatically accept it!
+        if (nextIsRequest && nextInitiatorId && nextInitiatorId !== userId) {
+            nextIsRequest = false;
+            nextInitiatorId = null;
+        } else if (nextIsRequest && !nextInitiatorId) {
+            nextInitiatorId = userId;
+        }
+
         await tx.directConversation.update({
             where: { id: conversationId },
             data: {
                 updated_at: created.created_at,
+                is_request: nextIsRequest,
+                request_initiator_id: nextInitiatorId,
                 ...(conv.user_a_id === userId
                     ? { user_a_last_read_id: created.id }
                     : { user_b_last_read_id: created.id }),
             },
         });
-        return created;
+
+        return {
+            message: created,
+            wasAccepted: Boolean(conv.is_request) && !nextIsRequest,
+            meta: {
+                conversation_id: conversationId,
+                is_request: nextIsRequest,
+                request_initiator_id: nextInitiatorId,
+            },
+        };
     });
 
     return {
-        message,
+        message: result.message,
+        wasAccepted: result.wasAccepted,
+        meta: result.meta,
+        recipientIds: [conv.user_a_id, conv.user_b_id],
+    };
+}
+
+export async function acceptDirectConversationRequest(conversationId, userId) {
+    const conv = await prisma.directConversation.findUnique({
+        where: { id: conversationId },
+        select: {
+            id: true,
+            user_a_id: true,
+            user_b_id: true,
+            is_request: true,
+            request_initiator_id: true,
+        },
+    });
+    if (!conv) throw new AppError('Conversation not found', 404, codes.NOT_FOUND);
+    if (conv.user_a_id !== userId && conv.user_b_id !== userId) {
+        throw new AppError('Access denied', 403, codes.FORBIDDEN);
+    }
+
+    await prisma.directConversation.update({
+        where: { id: conversationId },
+        data: { is_request: false, request_initiator_id: null },
+    });
+
+    return {
+        conversation_id: conversationId,
+        recipientIds: [conv.user_a_id, conv.user_b_id],
+    };
+}
+
+export async function deleteDirectConversationRequest(conversationId, userId) {
+    const conv = await prisma.directConversation.findUnique({
+        where: { id: conversationId },
+        select: {
+            id: true,
+            user_a_id: true,
+            user_b_id: true,
+        },
+    });
+    if (!conv) throw new AppError('Conversation not found', 404, codes.NOT_FOUND);
+    if (conv.user_a_id !== userId && conv.user_b_id !== userId) {
+        throw new AppError('Access denied', 403, codes.FORBIDDEN);
+    }
+
+    await prisma.directConversation.delete({
+        where: { id: conversationId },
+    });
+
+    return {
+        conversation_id: conversationId,
         recipientIds: [conv.user_a_id, conv.user_b_id],
     };
 }

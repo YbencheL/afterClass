@@ -12,6 +12,8 @@ import {
     markDirectConversationRead,
     getDmUnreadCount,
     sendDirectMessage,
+    acceptDirectConversationRequest,
+    deleteDirectConversationRequest,
     listRoomPolls,
     createRoomPoll,
     votePoll,
@@ -19,7 +21,7 @@ import {
     listAdminReports,
     resolveReport,
 } from '../services/featureService.js';
-import { publishDirectMessage, publishRoomPoll } from '../realtime/publisher.js';
+import { publishDirectMessage, publishDmEvent, publishRoomPoll } from '../realtime/publisher.js';
 
 // Waitlist
 export const joinWaitlistController = catchAsync(async (req, res) => {
@@ -81,13 +83,34 @@ export const markDmReadController = catchAsync(async (req, res) => {
 });
 
 export const sendDirectMessageController = catchAsync(async (req, res) => {
-    const { message, recipientIds } = await sendDirectMessage(
+    const { message, wasAccepted, meta, recipientIds } = await sendDirectMessage(
         req.params.conversationId,
         req.user.id,
         req.body.content,
     );
-    publishDirectMessage(recipientIds, message);
-    res.status(201).json({ status: 'success', data: { message } });
+    publishDirectMessage(recipientIds, message, meta);
+    if (wasAccepted) {
+        publishDmEvent(recipientIds, 'dm.request_accepted', { conversation_id: req.params.conversationId });
+    }
+    res.status(201).json({ status: 'success', data: { message, conversation: meta } });
+});
+
+export const acceptDmRequestController = catchAsync(async (req, res) => {
+    const { conversation_id, recipientIds } = await acceptDirectConversationRequest(
+        req.params.conversationId,
+        req.user.id,
+    );
+    publishDmEvent(recipientIds, 'dm.request_accepted', { conversation_id });
+    res.status(200).json({ status: 'success', data: { conversation_id } });
+});
+
+export const deleteDmRequestController = catchAsync(async (req, res) => {
+    const { conversation_id, recipientIds } = await deleteDirectConversationRequest(
+        req.params.conversationId,
+        req.user.id,
+    );
+    publishDmEvent(recipientIds, 'dm.request_deleted', { conversation_id });
+    res.status(200).json({ status: 'success', data: { conversation_id } });
 });
 
 // Chat polls

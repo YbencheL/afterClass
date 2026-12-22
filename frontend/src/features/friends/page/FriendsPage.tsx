@@ -1,39 +1,62 @@
-import { useEffect, useState } from 'react'
-import { listFriends, removeFriend, addFriend } from '../api/friends.api'
-import type { Friend } from '../types/friend.types'
+import { useCallback, useEffect, useState } from 'react'
+import {
+  acceptFriendRequest,
+  addFriend,
+  declineFriendRequest,
+  listFriendRequests,
+  listFriends,
+  removeFriend,
+} from '../api/friends.api'
+import type { Friend, FriendRequestsData } from '../types/friend.types'
 import { Search } from 'lucide-react'
 import '../../landing/landing.css'
-import FriendsHeader from '../components/FriendsHeader'
+import FriendsHeader, { type FriendsTab } from '../components/FriendsHeader'
 import FriendsList from '../components/FriendsList'
+import FriendRequestsList from '../components/FriendRequestsList'
 import FindFriends from '../components/FindFriends'
 import { useAuth } from '../../auth/hooks/useAuth'
 import FriendProfileModal from '../components/FriendProfileModal'
+import UserProfileModal, {
+  type ProfilePreviewUser,
+} from '../../profiles/components/UserProfileModal'
 import ConfirmModal from '../../../shared/ui/ConfirmModal'
 import { useToast } from '../../../shared/ui/useToast'
+import { useWebSocket } from '../../../shared/realtime/useWebSocket'
 
 export default function FriendsPage() {
   const [friends, setFriends] = useState<Friend[]>([])
+  const [requests, setRequests] = useState<FriendRequestsData>({ incoming: [], outgoing: [] })
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [removingFriendId, setRemovingFriendId] = useState<string | null>(null)
+  const [processingRequestUserId, setProcessingRequestUserId] = useState<string | null>(null)
   const [actionError, setActionError] = useState('')
   const [search, setSearch] = useState('')
-  const [activeTab, setActiveTab] = useState<'list' | 'find'>('list')
+  const [activeTab, setActiveTab] = useState<FriendsTab>('list')
   const [selectedFriend, setSelectedFriend] = useState<Friend | null>(null)
+  const [selectedProfile, setSelectedProfile] = useState<ProfilePreviewUser | null>(null)
   const [friendToRemove, setFriendToRemove] = useState<Friend | null>(null)
   const { user } = useAuth()
   const { showToast } = useToast()
+  const { subscribe } = useWebSocket()
+
+  const refreshAll = useCallback(async (signal?: AbortSignal) => {
+    const [friendList, requestData] = await Promise.all([
+      listFriends(signal),
+      listFriendRequests(signal),
+    ])
+    if (!signal?.aborted) {
+      setFriends(friendList)
+      setRequests(requestData)
+    }
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
 
-    async function loadFriends() {
+    async function load() {
       try {
-        const data = await listFriends(controller.signal)
-
-        if (!controller.signal.aborted) {
-          setFriends(data)
-        }
+        await refreshAll(controller.signal)
       } catch (err) {
         if (!controller.signal.aborted) {
           setError(err instanceof Error ? err.message : 'Failed to load friends.')
@@ -45,10 +68,16 @@ export default function FriendsPage() {
       }
     }
 
-    loadFriends()
-
+    void load()
     return () => controller.abort()
-  }, [])
+  }, [refreshAll])
+
+  useEffect(() => {
+    return subscribe((payload) => {
+      if (payload.event !== 'friend.request' && payload.event !== 'friend.updated') return
+      void refreshAll().catch(() => {})
+    })
+  }, [subscribe, refreshAll])
 
   function handleRemoveFriend(friend: Friend) {
     if (removingFriendId !== null) return
@@ -77,9 +106,52 @@ export default function FriendsPage() {
   }
 
   async function handleAddFriend(userId: string) {
-    await addFriend(userId)
-    setFriends(await listFriends())
-    showToast({ message: 'Friend added!', variant: 'success' })
+    const res = await addFriend(userId)
+    await refreshAll()
+    if (res.friendship_status === 'friends') {
+      showToast({ message: 'Friend request accepted — you are now friends!', variant: 'success' })
+    } else {
+      showToast({ message: 'Friend request sent!', variant: 'success' })
+    }
+  }
+
+  async function handleAcceptRequest(userId: string, displayName: string) {
+    setProcessingRequestUserId(userId)
+    setActionError('')
+    try {
+      await acceptFriendRequest(userId)
+      await refreshAll()
+      showToast({ message: `You and ${displayName} are now friends!`, variant: 'success' })
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to accept friend request.')
+    } finally {
+      setProcessingRequestUserId(null)
+    }
+  }
+
+  async function handleDeclineRequest(userId: string, displayName: string, isOutgoing: boolean) {
+    setProcessingRequestUserId(userId)
+    setActionError('')
+    try {
+      await declineFriendRequest(userId)
+      await refreshAll()
+      showToast({
+        message: isOutgoing
+          ? `Cancelled request to ${displayName}.`
+          : `Declined ${displayName}'s request.`,
+        variant: 'info',
+      })
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : isOutgoing
+            ? 'Failed to cancel friend request.'
+            : 'Failed to decline friend request.',
+      )
+    } finally {
+      setProcessingRequestUserId(null)
+    }
   }
 
   const searchTerm = search.trim().toLowerCase()
@@ -108,6 +180,7 @@ export default function FriendsPage() {
             activeTab={activeTab}
             onTabChange={setActiveTab}
             friendsCount={friends.length}
+            incomingRequestsCount={requests.incoming.length}
           />
 
           {activeTab === 'list' ? (
@@ -143,18 +216,49 @@ export default function FriendsPage() {
                 onViewFriend={setSelectedFriend}
               />
             </>
+          ) : activeTab === 'requests' ? (
+            <>
+              {actionError && (
+                <p role="alert" className="mt-3 text-sm text-red-500">
+                  {actionError}
+                </p>
+              )}
+              <FriendRequestsList
+                incoming={requests.incoming}
+                outgoing={requests.outgoing}
+                isLoading={isLoading}
+                error={error}
+                processingUserId={processingRequestUserId}
+                onAccept={handleAcceptRequest}
+                onDecline={handleDeclineRequest}
+                onViewProfile={setSelectedProfile}
+              />
+            </>
           ) : (
             <FindFriends
               friends={friends}
+              incomingRequests={requests.incoming}
+              outgoingRequests={requests.outgoing}
               currentUserId={user?.id}
               isFriendsReady={!isLoading && !error}
               onAddFriend={handleAddFriend}
+              onAcceptRequest={handleAcceptRequest}
+              onDeclineRequest={handleDeclineRequest}
+              onFriendshipChange={() => void refreshAll().catch(() => {})}
             />
           )}
         </div>
       </div>
       {selectedFriend && (
         <FriendProfileModal friend={selectedFriend} onClose={() => setSelectedFriend(null)} />
+      )}
+      {selectedProfile && (
+        <UserProfileModal
+          key={selectedProfile.id}
+          user={selectedProfile}
+          onClose={() => setSelectedProfile(null)}
+          onFriendshipChange={() => void refreshAll().catch(() => {})}
+        />
       )}
       <ConfirmModal
         isOpen={friendToRemove !== null}

@@ -13,6 +13,8 @@ import {
 } from './../services/jwtService.js';
 import { twoFaFailLimit } from './../utils/failLimit.js';
 import { getUserReputation } from '../services/featureService.js';
+import { getFriendshipStatusMap } from './friendsController.js';
+import { isOnline } from '../realtime/connectionRegistry.js';
 
 const generate2Fa = catchAsync(async (req, res) => {
 
@@ -125,9 +127,18 @@ const searchUsers = catchAsync(async function(req, res) {
         take: 15,
     });
 
+    const statusMap = await getFriendshipStatusMap(
+        req.user.id,
+        users.map((u) => u.id),
+    );
+
     res.status(200).json({
         status: 'success',
-        data: users.map(PublicUser),
+        data: users.map((u) => ({
+            ...PublicUser(u),
+            friendship_status: statusMap.get(u.id) ?? 'none',
+            is_online: isOnline(u.id),
+        })),
     });
 });
 
@@ -141,12 +152,20 @@ const findingUser = catchAsync(async function(req, res) {
     if (!user || user.deleted_at)
         throw new AppError('no such username', 404);
 
-    const reputation = await getUserReputation(user.id);
+    const [reputation, statusMap] = await Promise.all([
+        getUserReputation(user.id),
+        user.id === req.user.id
+            ? Promise.resolve(new Map())
+            : getFriendshipStatusMap(req.user.id, [user.id]),
+    ]);
 
     res.status(200).json({
         status: 'success',
         data: {
             ...PublicUser(user),
+            is_online: isOnline(user.id),
+            friendship_status:
+                user.id === req.user.id ? 'self' : (statusMap.get(user.id) ?? 'none'),
             stats: reputation.stats,
             badges: reputation.badges,
         }

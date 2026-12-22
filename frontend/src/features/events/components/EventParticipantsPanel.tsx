@@ -28,6 +28,8 @@ type EventParticipantsPanelProps = {
   isCancellingEvent: boolean
   canManageParticipants: boolean
   friends: Friend[]
+  outgoingRequestIds?: string[]
+  incomingRequestIds?: string[]
   isFriendsLoading: boolean
   friendsError: string
   currentUserId: string | undefined
@@ -52,6 +54,8 @@ export default function EventParticipantsPanel({
   isCancellingEvent,
   canManageParticipants,
   friends,
+  outgoingRequestIds = [],
+  incomingRequestIds = [],
   isFriendsLoading,
   friendsError,
   currentUserId,
@@ -339,32 +343,41 @@ export default function EventParticipantsPanel({
                       </button>
                     ) : (
                       currentUserId &&
-                      member.id !== currentUserId && (
-                        <button
-                          type="button"
-                          onClick={() => onAddFriend(member.id)}
-                          disabled={
-                            isFriendsLoading ||
-                            Boolean(friendsError) ||
-                            addingFriendId !== null ||
-                            isFriend
-                          }
-                          className="cursor-pointer rounded-full bg-[#E8E2F5]
+                      member.id !== currentUserId && (() => {
+                        const isRequested = outgoingRequestIds.includes(member.id)
+                        const hasIncoming = incomingRequestIds.includes(member.id)
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => onAddFriend(member.id)}
+                            disabled={
+                              isFriendsLoading ||
+                              Boolean(friendsError) ||
+                              addingFriendId !== null ||
+                              isFriend ||
+                              isRequested
+                            }
+                            className="cursor-pointer rounded-full bg-[#E8E2F5]
         px-4 py-2 text-sm transition-colors
         hover:bg-[#DED7EF]
         disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                          {isFriendsLoading
-                            ? 'Loading...'
-                            : friendsError
-                              ? 'Unavailable'
-                              : isFriend
-                                ? 'Added'
-                                : addingFriendId === member.id
-                                  ? 'Adding...'
-                                  : 'Add friend'}
-                        </button>
-                      )
+                          >
+                            {isFriendsLoading
+                              ? 'Loading...'
+                              : friendsError
+                                ? 'Unavailable'
+                                : isFriend
+                                  ? 'Friends'
+                                  : isRequested
+                                    ? 'Requested'
+                                    : hasIncoming
+                                      ? 'Accept'
+                                      : addingFriendId === member.id
+                                        ? 'Sending...'
+                                        : 'Add friend'}
+                          </button>
+                        )
+                      })()
                     )}
                   </div>
                 </div>

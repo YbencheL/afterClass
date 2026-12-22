@@ -90,13 +90,35 @@ export function publishUnreadCount(userId, roomId, unreadCount) {
 }
 
 // broadcast a new direct message to both participants
-export function publishDirectMessage(userIds, message) {
+export function publishDirectMessage(userIds, message, meta = null) {
     try {
         for (const userId of userIds) {
-            sendToUser(userId, 'dm.message', { message });
+            sendToUser(userId, 'dm.message', meta ? { message, conversation: meta } : { message });
         }
     } catch (error) {
         console.error('Direct message broadcast failed:', error);
+    }
+}
+
+// broadcast a DM conversation event (e.g. request accepted or deleted)
+export function publishDmEvent(userIds, eventName, payload) {
+    try {
+        for (const userId of userIds) {
+            sendToUser(userId, eventName, payload);
+        }
+    } catch (error) {
+        console.error('Direct message event broadcast failed:', error);
+    }
+}
+
+// broadcast friend request / friendship state changes
+export function publishFriendEvent(userIds, eventName, payload) {
+    try {
+        for (const userId of userIds) {
+            sendToUser(userId, eventName, payload);
+        }
+    } catch (error) {
+        console.error('Friend event broadcast failed:', error);
     }
 }
 

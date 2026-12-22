@@ -15,6 +15,8 @@ import {
     getDmUnreadCountController,
     markDmReadController,
     sendDirectMessageController,
+    acceptDmRequestController,
+    deleteDmRequestController,
     listRoomPollsController,
     createRoomPollController,
     votePollController,
@@ -102,6 +104,20 @@ dmRouter.post(
     ],
     validate,
     sendDirectMessageController,
+);
+dmRouter.post(
+    '/:conversationId/accept',
+    requireAuth,
+    [param('conversationId').isUUID().withMessage('Invalid conversation ID')],
+    validate,
+    acceptDmRequestController,
+);
+dmRouter.delete(
+    '/:conversationId',
+    requireAuth,
+    [param('conversationId').isUUID().withMessage('Invalid conversation ID')],
+    validate,
+    deleteDmRequestController,
 );
 
 export const pollsRouter = express.Router();

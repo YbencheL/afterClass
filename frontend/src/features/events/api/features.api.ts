@@ -107,6 +107,12 @@ export type DirectConversationSummary = {
     content: string
     created_at: string
   } | null
+  unread_count?: number
+  is_request?: boolean
+  request_initiator_id?: string | null
+  is_incoming_request?: boolean
+  is_outgoing_request?: boolean
+  is_friend?: boolean
 }
 
 export type DirectMessageItem = {
@@ -131,11 +137,11 @@ export async function listDmConversations(signal?: AbortSignal) {
   return data.conversations
 }
 
-export async function openDmConversation(friendId: string) {
+export async function openDmConversation(targetUserId: string) {
   const { data } = await fetchJson<{
     status: 'success'
     data: { conversation: Omit<DirectConversationSummary, 'last_message'> }
-  }>(`/dm/${encodeURIComponent(friendId)}`, 'Failed to open conversation.', { method: 'POST' })
+  }>(`/dm/${encodeURIComponent(targetUserId)}`, 'Failed to open conversation.', { method: 'POST' })
   return data.conversation
 }
 
@@ -150,7 +156,14 @@ export async function listDmMessages(conversationId: string, signal?: AbortSigna
 export async function sendDmMessage(conversationId: string, content: string) {
   const { data } = await fetchJson<{
     status: 'success'
-    data: { message: DirectMessageItem }
+    data: {
+      message: DirectMessageItem
+      conversation?: {
+        conversation_id: string
+        is_request: boolean
+        request_initiator_id: string | null
+      }
+    }
   }>(`/dm/${encodeURIComponent(conversationId)}/messages`, 'Failed to send message.', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -159,22 +172,48 @@ export async function sendDmMessage(conversationId: string, content: string) {
   return data.message
 }
 
+export async function acceptDmRequest(conversationId: string) {
+  const { data } = await fetchJson<{
+    status: 'success'
+    data: { conversation_id: string }
+  }>(`/dm/${encodeURIComponent(conversationId)}/accept`, 'Failed to accept message request.', {
+    method: 'POST',
+  })
+  return data.conversation_id
+}
+
+export async function deleteDmRequest(conversationId: string) {
+  const { data } = await fetchJson<{
+    status: 'success'
+    data: { conversation_id: string }
+  }>(`/dm/${encodeURIComponent(conversationId)}`, 'Failed to delete message request.', {
+    method: 'DELETE',
+  })
+  return data.conversation_id
+}
+
 export async function getDmUnreadCount(signal?: AbortSignal) {
   const { data } = await fetchJson<{
     status: 'success'
-    data: { unread_count: number }
+    data: { unread_count: number; request_count?: number }
   }>('/dm/unread-count', 'Failed to load unread messages count.', { signal })
-  return data.unread_count
+  return {
+    unread_count: data.unread_count ?? 0,
+    request_count: data.request_count ?? 0,
+  }
 }
 
 export async function markDmRead(conversationId: string) {
   const { data } = await fetchJson<{
     status: 'success'
-    data: { unread_count: number }
+    data: { unread_count: number; request_count?: number }
   }>(`/dm/${encodeURIComponent(conversationId)}/read`, 'Failed to mark messages as read.', {
     method: 'POST',
   })
-  return data.unread_count
+  return {
+    unread_count: data.unread_count ?? 0,
+    request_count: data.request_count ?? 0,
+  }
 }
 
 // Group Chat Polls

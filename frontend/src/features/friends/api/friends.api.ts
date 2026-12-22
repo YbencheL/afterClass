@@ -2,7 +2,9 @@ import { apiFetch } from '../../../shared/api/apiFetch'
 import { ApiError } from '../../../shared/api/ApiError'
 import type {
   FriendsResponse,
+  FriendRequestsResponse,
   FriendActionResponse,
+  FriendshipStatus,
   PublicUserResponse,
   PublicUsersResponse,
 } from '../types/friend.types'
@@ -33,10 +35,47 @@ export async function listFriends(signal?: AbortSignal, eventId?: string) {
   return response.data
 }
 
+export async function listFriendRequests(signal?: AbortSignal) {
+  const response = await fetchFriendData<FriendRequestsResponse>(
+    '/friends/requests',
+    'Failed to load friend requests.',
+    { signal },
+  )
+
+  return response.data
+}
+
+export async function getFriendshipStatus(userId: string, signal?: AbortSignal) {
+  const response = await fetchFriendData<{
+    status: 'success'
+    friendship_status: FriendshipStatus
+  }>(`/friends/status/${encodeURIComponent(userId)}`, 'Failed to load friendship status.', {
+    signal,
+  })
+
+  return response.friendship_status
+}
+
 export async function addFriend(userId: string) {
   return fetchFriendData<FriendActionResponse>(
     `/friends/${encodeURIComponent(userId)}`,
-    'Failed to add friend.',
+    'Failed to send friend request.',
+    { method: 'POST' },
+  )
+}
+
+export async function acceptFriendRequest(userId: string) {
+  return fetchFriendData<FriendActionResponse>(
+    `/friends/${encodeURIComponent(userId)}/accept`,
+    'Failed to accept friend request.',
+    { method: 'POST' },
+  )
+}
+
+export async function declineFriendRequest(userId: string) {
+  return fetchFriendData<FriendActionResponse>(
+    `/friends/${encodeURIComponent(userId)}/decline`,
+    'Failed to decline friend request.',
     { method: 'POST' },
   )
 }

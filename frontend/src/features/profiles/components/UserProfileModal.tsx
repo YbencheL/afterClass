@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router'
 import {
   Award,
   CalendarDays,
+  Check,
+  Clock,
   Flag,
   MessageCircle,
   Star,
@@ -12,8 +14,14 @@ import {
 } from 'lucide-react'
 import Avatar from '../../../shared/ui/Avatar'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
-import { addFriend, findUserByUsername, listFriends } from '../../friends/api/friends.api'
-import type { PublicUserStats } from '../../friends/types/friend.types'
+import {
+  acceptFriendRequest,
+  addFriend,
+  declineFriendRequest,
+  findUserByUsername,
+  getFriendshipStatus,
+} from '../../friends/api/friends.api'
+import type { FriendshipStatus, PublicUserStats } from '../../friends/types/friend.types'
 import { useAuth } from '../../auth/hooks/useAuth'
 import ReportModal from '../../events/components/ReportModal'
 
@@ -25,6 +33,7 @@ export type ProfilePreviewUser = {
   bio?: string | null
   created_at?: string
   is_online?: boolean
+  friendship_status?: FriendshipStatus
   roleLabel?: string
   stats?: PublicUserStats
   badges?: string[]
@@ -33,9 +42,14 @@ export type ProfilePreviewUser = {
 type UserProfileModalProps = {
   user: ProfilePreviewUser
   onClose: () => void
+  onFriendshipChange?: () => void
 }
 
-export default function UserProfileModal({ user, onClose }: UserProfileModalProps) {
+export default function UserProfileModal({
+  user,
+  onClose,
+  onFriendshipChange,
+}: UserProfileModalProps) {
   const { user: currentUser } = useAuth()
   const navigate = useNavigate()
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -48,9 +62,13 @@ export default function UserProfileModal({ user, onClose }: UserProfileModalProp
   )
   const [profileError, setProfileError] = useState('')
 
-  const [isFriend, setIsFriend] = useState(false)
-  const [isCheckingFriend, setIsCheckingFriend] = useState(!isSelf && Boolean(currentUser))
-  const [isAddingFriend, setIsAddingFriend] = useState(false)
+  const [friendshipStatus, setFriendshipStatus] = useState<FriendshipStatus>(
+    isSelf ? 'self' : (user.friendship_status ?? 'none'),
+  )
+  const [isCheckingFriend, setIsCheckingFriend] = useState(
+    !isSelf && Boolean(currentUser) && user.friendship_status === undefined,
+  )
+  const [isUpdatingFriend, setIsUpdatingFriend] = useState(false)
   const [friendError, setFriendError] = useState('')
 
   useEffect(() => {
@@ -79,6 +97,10 @@ export default function UserProfileModal({ user, onClose }: UserProfileModalProp
             ...prev,
             ...fresh,
           }))
+          if (!isSelf && fresh.friendship_status) {
+            setFriendshipStatus(fresh.friendship_status)
+            setIsCheckingFriend(false)
+          }
           setProfileError('')
         }
       } catch (err) {
@@ -96,18 +118,18 @@ export default function UserProfileModal({ user, onClose }: UserProfileModalProp
 
     void loadProfile()
     return () => controller.abort()
-  }, [user.username])
+  }, [user.username, isSelf])
 
   useEffect(() => {
-    if (isSelf || !currentUser) return
+    if (isSelf || !currentUser || user.friendship_status !== undefined) return
 
     const controller = new AbortController()
 
     async function checkFriendship() {
       try {
-        const friends = await listFriends(controller.signal)
+        const status = await getFriendshipStatus(user.id, controller.signal)
         if (!controller.signal.aborted) {
-          setIsFriend(friends.some((friend) => friend.id === user.id))
+          setFriendshipStatus(status)
         }
       } catch {
         // Ignore friendship lookup failures so the profile still renders cleanly.
@@ -120,21 +142,56 @@ export default function UserProfileModal({ user, onClose }: UserProfileModalProp
 
     void checkFriendship()
     return () => controller.abort()
-  }, [isSelf, currentUser, user.id])
+  }, [isSelf, currentUser, user.id, user.friendship_status])
 
-  async function handleAddFriend() {
-    if (isAddingFriend || isFriend || isSelf) return
+  async function handleSendRequest() {
+    if (isUpdatingFriend || isSelf) return
 
-    setIsAddingFriend(true)
+    setIsUpdatingFriend(true)
     setFriendError('')
 
     try {
-      await addFriend(profile.id)
-      setIsFriend(true)
+      const res = await addFriend(profile.id)
+      setFriendshipStatus(res.friendship_status ?? 'pending_sent')
+      onFriendshipChange?.()
     } catch (err) {
-      setFriendError(err instanceof Error ? err.message : 'Failed to add friend.')
+      setFriendError(err instanceof Error ? err.message : 'Failed to send friend request.')
     } finally {
-      setIsAddingFriend(false)
+      setIsUpdatingFriend(false)
+    }
+  }
+
+  async function handleAcceptRequest() {
+    if (isUpdatingFriend || isSelf) return
+
+    setIsUpdatingFriend(true)
+    setFriendError('')
+
+    try {
+      await acceptFriendRequest(profile.id)
+      setFriendshipStatus('friends')
+      onFriendshipChange?.()
+    } catch (err) {
+      setFriendError(err instanceof Error ? err.message : 'Failed to accept friend request.')
+    } finally {
+      setIsUpdatingFriend(false)
+    }
+  }
+
+  async function handleDeclineOrCancel() {
+    if (isUpdatingFriend || isSelf) return
+
+    setIsUpdatingFriend(true)
+    setFriendError('')
+
+    try {
+      await declineFriendRequest(profile.id)
+      setFriendshipStatus('none')
+      onFriendshipChange?.()
+    } catch (err) {
+      setFriendError(err instanceof Error ? err.message : 'Failed to update friend request.')
+    } finally {
+      setIsUpdatingFriend(false)
     }
   }
 
@@ -289,42 +346,76 @@ export default function UserProfileModal({ user, onClose }: UserProfileModalProp
               </p>
             )}
 
-            {isFriend ? (
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {friendshipStatus === 'friends' ? (
                 <div className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-ac-secondary p-3 text-sm font-medium text-[#4a3a6b]">
                   <UserCheck size={18} />
                   Friends
                 </div>
+              ) : friendshipStatus === 'pending_sent' ? (
                 <button
                   type="button"
-                  onClick={() => {
-                    onClose()
-                    navigate(`/messages/${profile.id}`)
-                  }}
-                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#908AE0] px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-[#7d76d6]"
+                  onClick={() => void handleDeclineOrCancel()}
+                  disabled={isCheckingFriend || isUpdatingFriend}
+                  className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#DFD8F0] bg-[#F7F4FC] p-3 text-sm font-medium text-[#5B4A84] transition-colors hover:bg-[#EDE6FA] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  <MessageCircle size={18} />
-                  Message
+                  {isUpdatingFriend ? <LoadingSpinner size={18} /> : <Clock size={18} />}
+                  {isUpdatingFriend ? 'Cancelling…' : 'Cancel request'}
                 </button>
-              </div>
-            ) : (
+              ) : friendshipStatus === 'pending_received' ? (
+                <div className="flex flex-1 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleAcceptRequest()}
+                    disabled={isUpdatingFriend}
+                    className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#4d8b5d] p-3 text-sm font-medium text-white transition-colors hover:bg-[#3f754d] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <Check size={17} />
+                    Accept
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeclineOrCancel()}
+                    disabled={isUpdatingFriend}
+                    aria-label="Decline friend request"
+                    className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl border border-[#F5B9C0] bg-[#FDF1F1] text-[#A94C55] transition-colors hover:bg-[#FBE5E7] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void handleSendRequest()}
+                  disabled={isCheckingFriend || isUpdatingFriend}
+                  className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#D8CDED] bg-[#E8E3F5] p-3 text-sm font-medium text-[#442477] transition-colors hover:bg-[#DCD3F1] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {isUpdatingFriend ? <LoadingSpinner size={18} /> : <UserPlus size={18} />}
+                  {isCheckingFriend
+                    ? 'Checking…'
+                    : isUpdatingFriend
+                      ? 'Sending…'
+                      : 'Add friend'}
+                </button>
+              )}
+
               <button
                 type="button"
-                onClick={handleAddFriend}
-                disabled={isCheckingFriend || isAddingFriend}
-                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#908AE0] p-3 text-sm font-medium text-white transition-colors hover:bg-[#7d76d6] disabled:cursor-not-allowed disabled:opacity-60"
+                onClick={() => {
+                  onClose()
+                  navigate(`/messages/${profile.id}`)
+                }}
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#908AE0] px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-[#7d76d6]"
               >
-                {isAddingFriend ? (
-                  <LoadingSpinner size={18} />
-                ) : (
-                  <UserPlus size={18} />
-                )}
-                {isCheckingFriend
-                  ? 'Checking status…'
-                  : isAddingFriend
-                    ? 'Adding friend…'
-                    : 'Add friend'}
+                <MessageCircle size={18} />
+                Message
               </button>
+            </div>
+
+            {!isCheckingFriend && friendshipStatus !== 'friends' && (
+              <p className="mt-2 text-center text-[11px] text-ac-muted">
+                Not friends yet — messages appear in their Requests inbox.
+              </p>
             )}
 
             <button

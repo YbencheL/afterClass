@@ -370,17 +370,23 @@ async function main() {
     for (let i = 0; i < users.length; i++) {
         for (let offset = 1; offset <= 10; offset++) {
             const target = users[(i + offset) % users.length];
-            friendships.push({ user_id: users[i].id, friend_id: target.id, created_at: now });
-            friendships.push({ user_id: target.id, friend_id: users[i].id, created_at: now });
+            friendships.push({ user_id: users[i].id, friend_id: target.id, status: 'accepted', created_at: now });
+            friendships.push({ user_id: target.id, friend_id: users[i].id, status: 'accepted', created_at: now });
         }
     }
     // Give fresh_tester a handful of friends so Invite Friends modal is populated right away
     for (const target of users.slice(0, 6)) {
-        friendships.push({ user_id: freshUser.id, friend_id: target.id, created_at: now });
-        friendships.push({ user_id: target.id, friend_id: freshUser.id, created_at: now });
+        friendships.push({ user_id: freshUser.id, friend_id: target.id, status: 'accepted', created_at: now });
+        friendships.push({ user_id: target.id, friend_id: freshUser.id, status: 'accepted', created_at: now });
+    }
+    // Seed a couple of incoming pending friend requests for primaryUser and freshUser
+    const pendingRequesters = users.slice(12, 14);
+    for (const requester of pendingRequesters) {
+        friendships.push({ user_id: requester.id, friend_id: primaryUser.id, status: 'pending', created_at: now });
+        friendships.push({ user_id: requester.id, friend_id: freshUser.id, status: 'pending', created_at: now });
     }
     await prisma.friendship.createMany({ data: friendships, skipDuplicates: true });
-    console.log('Created friend network');
+    console.log('Created friend network (including pending requests)');
 
     // 3. Upcoming events with multi-image galleries (event_images + synced cover_image_url)
     const LOCKED_EVENT_INDEX = 5; // Board Games & Catan Night (needed_people = 3)

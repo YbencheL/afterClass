@@ -18,7 +18,7 @@ import {
 import EventParticipantsPanel from '../components/EventParticipantsPanel'
 import { ApiError } from '../../../shared/api/ApiError'
 
-import { listFriends, addFriend } from '../../friends/api/friends.api'
+import { listFriends, listFriendRequests, addFriend } from '../../friends/api/friends.api'
 import type { Friend } from '../../friends/types/friend.types'
 import { useAuth } from '../../auth/hooks/useAuth'
 import LoadingSpinner from '../../../shared/ui/LoadingSpinner'
@@ -58,6 +58,8 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
   const [isCancellingEvent, setIsCancellingEvent] = useState(false)
   const [isWithdrawing, setIsWithdrawing] = useState(false)
   const [friends, setFriends] = useState<Friend[]>([])
+  const [outgoingRequestIds, setOutgoingRequestIds] = useState<string[]>([])
+  const [incomingRequestIds, setIncomingRequestIds] = useState<string[]>([])
   const [isFriendsLoading, setIsFriendsLoading] = useState(true)
   const [friendsError, setFriendsError] = useState('')
   const [now, setNow] = useState(() => Date.now())
@@ -430,9 +432,14 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
 
     async function loadFriends() {
       try {
-        const data = await listFriends(controller.signal, eventId)
+        const [data, reqs] = await Promise.all([
+          listFriends(controller.signal, eventId),
+          listFriendRequests(controller.signal).catch(() => ({ incoming: [], outgoing: [] })),
+        ])
         if (!controller.signal.aborted) {
           setFriends(data)
+          setOutgoingRequestIds(reqs.outgoing.map((r) => r.id))
+          setIncomingRequestIds(reqs.incoming.map((r) => r.id))
         }
       } catch (err) {
         if (!controller.signal.aborted) {
@@ -465,13 +472,24 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
     setActionError('')
 
     try {
-      await addFriend(userId)
+      const res = await addFriend(userId)
 
-      const updatedFriends = await listFriends(undefined, eventId)
+      const [updatedFriends, updatedReqs] = await Promise.all([
+        listFriends(undefined, eventId),
+        listFriendRequests().catch(() => ({ incoming: [], outgoing: [] })),
+      ])
       setFriends(updatedFriends)
-      showToast({ message: 'Friend added!', variant: 'success' })
+      setOutgoingRequestIds(updatedReqs.outgoing.map((r) => r.id))
+      setIncomingRequestIds(updatedReqs.incoming.map((r) => r.id))
+      showToast({
+        message:
+          res.friendship_status === 'friends'
+            ? 'You are now friends!'
+            : 'Friend request sent!',
+        variant: 'success',
+      })
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Failed to add friend.')
+      setActionError(err instanceof Error ? err.message : 'Failed to send friend request.')
     } finally {
       setAddingFriendId(null)
     }
@@ -599,6 +617,8 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
                   isCancellingEvent={isCancellingEvent}
                   canManageParticipants={canManageParticipants}
                   friends={friends}
+                  outgoingRequestIds={outgoingRequestIds}
+                  incomingRequestIds={incomingRequestIds}
                   isFriendsLoading={isFriendsLoading}
                   friendsError={friendsError}
                   currentUserId={currentUserId}

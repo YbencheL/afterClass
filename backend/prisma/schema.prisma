@@ -48,6 +48,11 @@ enum NotificationType {
   waitlist_promoted
 }
 
+enum FriendshipStatus {
+  pending
+  accepted
+}
+
 enum ReportTargetType {
   event
   user
@@ -117,14 +122,16 @@ model RefreshToken {
 }
 
 model Friendship {
-  user_id    String   @db.Uuid
-  friend_id  String   @db.Uuid
-  created_at DateTime @default(now()) @db.Timestamptz(6)
+  user_id    String           @db.Uuid
+  friend_id  String           @db.Uuid
+  status     FriendshipStatus @default(pending)
+  created_at DateTime         @default(now()) @db.Timestamptz(6)
 
   user   User @relation("FriendshipOwner", fields: [user_id], references: [id])
   friend User @relation("FriendshipTarget", fields: [friend_id], references: [id])
 
   @@id([user_id, friend_id])
+  @@index([friend_id, status], map: "idx_friendships_friend_status")
   @@map("friendships")
 }
 
@@ -326,13 +333,15 @@ model SavedEvent {
 }
 
 model DirectConversation {
-  id                  String   @id @default(uuid()) @db.Uuid
-  user_a_id           String   @db.Uuid
-  user_b_id           String   @db.Uuid
-  user_a_last_read_id Int?
-  user_b_last_read_id Int?
-  created_at          DateTime @default(now()) @db.Timestamptz(6)
-  updated_at          DateTime @default(now()) @db.Timestamptz(6)
+  id                   String   @id @default(uuid()) @db.Uuid
+  user_a_id            String   @db.Uuid
+  user_b_id            String   @db.Uuid
+  user_a_last_read_id  Int?
+  user_b_last_read_id  Int?
+  is_request           Boolean  @default(false)
+  request_initiator_id String?  @db.Uuid
+  created_at           DateTime @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime @default(now()) @db.Timestamptz(6)
 
   user_a   User            @relation("DmUserA", fields: [user_a_id], references: [id], onDelete: Cascade)
   user_b   User            @relation("DmUserB", fields: [user_b_id], references: [id], onDelete: Cascade)

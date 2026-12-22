@@ -299,6 +299,7 @@ export async function getEvents(page = 1, limit = 10, filters = {}, viewerId = n
         const [friendships, pastCategories, savedRows] = await Promise.all([
             prisma.friendship.findMany({
                 where: {
+                    status: 'accepted',
                     OR: [{ user_id: viewerId }, { friend_id: viewerId }],
                 },
                 select: { user_id: true, friend_id: true },
