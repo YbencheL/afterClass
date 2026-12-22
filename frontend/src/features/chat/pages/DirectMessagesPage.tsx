@@ -106,13 +106,17 @@ export default function DirectMessagesPage() {
     return () => controller.abort()
   }, [friendId])
 
-  useEffect(() => {
-    const trimmed = searchQuery.trim()
-    if (!trimmed) {
+  function handleSearchChange(value: string) {
+    setSearchQuery(value)
+    if (!value.trim()) {
       setSearchResults([])
       setIsSearchingUsers(false)
-      return
     }
+  }
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim()
+    if (!trimmed) return
 
     const controller = new AbortController()
     const timer = window.setTimeout(async () => {
@@ -138,10 +142,7 @@ export default function DirectMessagesPage() {
   }, [searchQuery])
 
   useEffect(() => {
-    if (!activeConvId) {
-      setMessages([])
-      return
-    }
+    if (!activeConvId) return
     const controller = new AbortController()
 
     async function loadMessages() {
@@ -286,6 +287,7 @@ export default function DirectMessagesPage() {
       setActiveTab(opened.is_incoming_request ? 'requests' : 'chats')
       setSearchQuery('')
       setSearchResults([])
+      setIsSearchingUsers(false)
       navigate(`/messages/${targetUserId}`, { replace: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to start conversation.')
@@ -474,7 +476,7 @@ export default function DirectMessagesPage() {
                   <input
                     type="text"
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e) => handleSearchChange(e.target.value)}
                     placeholder="Search people or chats..."
                     aria-label="Search people or chats"
                     className="w-full min-w-0 bg-transparent text-xs outline-none"
@@ -482,7 +484,7 @@ export default function DirectMessagesPage() {
                   {searchQuery && (
                     <button
                       type="button"
-                      onClick={() => setSearchQuery('')}
+                      onClick={() => handleSearchChange('')}
                       aria-label="Clear search"
                       className="cursor-pointer text-[#888888] hover:text-[#333333]"
                     >
