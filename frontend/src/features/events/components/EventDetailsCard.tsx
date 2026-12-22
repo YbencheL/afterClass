@@ -106,6 +106,7 @@ export default function EventDetailsCard({
   const [isCreatorProfileOpen, setIsCreatorProfileOpen] = useState(false)
   const [activeImageIndex, setActiveImageIndex] = useState(0)
   const [isImageHovered, setIsImageHovered] = useState(false)
+  const [isControlHovered, setIsControlHovered] = useState(false)
   const [isGalleryOpen, setIsGalleryOpen] = useState(false)
 
   const fallbackCoverSrc = getEventFallbackImage(event.category)
@@ -115,7 +116,7 @@ export default function EventDetailsCard({
 
   useHoverSlideshow(
     galleryUrls.length,
-    isImageHovered && !isGalleryOpen,
+    isImageHovered && !isControlHovered && !isGalleryOpen,
     () => setActiveImageIndex((prev) => (prev + 1) % galleryUrls.length),
     700,
     2500,
@@ -139,6 +140,7 @@ export default function EventDetailsCard({
         onMouseEnter={() => setIsImageHovered(true)}
         onMouseLeave={() => {
           setIsImageHovered(false)
+          setIsControlHovered(false)
           setActiveImageIndex(0)
         }}
         className="group/hero relative shrink-0 aspect-video w-full overflow-hidden rounded-2xl bg-[#ece7fa]"
@@ -172,6 +174,8 @@ export default function EventDetailsCard({
           <>
             <button
               type="button"
+              onMouseEnter={() => setIsControlHovered(true)}
+              onMouseLeave={() => setIsControlHovered(false)}
               onClick={(e) => {
                 e.stopPropagation()
                 setActiveImageIndex((prev) => (prev - 1 + galleryUrls.length) % galleryUrls.length)
@@ -184,6 +188,8 @@ export default function EventDetailsCard({
 
             <button
               type="button"
+              onMouseEnter={() => setIsControlHovered(true)}
+              onMouseLeave={() => setIsControlHovered(false)}
               onClick={(e) => {
                 e.stopPropagation()
                 setActiveImageIndex((prev) => (prev + 1) % galleryUrls.length)
@@ -194,12 +200,26 @@ export default function EventDetailsCard({
               <ChevronRight size={18} aria-hidden="true" />
             </button>
 
-            <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex items-center justify-center gap-1.5">
+            <div
+              onMouseEnter={() => setIsControlHovered(true)}
+              onMouseLeave={() => setIsControlHovered(false)}
+              className="absolute inset-x-0 bottom-3 z-10 flex items-center justify-center gap-1.5"
+            >
               {galleryUrls.map((url, index) => (
-                <span
+                <button
                   key={`dot-${url}-${index}`}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    index === safeImageIndex ? 'w-5 bg-white shadow-xs' : 'w-1.5 bg-white/60'
+                  type="button"
+                  onMouseEnter={() => setActiveImageIndex(index)}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setActiveImageIndex(index)
+                  }}
+                  aria-label={`Show image ${index + 1}`}
+                  aria-current={index === safeImageIndex}
+                  className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
+                    index === safeImageIndex
+                      ? 'w-5 bg-white shadow-xs'
+                      : 'w-1.5 bg-white/60 hover:bg-white/90'
                   }`}
                 />
               ))}

@@ -16,6 +16,7 @@ import {
 import type { MemoryEvent } from '../types/memory.types'
 import { categoryImages } from '../../events/utils/categoryImages'
 import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
+import { useHoverSlideshow } from '../../events/utils/eventImages'
 
 type MemoryCardProps = {
   memory: MemoryEvent
@@ -51,6 +52,8 @@ export default function MemoryCard({
 }: MemoryCardProps) {
   const [coverFailed, setCoverFailed] = useState(false)
   const [activePhotoIndex, setActivePhotoIndex] = useState(0)
+  const [isGalleryHovered, setIsGalleryHovered] = useState(false)
+  const [isControlHovered, setIsControlHovered] = useState(false)
 
   const coverSrc =
     !coverFailed && memory.cover_image_url
@@ -61,6 +64,14 @@ export default function MemoryCard({
   const photos = memory.photos
   const safePhotoIndex = photos.length > 0 ? activePhotoIndex % photos.length : 0
   const activePhoto = photos[safePhotoIndex]
+
+  useHoverSlideshow(
+    photos.length,
+    isGalleryHovered && !isControlHovered,
+    () => setActivePhotoIndex((prev) => (prev + 1) % photos.length),
+    700,
+    2200,
+  )
 
   function stepPhoto(delta: number) {
     if (photos.length <= 1) return
@@ -180,24 +191,41 @@ export default function MemoryCard({
           </div>
 
           {activePhoto ? (
-            <div className="space-y-2">
+            <div
+              className="space-y-2"
+              onMouseEnter={() => setIsGalleryHovered(true)}
+              onMouseLeave={() => {
+                setIsGalleryHovered(false)
+                setIsControlHovered(false)
+                setActivePhotoIndex(0)
+              }}
+            >
               <div className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#e7e0f6] bg-[#ece7fa] shadow-xs">
                 <button
                   type="button"
                   onClick={() => onOpenModal(memory, 'photos', activePhoto.id)}
                   aria-label={`Open full view of photo ${safePhotoIndex + 1} of ${photos.length}`}
-                  className="block size-full cursor-pointer"
+                  className="absolute inset-0 block size-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-violet-600"
                 >
-                  <img
-                    src={resolveImageUrl(activePhoto.image_url)}
-                    alt={activePhoto.caption || `${memory.title} memory ${safePhotoIndex + 1}`}
-                    loading="lazy"
-                    className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                  />
+                  {photos.map((photo, index) => (
+                    <img
+                      key={photo.id}
+                      src={resolveImageUrl(photo.image_url)}
+                      alt={
+                        index === safePhotoIndex
+                          ? photo.caption || `${memory.title} memory ${index + 1}`
+                          : ''
+                      }
+                      loading="lazy"
+                      className={`absolute inset-0 size-full object-cover transition-all duration-500 group-hover:scale-[1.03] motion-reduce:transition-none ${
+                        index === safePhotoIndex ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
+                  ))}
                 </button>
 
                 {/* Top bar: photo counter & expand icon */}
-                <div className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2">
+                <div className="pointer-events-none absolute inset-x-2.5 top-2.5 z-10 flex items-center justify-between gap-2">
                   <span className="rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-medium text-white tabular-nums backdrop-blur-xs">
                     {safePhotoIndex + 1} / {photos.length}
                   </span>
@@ -206,37 +234,67 @@ export default function MemoryCard({
                   </span>
                 </div>
 
-                {/* Prev / Next arrows for clear navigation */}
+                {/* Prev / Next arrows (revealed on hover on desktop, always visible on touch) */}
                 {photos.length > 1 && (
                   <>
                     <button
                       type="button"
+                      onMouseEnter={() => setIsControlHovered(true)}
+                      onMouseLeave={() => setIsControlHovered(false)}
                       onClick={(e) => {
                         e.stopPropagation()
                         stepPhoto(-1)
                       }}
                       aria-label="Previous photo"
-                      className="absolute top-1/2 left-2 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-[#3a2868] shadow-md backdrop-blur-xs transition-all hover:scale-105 hover:bg-white"
+                      className="absolute top-1/2 left-2 z-10 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-[#3a2868] shadow-md backdrop-blur-xs transition-all hover:scale-105 hover:bg-white sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
                     >
                       <ChevronLeft size={16} />
                     </button>
                     <button
                       type="button"
+                      onMouseEnter={() => setIsControlHovered(true)}
+                      onMouseLeave={() => setIsControlHovered(false)}
                       onClick={(e) => {
                         e.stopPropagation()
                         stepPhoto(1)
                       }}
                       aria-label="Next photo"
-                      className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-[#3a2868] shadow-md backdrop-blur-xs transition-all hover:scale-105 hover:bg-white"
+                      className="absolute top-1/2 right-2 z-10 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-[#3a2868] shadow-md backdrop-blur-xs transition-all hover:scale-105 hover:bg-white sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
                     >
                       <ChevronRight size={16} />
                     </button>
+
+                    {/* Interactive dots (hover or click to jump) */}
+                    <div
+                      onMouseEnter={() => setIsControlHovered(true)}
+                      onMouseLeave={() => setIsControlHovered(false)}
+                      className="absolute inset-x-0 bottom-2 z-20 flex items-center justify-center gap-1.5"
+                    >
+                      {photos.map((photo, index) => (
+                        <button
+                          key={`dot-${photo.id}`}
+                          type="button"
+                          onMouseEnter={() => setActivePhotoIndex(index)}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setActivePhotoIndex(index)
+                          }}
+                          aria-label={`Show photo ${index + 1}`}
+                          aria-current={index === safePhotoIndex}
+                          className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
+                            index === safePhotoIndex
+                              ? 'w-4 bg-white shadow-xs'
+                              : 'w-1.5 bg-white/60 hover:bg-white/90'
+                          }`}
+                        />
+                      ))}
+                    </div>
                   </>
                 )}
 
                 {/* Subtle caption bar */}
                 {(activePhoto.caption || activePhoto.uploader.display_name) && (
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/75 via-black/35 to-transparent px-3 pt-6 pb-2 text-left text-white">
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-linear-to-t from-black/75 via-black/35 to-transparent px-3 pt-6 pb-5 text-left text-white">
                     {activePhoto.caption && (
                       <p className="line-clamp-1 text-xs font-medium">{activePhoto.caption}</p>
                     )}
@@ -247,15 +305,20 @@ export default function MemoryCard({
                 )}
               </div>
 
-              {/* Thumbnail strip for instant jumping */}
+              {/* Thumbnail strip: hover or click to navigate instantly */}
               {photos.length > 1 && (
-                <div className="custom-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                <div
+                  onMouseEnter={() => setIsControlHovered(true)}
+                  onMouseLeave={() => setIsControlHovered(false)}
+                  className="custom-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5"
+                >
                   {photos.map((photo, index) => {
                     const isSelected = index === safePhotoIndex
                     return (
                       <button
                         key={photo.id}
                         type="button"
+                        onMouseEnter={() => setActivePhotoIndex(index)}
                         onClick={() => setActivePhotoIndex(index)}
                         aria-label={`Show photo ${index + 1}`}
                         className={`relative h-10 w-14 shrink-0 cursor-pointer overflow-hidden rounded-lg border transition-all ${

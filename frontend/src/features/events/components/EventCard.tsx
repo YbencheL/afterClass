@@ -115,6 +115,7 @@ export default function EventCard({
 
   const [activeImageIndex, setActiveImageIndex] = useState(0)
   const [isImageHovered, setIsImageHovered] = useState(false)
+  const [isControlHovered, setIsControlHovered] = useState(false)
   const [isGalleryOpen, setIsGalleryOpen] = useState(false)
   const [failedGalleryUrls, setFailedGalleryUrls] = useState<string[]>([])
   const [isSaved, setIsSaved] = useState(Boolean(event.is_saved))
@@ -140,7 +141,7 @@ export default function EventCard({
 
   useHoverSlideshow(
     galleryUrls.length,
-    isImageHovered && !isGalleryOpen,
+    isImageHovered && !isControlHovered && !isGalleryOpen,
     () => setActiveImageIndex((prev) => (prev + 1) % galleryUrls.length),
     700,
     2200,
@@ -179,6 +180,7 @@ export default function EventCard({
         onMouseEnter={() => setIsImageHovered(true)}
         onMouseLeave={() => {
           setIsImageHovered(false)
+          setIsControlHovered(false)
           setActiveImageIndex(0)
         }}
         className="group/media relative aspect-[2.17/1] min-h-28 max-h-64 overflow-hidden rounded-[1.2rem] bg-linear-to-br from-[#eee8fa] via-[#ded6f2] to-[#d0daf7]"
@@ -217,6 +219,8 @@ export default function EventCard({
           <>
             <button
               type="button"
+              onMouseEnter={() => setIsControlHovered(true)}
+              onMouseLeave={() => setIsControlHovered(false)}
               onClick={(e) => {
                 e.stopPropagation()
                 setActiveImageIndex((prev) => (prev - 1 + galleryUrls.length) % galleryUrls.length)
@@ -229,6 +233,8 @@ export default function EventCard({
 
             <button
               type="button"
+              onMouseEnter={() => setIsControlHovered(true)}
+              onMouseLeave={() => setIsControlHovered(false)}
               onClick={(e) => {
                 e.stopPropagation()
                 setActiveImageIndex((prev) => (prev + 1) % galleryUrls.length)
@@ -239,14 +245,26 @@ export default function EventCard({
               <ChevronRight size={15} aria-hidden="true" />
             </button>
 
-            <div className="pointer-events-none absolute inset-x-0 bottom-2.5 z-10 flex items-center justify-center gap-1.5">
+            <div
+              onMouseEnter={() => setIsControlHovered(true)}
+              onMouseLeave={() => setIsControlHovered(false)}
+              className="absolute inset-x-0 bottom-2.5 z-10 flex items-center justify-center gap-1.5"
+            >
               {galleryUrls.map((url, index) => (
-                <span
+                <button
                   key={`dot-${url}-${index}`}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                  type="button"
+                  onMouseEnter={() => setActiveImageIndex(index)}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setActiveImageIndex(index)
+                  }}
+                  aria-label={`Show image ${index + 1}`}
+                  aria-current={index === safeImageIndex}
+                  className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
                     index === safeImageIndex
                       ? 'w-4 bg-white shadow-xs'
-                      : 'w-1.5 bg-white/60'
+                      : 'w-1.5 bg-white/60 hover:bg-white/90'
                   }`}
                 />
               ))}
