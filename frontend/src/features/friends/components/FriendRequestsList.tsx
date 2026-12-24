@@ -30,13 +30,13 @@ export default function FriendRequestsList({
   if (isLoading) {
     return (
       <div className="flex justify-center py-16">
-        <LoadingSpinner size={32} className="text-[#9281C4]" />
+        <LoadingSpinner size={32} className="text-ac-primary-strong" />
       </div>
     )
   }
 
   if (error) {
-    return <p className="py-10 text-center text-sm text-red-500">{error}</p>
+    return <p className="py-10 text-center text-sm text-ac-danger">{error}</p>
   }
 
   if (incoming.length === 0 && outgoing.length === 0) {
@@ -54,7 +54,7 @@ export default function FriendRequestsList({
       {incoming.length > 0 && (
         <section>
           <div className="mb-2 flex items-center justify-between px-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-[#6b5a94]">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-ac-primary-strong">
               Incoming requests ({incoming.length})
             </h2>
           </div>
@@ -65,7 +65,7 @@ export default function FriendRequestsList({
               return (
                 <div
                   key={person.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#ece7f7] bg-white px-3.5 py-3 shadow-xs transition-all hover:border-[#d8cef0] hover:bg-[#FAF9FD]"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ac-border bg-ac-surface-elevated px-3.5 py-3 shadow-xs transition-all hover:border-ac-border-strong hover:bg-ac-hover"
                 >
                   <button
                     type="button"
@@ -81,23 +81,23 @@ export default function FriendRequestsList({
                         friendship_status: 'pending_received',
                       })
                     }
-                    className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+                    className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ac-primary-strong"
                   >
-                    <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-[#cfc2f0]">
+                    <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-ac-primary">
                       <Avatar src={person.avatar_url} name={person.display_name} size="responsive" />
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-[#35265b]/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                        className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-ac-overlay text-white opacity-0 transition-opacity group-hover:opacity-100"
                       >
                         <Eye size={18} />
                       </span>
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-[#222222] sm:text-base">
+                      <p className="truncate text-sm font-medium text-ac-text-strong sm:text-base">
                         {person.display_name}
                       </p>
-                      <p className="truncate text-xs text-[#777777] sm:text-sm">
+                      <p className="truncate text-xs text-ac-muted sm:text-sm">
                         @{person.username}
                       </p>
                     </div>
@@ -108,7 +108,7 @@ export default function FriendRequestsList({
                       to={`/messages/${person.id}`}
                       aria-label={`Message ${person.display_name}`}
                       title="Message"
-                      className="grid size-9 cursor-pointer place-items-center rounded-xl border border-[#cfc2ee] bg-[#f2edfc] text-[#4b3280] transition-colors hover:bg-[#e5dcf8]"
+                      className="grid size-9 cursor-pointer place-items-center rounded-xl border border-ac-border-strong bg-ac-secondary text-ac-text-strong transition-colors hover:bg-ac-secondary-hover"
                     >
                       <MessageCircle size={15} aria-hidden="true" />
                     </Link>
@@ -117,7 +117,7 @@ export default function FriendRequestsList({
                       type="button"
                       disabled={processingUserId !== null}
                       onClick={() => void onAccept(person.id, person.display_name)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#908AE0] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#7d76d6] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-ac-primary-strong px-3.5 py-2 text-xs font-medium text-ac-on-primary transition-colors hover:bg-ac-primary-strong-hover disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
                     >
                       <Check size={15} aria-hidden="true" />
                       <span>{isBusy ? 'Saving...' : 'Accept'}</span>
@@ -127,7 +127,7 @@ export default function FriendRequestsList({
                       type="button"
                       disabled={processingUserId !== null}
                       onClick={() => void onDecline(person.id, person.display_name, false)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#F5B9C0] bg-[#FDF1F1] px-3 py-2 text-xs font-medium text-[#A94C55] transition-colors hover:bg-[#FBE5E7] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-rose-300/70 bg-rose-50 px-3 py-2 text-xs font-medium text-ac-danger transition-colors hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:hover:bg-rose-950/70 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
                     >
                       <X size={15} aria-hidden="true" />
                       <span className="hidden sm:inline">Decline</span>
@@ -143,7 +143,7 @@ export default function FriendRequestsList({
       {outgoing.length > 0 && (
         <section>
           <div className="mb-2 flex items-center justify-between px-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-[#777777]">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-ac-muted">
               Sent requests ({outgoing.length})
             </h2>
           </div>
@@ -154,7 +154,7 @@ export default function FriendRequestsList({
               return (
                 <div
                   key={person.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-[#ece7f7] bg-white px-3.5 py-3 shadow-xs transition-all hover:border-[#d8cef0] hover:bg-[#FAF9FD]"
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-ac-border bg-ac-surface-elevated px-3.5 py-3 shadow-xs transition-all hover:border-ac-border-strong hover:bg-ac-hover"
                 >
                   <button
                     type="button"
@@ -170,15 +170,15 @@ export default function FriendRequestsList({
                         friendship_status: 'pending_sent',
                       })
                     }
-                    className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+                    className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ac-primary-strong"
                   >
                     <Avatar src={person.avatar_url} name={person.display_name} size="responsive" />
 
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-[#222222] sm:text-base">
+                      <p className="truncate text-sm font-medium text-ac-text-strong sm:text-base">
                         {person.display_name}
                       </p>
-                      <p className="flex items-center gap-1 truncate text-xs text-[#777777] sm:text-sm">
+                      <p className="flex items-center gap-1 truncate text-xs text-ac-muted sm:text-sm">
                         <Clock size={12} aria-hidden="true" />
                         Pending • @{person.username}
                       </p>
@@ -190,7 +190,7 @@ export default function FriendRequestsList({
                       to={`/messages/${person.id}`}
                       aria-label={`Message ${person.display_name}`}
                       title="Send a message request"
-                      className="grid size-9 cursor-pointer place-items-center rounded-xl border border-[#cfc2ee] bg-[#f2edfc] text-[#4b3280] transition-colors hover:bg-[#e5dcf8]"
+                      className="grid size-9 cursor-pointer place-items-center rounded-xl border border-ac-border-strong bg-ac-secondary text-ac-text-strong transition-colors hover:bg-ac-secondary-hover"
                     >
                       <MessageCircle size={15} aria-hidden="true" />
                     </Link>
@@ -199,7 +199,7 @@ export default function FriendRequestsList({
                       type="button"
                       disabled={processingUserId !== null}
                       onClick={() => void onDecline(person.id, person.display_name, true)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#DFD8F0] bg-[#F7F4FC] px-3 py-2 text-xs font-medium text-[#5B4A84] transition-colors hover:bg-[#EDE6FA] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-ac-border-strong bg-ac-surface px-3 py-2 text-xs font-medium text-ac-text transition-colors hover:bg-ac-secondary-hover disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
                     >
                       <X size={15} aria-hidden="true" />
                       <span>{isBusy ? 'Cancelling...' : 'Cancel'}</span>

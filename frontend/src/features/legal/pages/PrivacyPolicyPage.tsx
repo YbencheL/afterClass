@@ -1,6 +1,6 @@
 import LegalPageLayout from '../components/LegalPageLayout'
 
-const headingClass = 'mb-3 text-xl font-medium text-[#222222] sm:text-2xl'
+const headingClass = 'mb-3 text-xl font-medium text-ac-text-strong sm:text-2xl'
 const listClass = 'mt-2 list-disc space-y-1 pl-6'
 
 export default function PrivacyPolicyPage() {

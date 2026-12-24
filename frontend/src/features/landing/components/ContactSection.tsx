@@ -11,7 +11,7 @@ export default function ContactSection() {
       <div className="contact-panel grid items-center gap-10 px-7 py-10 md:grid-cols-2 md:gap-16 md:px-[9%] md:py-12">
         <div className="contact-art relative mx-auto grid aspect-square w-full max-w-[340px] place-items-center">
           <div className="dot-pattern contact-dots" aria-hidden="true" />
-          <div className="absolute inset-3 rounded-full bg-white/90" aria-hidden="true" />
+          <div className="absolute inset-3 rounded-full bg-ac-surface-elevated/90" aria-hidden="true" />
           <div className="contact-envelope" aria-hidden="true">
             <div className="envelope-letter" />
             <div className="envelope-front" />
@@ -29,7 +29,7 @@ export default function ContactSection() {
             aria-hidden="true"
           />
           <Phone
-            className="absolute right-0 top-[36%] rotate-12 text-[#7961a9]"
+            className="absolute right-0 top-[36%] rotate-12 text-ac-primary-strong"
             size={105}
             strokeWidth={1.7}
             aria-hidden="true"
@@ -43,7 +43,7 @@ export default function ContactSection() {
           }}
           aria-describedby="contact-note"
         >
-          <h3 className="mb-3 text-xl text-[#514e56]">Please fill these fields</h3>
+          <h3 className="mb-3 text-xl text-ac-text-strong">Please fill these fields</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <label>
               <span className="sr-only">First name</span>
@@ -88,17 +88,17 @@ export default function ContactSection() {
             />
           </label>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <p id="contact-note" className="text-xs text-[#655b78]">
+            <p id="contact-note" className="text-xs text-ac-muted">
               Preview only — messages aren’t sent yet.
             </p>
             <button
               type="submit"
-              className="rounded-full bg-[#9586e3] px-5 py-2 text-sm text-white hover:bg-[#7d6bd1]"
+              className="cursor-pointer rounded-full bg-ac-primary-strong px-5 py-2 text-sm font-medium text-ac-on-primary transition-colors hover:bg-ac-primary-strong-hover"
             >
               Send message
             </button>
           </div>
-          <p role="status" className="mt-2 text-sm text-[#58466e]">
+          <p role="status" className="mt-2 text-sm text-ac-text">
             {status}
           </p>
         </form>

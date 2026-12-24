@@ -189,13 +189,17 @@ export default function ExplorePage() {
 
   return (
     <main className="mt-2 min-h-[calc(100dvh-6rem)] w-full px-2 pb-2">
-      <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-[2rem] border border-[#e0d9ee] bg-ac-background pt-20">
+      <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-[2rem] border border-ac-border bg-ac-background pt-20">
         <div className="hero-rings" aria-hidden="true" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_45%_45%,#e1d6fa,transparent_55%),radial-gradient(ellipse_at_0%_100%,#d7eee1,transparent_55%),radial-gradient(ellipse_at_100%_100%,#c8d1fa,transparent_65%),linear-gradient(135deg,#f2eee8,#eeebf9_48%)]"
+          className="pointer-events-none absolute inset-0 -z-10 bg-ac-background opacity-90"
+          style={{
+            backgroundImage:
+              'radial-gradient(ellipse at 45% 45%, color-mix(in srgb, var(--color-ac-primary) 26%, transparent), transparent 55%), radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--color-ac-success) 12%, transparent), transparent 55%), radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--color-ac-secondary) 65%, transparent), transparent 65%)',
+          }}
         />
-        <header className="shrink-0 border-b border-white/80 px-4 pt-6 pb-5 sm:px-7 sm:pt-2 lg:px-9">
+        <header className="shrink-0 border-b border-ac-border px-4 pt-6 pb-5 sm:px-7 sm:pt-2 lg:px-9">
           <div className="mx-auto w-full max-w-[1680px]">
             <ExploreFilters
               filters={filters}
@@ -215,26 +219,26 @@ export default function ExplorePage() {
           className="mx-auto flex min-h-0 w-full max-w-[1680px] flex-1 flex-col gap-2 px-4 pt-2 pb-2 sm:px-7 lg:px-9"
         >
           {joinFeedback && !data?.events.some((event) => event.id === joinFeedback.eventId) && (
-            <Alert variant="error" className="bg-white/90">
+            <Alert variant="error" className="bg-ac-surface-elevated/90">
               {joinFeedback.error}
             </Alert>
           )}
           {!currentResult && (
             <>
-              <p role="status" className="text-sm text-zinc-700">
+              <p role="status" className="text-sm text-ac-muted">
                 Loading events…
               </p>
               <div className={gridClass} aria-hidden="true">
                 {Array.from({ length: pageSize }, (_, index) => (
                   <div
                     key={index}
-                    className="rounded-3xl bg-white/65 p-1.5 motion-safe:animate-pulse"
+                    className="rounded-3xl border border-ac-border bg-ac-surface/75 p-1.5 motion-safe:animate-pulse"
                   >
-                    <div className="aspect-[2.17/1] max-h-64 rounded-[1.2rem] bg-[#ded6ef]" />
+                    <div className="aspect-[2.17/1] max-h-64 rounded-[1.2rem] bg-ac-secondary" />
                     <div className="space-y-3 p-4">
-                      <div className="h-3 w-3/5 rounded-full bg-[#e4ddef]" />
-                      <div className="h-6 w-4/5 rounded-full bg-[#e4ddef]" />
-                      <div className="h-9 w-2/5 rounded-full bg-[#e4ddef]" />
+                      <div className="h-3 w-3/5 rounded-full bg-ac-secondary" />
+                      <div className="h-6 w-4/5 rounded-full bg-ac-secondary" />
+                      <div className="h-9 w-2/5 rounded-full bg-ac-secondary" />
                     </div>
                   </div>
                 ))}
@@ -242,10 +246,10 @@ export default function ExplorePage() {
             </>
           )}
           {currentResult && 'error' in currentResult && (
-            <div className="rounded-3xl border border-white bg-white/75 px-5 py-12 text-center h-full flex flex-col mt-6 justify-center">
+            <div className="rounded-3xl border border-ac-border bg-ac-surface/85 px-5 py-12 text-center h-full flex flex-col mt-6 justify-center">
               <div role="alert">
-                <h2 className="text-xl font-medium">Couldn’t load events</h2>
-                <p className="mt-2 text-sm text-zinc-700">{currentResult.error}</p>
+                <h2 className="text-xl font-medium text-ac-text-strong">Couldn’t load events</h2>
+                <p className="mt-2 text-sm text-ac-muted">{currentResult.error}</p>
               </div>
               <div>
                 <Button
@@ -269,7 +273,7 @@ export default function ExplorePage() {
                   ? 'Try broadening your search or clearing active filters.'
                   : 'Be the first to host an activity for others to join.'
               }
-              className="rounded-3xl border border-white bg-white/75 px-5 py-12 mt-6 h-full"
+              className="rounded-3xl border border-ac-border bg-ac-surface/85 px-5 py-12 mt-6 h-full"
             >
               <div className="mt-2 flex flex-wrap justify-center gap-3">
                 {hasFilters && (
@@ -284,7 +288,7 @@ export default function ExplorePage() {
                 )}
                 <Link
                   to="/events/new"
-                  className="inline-flex items-center gap-2 rounded-full border border-ac-primary bg-white px-5 py-2 text-sm font-medium text-ac-text transition-colors hover:bg-ac-secondary"
+                  className="inline-flex items-center gap-2 rounded-full border border-ac-primary bg-ac-surface-elevated px-5 py-2 text-sm font-medium text-ac-text-strong transition-colors hover:bg-ac-secondary"
                 >
                   <Plus size={16} aria-hidden="true" />
                   Create event
@@ -295,8 +299,8 @@ export default function ExplorePage() {
           {currentResult && 'data' in currentResult && visibleEvents.length > 0 && (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-                <p role="status" className="flex items-center gap-2 text-sm text-zinc-700">
-                  <CalendarDays aria-hidden="true" className="size-4 text-[#6d599e]" />
+                <p role="status" className="flex items-center gap-2 text-sm text-ac-text">
+                  <CalendarDays aria-hidden="true" className="size-4 text-ac-primary-strong" />
                   <span>
                     {currentResult.data.total}{' '}
                     {currentResult.data.total === 1 ? 'event' : 'events'} found
@@ -305,14 +309,14 @@ export default function ExplorePage() {
                 <div className="flex items-center gap-2">
                   <Link
                     to="/map"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#d6cbed] bg-white/85 px-3.5 py-1.5 text-xs font-medium text-[#442477] transition-colors hover:bg-white sm:text-sm"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-ac-border-strong bg-ac-surface-elevated/90 px-3.5 py-1.5 text-xs font-medium text-ac-text-strong transition-colors hover:bg-ac-surface-elevated sm:text-sm"
                   >
                     <MapPin size={15} className="text-[#E11D48]" aria-hidden="true" />
                     Campus map
                   </Link>
                   <Link
                     to="/events/new"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#b8a5e6] bg-gradient-to-r from-[#e3daf8] to-[#d6c7f3] px-3.5 py-1.5 text-xs font-medium text-[#3b216f] shadow-xs transition-all hover:from-[#d7cbf5] hover:to-[#c9b6ee] sm:text-sm"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-ac-primary bg-ac-secondary px-3.5 py-1.5 text-xs font-medium text-ac-text-strong shadow-xs transition-colors hover:border-ac-primary-strong hover:bg-ac-primary-strong hover:text-ac-on-primary sm:text-sm"
                   >
                     <Plus size={15} aria-hidden="true" />
                     Create event

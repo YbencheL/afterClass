@@ -39,8 +39,6 @@ const TRACK_PADDING = 4
 const CONFIRM_THRESHOLD = 0.78
 const CUT_FINISH_MIN_MS = 380
 
-const TICKET_TEETH_BG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8' viewBox='0 0 16 8'%3E%3Cpath d='M0 8V7L4 2L8 7L12 2L16 7V8Z' fill='%23eae4f8'/%3E%3Cpath d='M0 7L4 2L8 7L12 2L16 7' fill='none' stroke='%23b7a5e4' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")`
-
 export default function JoinEventTicketModal({
   event,
   onClose,
@@ -232,7 +230,7 @@ function JoinEventTicketContent({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#21202c]/35 p-3 backdrop-blur-md sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ac-overlay p-3 backdrop-blur-md sm:p-6"
       onClick={() => {
         if (!isSubmitting) onClose()
       }}
@@ -249,7 +247,7 @@ function JoinEventTicketContent({
           onClick={onClose}
           disabled={isSubmitting}
           aria-label="Close join request modal"
-          className="mb-3 ml-auto grid size-9 cursor-pointer place-items-center rounded-full border-2 border-white/90 bg-black/20 text-white transition-colors hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-50 sm:absolute sm:top-0 sm:-left-12 sm:mb-0"
+          className="mb-3 ml-auto grid size-9 cursor-pointer place-items-center rounded-full border-2 border-white/90 bg-black/25 text-white transition-colors hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-50 sm:absolute sm:top-0 sm:-left-12 sm:mb-0"
         >
           <X size={20} strokeWidth={2.5} aria-hidden="true" />
         </button>
@@ -257,11 +255,11 @@ function JoinEventTicketContent({
         {/* Top Event Card */}
         <div
           style={{ transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
-          className={`relative z-10 rounded-3xl bg-white p-3.5 shadow-[0_24px_55px_rgba(33,32,44,0.28)] transition-transform duration-350 motion-reduce:transition-none ${
+          className={`relative z-10 rounded-3xl border border-ac-border bg-ac-surface-elevated p-3.5 shadow-[0_24px_55px_rgba(0,0,0,0.28)] transition-transform duration-350 motion-reduce:transition-none ${
             isDetached ? '-translate-y-1' : 'translate-y-0'
           }`}
         >
-          <div className="relative aspect-[2.15/1] w-full overflow-hidden rounded-2xl bg-[#ece7fa]">
+          <div className="relative aspect-[2.15/1] w-full overflow-hidden rounded-2xl bg-ac-secondary">
             <img
               src={coverSrc}
               alt={event.title}
@@ -269,10 +267,10 @@ function JoinEventTicketContent({
               className="size-full object-cover"
             />
             <div className="absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2 text-xs">
-              <span className="rounded-full bg-white px-3 py-1 font-medium text-[#29282b] capitalize shadow-sm">
+              <span className="rounded-full bg-ac-surface-elevated/95 px-3 py-1 font-medium text-ac-text-strong capitalize shadow-sm backdrop-blur-xs">
                 {event.category}
               </span>
-              <span className="inline-flex items-center gap-2 rounded-full bg-white py-1 pr-3 pl-1.5 font-medium text-[#29282b] tabular-nums shadow-sm">
+              <span className="inline-flex items-center gap-2 rounded-full bg-ac-surface-elevated/95 py-1 pr-3 pl-1.5 font-medium text-ac-text-strong tabular-nums shadow-sm backdrop-blur-xs">
                 {event.preview_members && event.preview_members.length > 0 ? (
                   <span aria-hidden="true" className="flex -space-x-2">
                     {event.preview_members.slice(0, 2).map((member) => {
@@ -288,12 +286,12 @@ function JoinEventTicketContent({
                           key={member.id}
                           src={resolveImageUrl(member.avatar_url)}
                           alt=""
-                          className="size-6 shrink-0 rounded-full border-2 border-white object-cover"
+                          className="size-6 shrink-0 rounded-full border-2 border-ac-surface-elevated object-cover"
                         />
                       ) : (
                         <span
                           key={member.id}
-                          className="grid size-6 shrink-0 place-items-center rounded-full border-2 border-white bg-violet-100 text-[10px] font-semibold text-violet-800 uppercase"
+                          className="grid size-6 shrink-0 place-items-center rounded-full border-2 border-ac-surface-elevated bg-ac-secondary text-[10px] font-semibold text-ac-text-strong uppercase"
                         >
                           {memberInitials}
                         </span>
@@ -322,7 +320,7 @@ function JoinEventTicketContent({
 
             <h2
               id="join-ticket-title"
-              className="mt-1.5 text-xl leading-snug font-medium text-[#222222]"
+              className="mt-1.5 text-xl leading-snug font-medium text-ac-text-strong"
             >
               {event.title}
             </h2>
@@ -338,22 +336,22 @@ function JoinEventTicketContent({
               ) : (
                 <span
                   aria-hidden="true"
-                  className="grid size-9 shrink-0 place-items-center rounded-full bg-violet-100 text-xs font-medium text-violet-800 uppercase"
+                  className="grid size-9 shrink-0 place-items-center rounded-full bg-ac-secondary text-xs font-medium text-ac-text-strong uppercase"
                 >
                   {initials}
                 </span>
               )}
               <div className="min-w-0 leading-tight">
-                <p className="truncate text-sm font-medium text-[#222222]">{organizer}</p>
+                <p className="truncate text-sm font-medium text-ac-text-strong">{organizer}</p>
                 <p className="text-xs text-ac-muted">Organizer</p>
               </div>
             </div>
 
-            <div className="my-3 border-t border-[#ECE8F4]" />
+            <div className="my-3 border-t border-ac-border" />
 
             <div>
-              <h3 className="text-sm font-medium text-[#222222]">Description</h3>
-              <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-[#5c5a66]">
+              <h3 className="text-sm font-medium text-ac-text-strong">Description</h3>
+              <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-ac-muted">
                 {event.description?.trim() || 'No description provided for this event.'}
               </p>
             </div>
@@ -364,20 +362,20 @@ function JoinEventTicketContent({
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-4 bottom-0 h-0.5"
           >
-            <div className="absolute inset-0 border-t-2 border-dashed border-[#b7a5e4]/50" />
+            <div className="absolute inset-0 border-t-2 border-dashed border-ac-primary/50" />
             <div
               style={{
                 left: `${cutPercent}%`,
                 transitionTimingFunction: springTiming,
               }}
-              className={`absolute inset-y-0 right-0 border-t-2 border-dashed border-[#908AE0] ${
+              className={`absolute inset-y-0 right-0 border-t-2 border-dashed border-ac-primary-strong ${
                 isDragging ? '' : 'transition-[left] duration-350 motion-reduce:transition-none'
               }`}
             />
             {isCutting && (
               <span
                 style={{ left: `${cutPercent}%` }}
-                className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#7d76d6] ring-4 ring-[#b7a5e4]/45"
+                className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ac-primary-strong ring-4 ring-ac-primary/45"
               />
             )}
           </div>
@@ -390,10 +388,10 @@ function JoinEventTicketContent({
             transform: `translateY(${stubTranslateY.toFixed(2)}px) rotate(${stubRotate.toFixed(2)}deg)`,
             transitionTimingFunction: springTiming,
           }}
-          className={`relative z-0 mx-4 -mt-2 rounded-b-3xl border-2 border-t-0 border-[#b7a5e4] bg-[#eae4f8] px-4 pt-5 pb-4 will-change-transform ${
+          className={`relative z-0 mx-4 -mt-2 rounded-b-3xl border-2 border-t-0 border-ac-primary bg-ac-secondary px-4 pt-5 pb-4 will-change-transform ${
             isDetached
-              ? 'shadow-[0_24px_48px_rgba(33,32,44,0.28)]'
-              : 'shadow-[0_18px_40px_rgba(33,32,44,0.22)]'
+              ? 'shadow-[0_24px_48px_rgba(0,0,0,0.3)]'
+              : 'shadow-[0_18px_40px_rgba(0,0,0,0.24)]'
           } ${
             isDragging
               ? ''
@@ -404,9 +402,10 @@ function JoinEventTicketContent({
           <div
             aria-hidden="true"
             style={{
-              backgroundImage: TICKET_TEETH_BG,
+              backgroundImage:
+                'linear-gradient(-45deg, var(--color-ac-secondary) 6px, transparent 0), linear-gradient(45deg, var(--color-ac-secondary) 6px, transparent 0)',
               backgroundRepeat: 'repeat-x',
-              backgroundSize: '16px 8px',
+              backgroundSize: '14px 8px',
             }}
             className="pointer-events-none absolute -top-[7px] -right-[2px] -left-[2px] h-2"
           />
@@ -414,14 +413,14 @@ function JoinEventTicketContent({
           {/* Ticket side notches */}
           <span
             aria-hidden="true"
-            className="absolute top-1/2 -left-2.5 size-4 -translate-y-1/2 rounded-full border-r-2 border-[#b7a5e4] bg-[#756e85]/45"
+            className="absolute top-1/2 -left-2.5 size-4 -translate-y-1/2 rounded-full border-r-2 border-ac-primary bg-ac-overlay"
           />
           <span
             aria-hidden="true"
-            className="absolute top-1/2 -right-2.5 size-4 -translate-y-1/2 rounded-full border-l-2 border-[#b7a5e4] bg-[#756e85]/45"
+            className="absolute top-1/2 -right-2.5 size-4 -translate-y-1/2 rounded-full border-l-2 border-ac-primary bg-ac-overlay"
           />
 
-          <p className="text-center text-xs font-medium tracking-wide text-[#3b3746]">
+          <p className="text-center text-xs font-medium tracking-wide text-ac-text-strong">
             Ticket summary
           </p>
 
@@ -433,7 +432,7 @@ function JoinEventTicketContent({
             }`}
           >
             <div className="overflow-hidden">
-              <div className="my-2.5 border-t border-dashed border-[#b7a5e4]" />
+              <div className="my-2.5 border-t border-dashed border-ac-primary" />
 
               <div className="flex items-center gap-3">
                 <img
@@ -442,19 +441,19 @@ function JoinEventTicketContent({
                   className="h-14 w-24 shrink-0 rounded-lg object-cover shadow-xs"
                 />
                 <div className="min-w-0 flex-1 space-y-0.5 text-xs">
-                  <p className="truncate font-medium text-[#222222]">{event.title}</p>
-                  <p className="flex items-center gap-1 truncate text-[#5c5a66]">
+                  <p className="truncate font-medium text-ac-text-strong">{event.title}</p>
+                  <p className="flex items-center gap-1 truncate text-ac-muted">
                     <CalendarDays className="size-3 shrink-0" aria-hidden="true" />
                     <span className="truncate">{formattedSchedule}</span>
                   </p>
-                  <p className="flex items-center gap-1 truncate text-[#5c5a66]">
+                  <p className="flex items-center gap-1 truncate text-ac-muted">
                     <MapPin className="size-3 shrink-0" aria-hidden="true" />
                     <span className="truncate">{event.place}</span>
                   </p>
                 </div>
               </div>
 
-              <div className="my-2.5 border-t border-dashed border-[#b7a5e4]" />
+              <div className="my-2.5 border-t border-dashed border-ac-primary" />
 
               {submitError && (
                 <Alert variant="error" className="mb-2.5 py-2 text-xs">
@@ -465,7 +464,7 @@ function JoinEventTicketContent({
               {/* Slide-to-confirm control */}
               <div
                 ref={trackRef}
-                className="relative h-12 w-full overflow-hidden rounded-2xl border border-[#b7a5e4] bg-white p-1 select-none shadow-inner"
+                className="relative h-12 w-full overflow-hidden rounded-2xl border border-ac-primary bg-ac-surface-elevated p-1 select-none shadow-inner"
               >
                 <div
                   aria-hidden="true"
@@ -476,14 +475,14 @@ function JoinEventTicketContent({
                         : '0px',
                     transitionTimingFunction: springTiming,
                   }}
-                  className={`pointer-events-none absolute inset-y-0 left-0 bg-[#ede7fb] ${
+                  className={`pointer-events-none absolute inset-y-0 left-0 bg-ac-secondary ${
                     isDragging ? '' : 'transition-[width] duration-300 motion-reduce:transition-none'
                   }`}
                 />
 
                 <span
                   style={{ opacity: Math.max(0, 1 - dragRatio * 1.4) }}
-                  className="pointer-events-none absolute inset-0 flex items-center justify-center pl-10 text-xs font-medium text-[#5c5a66] sm:text-sm"
+                  className="pointer-events-none absolute inset-0 flex items-center justify-center pl-10 text-xs font-medium text-ac-muted sm:text-sm"
                 >
                   {isSubmitting ? 'Sending request…' : 'Slide to send your request'}
                 </span>
@@ -510,7 +509,7 @@ function JoinEventTicketContent({
                     transform: `translateX(${dragRatio * maxTravel}px)`,
                     transitionTimingFunction: springTiming,
                   }}
-                  className={`relative z-10 flex h-full cursor-grab items-center justify-center rounded-xl bg-[#908AE0] text-white shadow-sm hover:bg-[#7d76d6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 active:cursor-grabbing touch-none ${
+                  className={`relative z-10 flex h-full cursor-grab items-center justify-center rounded-xl bg-ac-primary-strong text-ac-on-primary shadow-sm hover:bg-ac-primary-strong-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ac-primary-strong active:cursor-grabbing touch-none ${
                     isDragging
                       ? ''
                       : 'transition-transform duration-300 motion-reduce:transition-none'
@@ -543,12 +542,12 @@ function JoinEventTicketContent({
             }`}
           >
             <div className="overflow-hidden">
-              <div className="my-2.5 border-t border-dashed border-[#b7a5e4]" />
+              <div className="my-2.5 border-t border-dashed border-ac-primary" />
               <div
                 role={sent ? 'status' : undefined}
-                className="flex items-center justify-center gap-2 rounded-2xl border border-[#8fcba0] bg-[#dff4e4] px-4 py-3 text-sm font-medium text-[#1f3b26]"
+                className="flex items-center justify-center gap-2 rounded-2xl border border-emerald-300/80 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-200"
               >
-                <CheckSquare size={18} className="shrink-0 text-[#2b6f40]" aria-hidden="true" />
+                <CheckSquare size={18} className="shrink-0 text-ac-success" aria-hidden="true" />
                 <span>Request sent successfully</span>
               </div>
 
@@ -556,7 +555,7 @@ function JoinEventTicketContent({
                 <button
                   type="button"
                   onClick={() => downloadEventIcs(event)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#b7a5e4] bg-white px-3.5 py-1.5 text-xs font-medium text-[#442477] transition-colors hover:bg-[#f6f3fd]"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-ac-primary bg-ac-surface-elevated px-3.5 py-1.5 text-xs font-medium text-ac-text-strong transition-colors hover:bg-ac-hover"
                 >
                   <CalendarPlus size={14} aria-hidden="true" />
                   Download .ics
@@ -565,7 +564,7 @@ function JoinEventTicketContent({
                   href={buildGoogleCalendarUrl(event)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#b7a5e4] bg-white px-3.5 py-1.5 text-xs font-medium text-[#442477] transition-colors hover:bg-[#f6f3fd]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-ac-primary bg-ac-surface-elevated px-3.5 py-1.5 text-xs font-medium text-ac-text-strong transition-colors hover:bg-ac-hover"
                 >
                   <ExternalLink size={13} aria-hidden="true" />
                   Google Calendar

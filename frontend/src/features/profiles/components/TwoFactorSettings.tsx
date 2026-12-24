@@ -27,7 +27,7 @@ type TwoFactorSettingsProps = {
 }
 
 const actionClass =
-  'inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-[#e0daf2] px-6 text-[#242424] hover:bg-[#d5cbed] focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-violet-700 disabled:opacity-60'
+  'inline-flex min-h-12 cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-ac-secondary px-6 text-ac-text-strong transition-colors hover:bg-ac-secondary-hover focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-ac-primary-strong disabled:cursor-not-allowed disabled:opacity-60'
 
 function CodeField({
   value = '',
@@ -42,13 +42,13 @@ function CodeField({
 }) {
   return (
     <label className="block">
-      <span className="mb-4 block">{label}</span>
-      <span className="relative block rounded-xl focus-within:outline focus-within:outline-offset-2 focus-within:outline-violet-700">
+      <span className="mb-4 block text-ac-text">{label}</span>
+      <span className="relative block rounded-xl focus-within:outline focus-within:outline-offset-2 focus-within:outline-ac-primary-strong">
         <span aria-hidden="true" className="grid grid-cols-6 gap-1.5 sm:gap-2">
           {Array.from({ length: 6 }, (_, index) => (
             <span
               key={index}
-              className="grid h-[49px] min-w-0 place-items-center rounded-[10px] border border-[#d5d5d5] bg-white tabular-nums"
+              className="grid h-[49px] min-w-0 place-items-center rounded-[10px] border border-ac-border-strong bg-ac-input text-ac-text-strong tabular-nums"
             >
               {value[index]}
             </span>
@@ -137,20 +137,23 @@ export default function TwoFactorSettings({ pending, setPending }: TwoFactorSett
   return (
     <section
       aria-labelledby="profile-2fa-title"
-      className="min-w-0 border-t border-[#d0d0d0] pt-6 text-base lg:border-t-0 lg:border-l lg:pt-2 lg:pl-6 xl:pl-[30px] xl:text-xl"
+      className="min-w-0 border-t border-ac-border pt-6 text-base lg:border-t-0 lg:border-l lg:pt-2 lg:pl-6 xl:pl-[30px] xl:text-xl"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h3 id="profile-2fa-title" className="text-xl underline underline-offset-2 xl:text-2xl">
+        <h3
+          id="profile-2fa-title"
+          className="text-xl text-ac-text-strong underline underline-offset-2 xl:text-2xl"
+        >
           2FA setup
         </h3>
         <span
           role="status"
-          className="rounded-full border border-current px-3.5 py-0.5 text-sm leading-tight text-[#595959]"
+          className="rounded-full border border-current px-3.5 py-0.5 text-sm leading-tight text-ac-muted"
         >
           {enabled ? 'Enabled' : 'Disabled'}
         </span>
       </div>
-      <p className="mt-2 text-[#606060]">Add one more layer of security</p>
+      <p className="mt-2 text-ac-muted">Add one more layer of security</p>
 
       {!enabled && !qrCode && (
         <button
@@ -165,15 +168,15 @@ export default function TwoFactorSettings({ pending, setPending }: TwoFactorSett
       )}
 
       {error && (
-        <p role="alert" className="mt-4 text-sm text-red-700">
+        <p role="alert" className="mt-4 text-sm text-ac-danger">
           {error}
         </p>
       )}
 
-      <div className="mt-4 rounded-xl bg-[#edeaf9] p-4 xl:p-5">
+      <div className="mt-4 rounded-xl border border-ac-border bg-ac-surface p-4 xl:p-5">
         {enabled || qrCode ? (
           <>
-            <p>
+            <p className="text-ac-text">
               {enabled
                 ? 'Enter the 6-digit code from your authenticator app to disable two-factor authentication.'
                 : 'Scan this QR code with your authenticator app.'}
@@ -210,7 +213,7 @@ export default function TwoFactorSettings({ pending, setPending }: TwoFactorSett
                     : 'Confirm 2FA'}
               </button>
               {!enabled && (
-                <p className="text-sm text-[#606060]">
+                <p className="text-sm text-ac-muted">
                   2FA will be enabled after you confirm the code.
                 </p>
               )}
@@ -218,7 +221,7 @@ export default function TwoFactorSettings({ pending, setPending }: TwoFactorSett
           </>
         ) : (
           <>
-            <p>Click enable and scan the QR code</p>
+            <p className="text-ac-text">Click enable and scan the QR code</p>
             <SetupPlaceholder />
             <CodeField disabled label="Paste the code here" />
           </>

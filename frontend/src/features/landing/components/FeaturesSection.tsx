@@ -41,10 +41,10 @@ function FeatureCard({
       <div className={`relative min-w-0 ${reverse ? 'md:order-2' : ''}`}>{children}</div>
       <div className={reverse ? 'md:order-1' : ''}>
         <span className="landing-badge">{badge}</span>
-        <h3 className="mt-2 text-[clamp(1.75rem,3.4vw,2.5rem)] leading-tight tracking-[-0.045em] text-black">
+        <h3 className="mt-2 text-[clamp(1.75rem,3.4vw,2.5rem)] leading-tight tracking-[-0.045em] text-ac-text-strong">
           {title}
         </h3>
-        <p className="mt-3 max-w-[420px] text-base leading-relaxed text-[#5d5b62] md:text-lg">
+        <p className="mt-3 max-w-[420px] text-base leading-relaxed text-ac-muted md:text-lg">
           {description}
         </p>
       </div>
@@ -68,12 +68,14 @@ function MembersPreview() {
 
   return (
     <div
-      className="mx-auto w-full max-w-[385px] rounded-2xl bg-white px-7 py-6 shadow-[0_5px_10px_#7772a308]"
+      className="mx-auto w-full max-w-[385px] rounded-2xl border border-ac-border bg-ac-surface-elevated px-7 py-6 shadow-sm"
       aria-label="Example members list"
     >
-      <div className="flex items-center gap-2 border-b border-[#e5e3e9] pb-4 text-base text-black">
+      <div className="flex items-center gap-2 border-b border-ac-border pb-4 text-base text-ac-text-strong">
         Members list
-        <span className="rounded-full bg-[#e8e0f7] px-1.5 text-[10px] text-[#827298]">7</span>
+        <span className="rounded-full bg-ac-secondary px-1.5 text-[10px] text-ac-primary-strong">
+          7
+        </span>
       </div>
 
       {members.map((member) => (
@@ -82,9 +84,9 @@ function MembersPreview() {
             <img src={member.image} alt="" className="h-full w-full rounded-full object-cover" />
           </span>
 
-          <span className="text-base text-[#666]">{member.name}</span>
+          <span className="text-base text-ac-text">{member.name}</span>
 
-          <span className="ml-auto rounded-full border border-[#d9caff] bg-[#e7dff6] px-3 py-1 text-[11px]">
+          <span className="ml-auto rounded-full border border-ac-border-strong bg-ac-secondary px-3 py-1 text-[11px] text-ac-text-strong">
             View profile
           </span>
         </div>
@@ -163,7 +165,7 @@ function CampusMapPreview() {
 
   return (
     <div
-      className="mx-auto w-full max-w-[430px] overflow-hidden rounded-2xl border-2 border-white bg-[#eef2ee] shadow-[0_14px_34px_rgba(68,36,119,0.12)]"
+      className="mx-auto w-full max-w-[430px] overflow-hidden rounded-2xl border-2 border-ac-border bg-ac-surface-elevated shadow-lg"
       aria-label="Campus map preview"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden">
@@ -220,16 +222,16 @@ function CampusMapPreview() {
         </svg>
 
         {/* Top pills */}
-        <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-medium text-[#2f2b3a] shadow-sm backdrop-blur-sm">
-          <MapPin size={12} className="text-[#6e64cc]" aria-hidden="true" />
+        <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-ac-surface-elevated/95 px-3 py-1 text-[11px] font-medium text-ac-text-strong shadow-sm backdrop-blur-sm">
+          <MapPin size={12} className="text-ac-primary-strong" aria-hidden="true" />
           UM6P Benguerir
         </span>
 
         <div
           aria-hidden="true"
-          className="absolute top-3 right-3 flex flex-col overflow-hidden rounded-xl border border-[#e3deee] bg-white/95 text-[#5b5668] shadow-sm"
+          className="absolute top-3 right-3 flex flex-col overflow-hidden rounded-xl border border-ac-border bg-ac-surface-elevated/95 text-ac-muted shadow-sm"
         >
-          <span className="grid size-7 place-items-center border-b border-[#ece8f4]">
+          <span className="grid size-7 place-items-center border-b border-ac-border">
             <Plus size={13} />
           </span>
           <span className="grid size-7 place-items-center">
@@ -248,7 +250,7 @@ function CampusMapPreview() {
               aria-label={`Preview events at ${spot.label}`}
               aria-pressed={active}
               style={{ left: spot.x, top: spot.y }}
-              className="group absolute -translate-x-1/2 -translate-y-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+              className="group absolute -translate-x-1/2 -translate-y-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ac-primary-strong"
             >
               <MapPinMarker active={active} />
             </button>
@@ -256,17 +258,17 @@ function CampusMapPreview() {
         })}
 
         {/* Floating selected area card */}
-        <div className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-xl border border-[#ece8f4] bg-white/95 px-3.5 py-2.5 shadow-md backdrop-blur-sm">
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#ece7fa] text-[#6d59b8]">
+        <div className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-xl border border-ac-border bg-ac-surface-elevated/95 px-3.5 py-2.5 shadow-md backdrop-blur-sm">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-ac-secondary text-ac-primary-strong">
             <MapPin size={15} aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1 leading-tight">
-            <p className="truncate text-xs font-semibold text-[#222222]">{activeSpot.title}</p>
-            <p className="truncate text-[11px] text-[#686475]">
+            <p className="truncate text-xs font-semibold text-ac-text-strong">{activeSpot.title}</p>
+            <p className="truncate text-[11px] text-ac-muted">
               {activeSpot.label} · {activeSpot.meta}
             </p>
           </div>
-          <span className="shrink-0 rounded-full bg-[#e9e3fb] px-2.5 py-1 text-[10px] font-medium text-[#523d94]">
+          <span className="shrink-0 rounded-full bg-ac-secondary px-2.5 py-1 text-[10px] font-medium text-ac-text-strong">
             Active
           </span>
         </div>
@@ -348,11 +350,11 @@ function MemoriesSlideshowPreview() {
       onMouseLeave={() => setIsPaused(false)}
       onFocus={() => setIsPaused(true)}
       onBlur={() => setIsPaused(false)}
-      className="mx-auto w-full max-w-[430px] overflow-hidden rounded-2xl border-2 border-white bg-white shadow-[0_14px_34px_rgba(68,36,119,0.12)]"
+      className="mx-auto w-full max-w-[430px] overflow-hidden rounded-2xl border-2 border-ac-border bg-ac-surface-elevated shadow-lg"
       aria-label="Event memories slideshow preview"
     >
       {/* Auto-sliding photo track */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#ece7fa]">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-ac-secondary">
         <div
           style={{ transform: `translateX(-${activeIndex * 100}%)` }}
           className="flex h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
@@ -368,8 +370,8 @@ function MemoriesSlideshowPreview() {
           ))}
         </div>
 
-        <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-medium text-[#2f2b3a] shadow-sm backdrop-blur-sm">
-          <Camera size={12} className="text-[#6e64cc]" aria-hidden="true" />
+        <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-ac-surface-elevated/95 px-3 py-1 text-[11px] font-medium text-ac-text-strong shadow-sm backdrop-blur-sm">
+          <Camera size={12} className="text-ac-primary-strong" aria-hidden="true" />
           Memory
         </span>
 
@@ -378,7 +380,7 @@ function MemoriesSlideshowPreview() {
           type="button"
           onClick={showPrevious}
           aria-label="Previous memory"
-          className="absolute top-1/2 left-2.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-[#3b3746] shadow-sm backdrop-blur-sm transition-colors hover:bg-white"
+          className="absolute top-1/2 left-2.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-ac-surface-elevated/90 text-ac-text-strong shadow-sm backdrop-blur-sm transition-colors hover:bg-ac-surface-elevated"
         >
           <ChevronLeft size={16} aria-hidden="true" />
         </button>
@@ -387,7 +389,7 @@ function MemoriesSlideshowPreview() {
           type="button"
           onClick={showNext}
           aria-label="Next memory"
-          className="absolute top-1/2 right-2.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-[#3b3746] shadow-sm backdrop-blur-sm transition-colors hover:bg-white"
+          className="absolute top-1/2 right-2.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-ac-surface-elevated/90 text-ac-text-strong shadow-sm backdrop-blur-sm transition-colors hover:bg-ac-surface-elevated"
         >
           <ChevronRight size={16} aria-hidden="true" />
         </button>
@@ -414,12 +416,12 @@ function MemoriesSlideshowPreview() {
         <img
           src={activeSlide.avatar}
           alt={activeSlide.author}
-          className="size-10 shrink-0 rounded-full border-2 border-[#ede7fb] object-cover"
+          className="size-10 shrink-0 rounded-full border-2 border-ac-border object-cover"
         />
 
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-sm font-semibold text-[#222222]">{activeSlide.title}</p>
-          <p className="mt-0.5 truncate text-xs text-[#686475]">
+          <p className="truncate text-sm font-semibold text-ac-text-strong">{activeSlide.title}</p>
+          <p className="mt-0.5 truncate text-xs text-ac-muted">
             {activeSlide.place} · by {activeSlide.author}
           </p>
         </div>
@@ -432,8 +434,8 @@ function MemoriesSlideshowPreview() {
             aria-pressed={isHearted}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium tabular-nums transition-all active:scale-95 ${
               isHearted
-                ? 'border-[#f4b6c2] bg-[#fdecef] text-[#c23b57]'
-                : 'border-[#e6e1f2] bg-[#f7f5fc] text-[#4b4658] hover:bg-[#eee9fa]'
+                ? 'border-[#f4b6c2] bg-[#fdecef] text-[#c23b57] dark:border-rose-800/70 dark:bg-rose-950/55 dark:text-rose-300'
+                : 'border-ac-border bg-ac-surface text-ac-text hover:bg-ac-hover'
             }`}
           >
             <Heart
@@ -448,9 +450,9 @@ function MemoriesSlideshowPreview() {
 
           <span
             aria-label={`${activeSlide.comments} comments`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#e6e1f2] bg-[#f7f5fc] px-3 py-1.5 text-xs font-medium text-[#4b4658] tabular-nums"
+            className="inline-flex items-center gap-1.5 rounded-full border border-ac-border bg-ac-surface px-3 py-1.5 text-xs font-medium text-ac-text tabular-nums"
           >
-            <MessageCircle size={14} className="text-[#6e64cc]" aria-hidden="true" />
+            <MessageCircle size={14} className="text-ac-primary-strong" aria-hidden="true" />
             {activeSlide.comments}
           </span>
         </div>
@@ -477,18 +479,21 @@ export default function FeaturesSection() {
         tinted
       >
         <div className="create-preview relative mx-auto h-[240px] w-full max-w-[410px]">
-          <div className="title-preview absolute left-0 top-0 h-[104px] w-[82%] rounded-xl bg-[#bcb1e9] p-4 text-[42px] leading-none text-black">
+          <div className="title-preview absolute left-0 top-0 h-[104px] w-[82%] rounded-xl bg-ac-primary p-4 text-[42px] leading-none text-ac-text-strong">
             <span className="title-selection">Title</span>
           </div>
           <img
             src={createEventImage}
             alt="Students spending time together on campus"
-            className="absolute bottom-3 right-0 h-[170px] w-[80%] rounded-xl border-[3px] border-white object-cover"
+            className="absolute bottom-3 right-0 h-[170px] w-[80%] rounded-xl border-[3px] border-ac-surface-elevated object-cover"
           />
-          <span className="absolute bottom-9 left-[7%] grid size-20 place-items-center rounded-full border border-[#323036] bg-[#c6bbef] text-[#45434c] md:size-24">
+          <span className="absolute bottom-9 left-[7%] grid size-20 place-items-center rounded-full border border-ac-text-strong/50 bg-ac-primary text-ac-text-strong md:size-24">
             <Plus size={52} strokeWidth={2} aria-hidden="true" />
           </span>
-          <span className="absolute bottom-0 right-2 h-[3px] w-[74%] bg-white" aria-hidden="true" />
+          <span
+            className="absolute bottom-0 right-2 h-[3px] w-[74%] bg-ac-surface-elevated"
+            aria-hidden="true"
+          />
         </div>
       </FeatureCard>
       <FeatureCard
@@ -510,12 +515,12 @@ export default function FeaturesSection() {
                   key={index}
                   src={image}
                   alt={`Participant ${index + 1}`}
-                  className="h-10 w-10 rounded-full border-2 border-white object-cover"
+                  className="h-10 w-10 rounded-full border-2 border-ac-surface-elevated object-cover"
                 />
               ))}
             </div>
-            <span className="-ml-1 inline-flex items-center gap-1.5 rounded-full border border-dashed border-[#908AE0] bg-[#ece7fb] px-4 py-2.5 text-xs font-medium text-[#3b3746]">
-              <Scissors size={13} className="text-[#6e64cc]" aria-hidden="true" />
+            <span className="-ml-1 inline-flex items-center gap-1.5 rounded-full border border-dashed border-ac-primary-strong bg-ac-secondary px-4 py-2.5 text-xs font-medium text-ac-text-strong">
+              <Scissors size={13} className="text-ac-primary-strong" aria-hidden="true" />
               Slide to join
             </span>
           </div>

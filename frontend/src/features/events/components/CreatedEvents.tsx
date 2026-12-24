@@ -58,10 +58,13 @@ function getEventStatus(event: CreatedEvent, now: number): EventLifecycleStatus 
 }
 
 const statusStyles: Record<EventLifecycleStatus, string> = {
-  upcoming: 'bg-[#DBE2FC] border-[#B7C5FA] text-[#43558C]',
-  ongoing: 'bg-[#E5F5E6] border-[#B3DEB7] text-[#397548]',
-  completed: 'bg-[#EEEEEE] border-[#D4D4D4] text-[#686868]',
-  cancelled: 'bg-[#FBE5E7] border-[#F5B9C0] text-[#A94C55]',
+  upcoming:
+    'bg-indigo-50 border-indigo-200 text-indigo-800 dark:bg-indigo-950/50 dark:border-indigo-900/60 dark:text-indigo-200',
+  ongoing:
+    'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/50 dark:border-emerald-900/60 dark:text-emerald-200',
+  completed: 'bg-ac-surface border-ac-border-strong text-ac-muted',
+  cancelled:
+    'bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-950/50 dark:border-rose-900/60 dark:text-rose-200',
 }
 
 export default function CreatedEvents({
@@ -94,19 +97,19 @@ export default function CreatedEvents({
   }, [])
   const emptyState = (
     <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
-      <div className="flex size-16 items-center justify-center rounded-full bg-[#E5DEF5]">
+      <div className="flex size-16 items-center justify-center rounded-full bg-ac-secondary">
         {events.length === 0 ? (
-          <CalendarDays size={30} className="text-[#81719F]" />
+          <CalendarDays size={30} className="text-ac-primary-strong" />
         ) : (
-          <SearchX size={30} className="text-[#81719F]" />
+          <SearchX size={30} className="text-ac-primary-strong" />
         )}
       </div>
 
-      <h3 className="text-lg font-medium text-[#333333]">
+      <h3 className="text-lg font-medium text-ac-text-strong">
         {events.length === 0 ? 'No created events yet' : 'No matching events'}
       </h3>
 
-      <p className="text-sm text-[#777777]">
+      <p className="text-sm text-ac-muted">
         {events.length === 0
           ? 'Create your first event and bring people together.'
           : 'Try adjusting your filters to find more events.'}
@@ -115,7 +118,7 @@ export default function CreatedEvents({
       {events.length === 0 ? (
         <Link
           to="/events/new"
-          className="mt-2 inline-flex items-center gap-2 rounded-full bg-ac-secondary px-5 py-2 text-sm font-medium text-ac-text transition-colors hover:bg-ac-primary"
+          className="mt-2 inline-flex items-center gap-2 rounded-full bg-ac-secondary px-5 py-2 text-sm font-medium text-ac-text-strong transition-colors hover:bg-ac-primary-strong hover:text-ac-on-primary"
         >
           Create event
         </Link>
@@ -142,7 +145,7 @@ export default function CreatedEvents({
               return (
                 <article
                   key={event.id}
-                  className="flex flex-col gap-3 rounded-2xl border border-[#E5E5E5] bg-[#F5F3FC] p-3 text-sm text-[#222222]"
+                  className="flex flex-col gap-3 rounded-2xl border border-ac-border bg-ac-surface-elevated p-3 text-sm text-ac-text"
                 >
                   <div className="flex items-start gap-3">
                     <Link to={`/events/${event.id}`} className="shrink-0">
@@ -160,7 +163,7 @@ export default function CreatedEvents({
                       <div className="flex items-start justify-between gap-2">
                         <Link
                           to={`/events/${event.id}`}
-                          className="line-clamp-2 text-base font-medium text-[#222222] hover:text-[#584189] hover:underline"
+                          className="line-clamp-2 text-base font-medium text-ac-text-strong hover:text-ac-primary-strong hover:underline"
                         >
                           {event.title}
                         </Link>
@@ -170,20 +173,20 @@ export default function CreatedEvents({
                           {status}
                         </span>
                       </div>
-                      <p className="mt-1 truncate text-xs text-[#666666]">{event.place}</p>
-                      <p className="mt-0.5 text-xs text-[#666666]">
+                      <p className="mt-1 truncate text-xs text-ac-muted">{event.place}</p>
+                      <p className="mt-0.5 text-xs text-ac-muted">
                         {date} · {startTime} - {endTime}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between border-t border-[#E5DFF3] pt-2.5 text-xs text-[#555555]">
+                  <div className="flex items-center justify-between border-t border-ac-border pt-2.5 text-xs text-ac-muted">
                     <div className="flex items-center gap-3">
                       <span>
                         Members: {event.accepted_count}/{event.needed_people}
                       </span>
                       <span>
                         Requests:{' '}
-                        <strong className={event.pending_count > 0 ? 'text-[#45365B]' : ''}>
+                        <strong className={event.pending_count > 0 ? 'text-ac-primary-strong' : ''}>
                           {event.pending_count}
                         </strong>
                       </span>
@@ -192,14 +195,14 @@ export default function CreatedEvents({
                       {status === 'upcoming' && event.status === 'open' && (
                         <Link
                           to={`/events/${event.id}/edit`}
-                          className="inline-flex items-center gap-1 font-medium text-[#584189] hover:underline"
+                          className="inline-flex items-center gap-1 font-medium text-ac-primary-strong hover:underline"
                         >
                           Edit <Pencil size={13} aria-hidden="true" />
                         </Link>
                       )}
                       <Link
                         to={`/events/${event.id}`}
-                        className="inline-flex items-center gap-1 font-medium text-[#584189] hover:underline"
+                        className="inline-flex items-center gap-1 font-medium text-ac-primary-strong hover:underline"
                       >
                         Details <ExternalLink size={14} aria-hidden="true" />
                       </Link>
@@ -213,7 +216,7 @@ export default function CreatedEvents({
       {/* Desktop table */}
       <div className="hidden w-full overflow-x-auto md:block">
         <div className="min-w-[900px]">
-          <div className="grid grid-cols-[1fr_1.3fr_1.3fr_1.6fr_0.7fr_0.7fr_1fr_0.5fr] items-center gap-4 px-4 pb-6 pt-4 text-center text-sm text-[#777777]">
+          <div className="grid grid-cols-[1fr_1.3fr_1.3fr_1.6fr_0.7fr_0.7fr_1fr_0.5fr] items-center gap-4 px-4 pb-6 pt-4 text-center text-sm text-ac-muted">
             <span>Event image</span>
             <span>Event title</span>
             <span>Event location</span>
@@ -231,7 +234,7 @@ export default function CreatedEvents({
               return (
                 <div
                   key={event.id}
-                  className="grid grid-cols-[1fr_1.3fr_1.3fr_1.6fr_0.7fr_0.7fr_1fr_0.5fr] items-center gap-4 rounded-xl border border-[#E5E5E5] bg-[#F5F3FC] px-3 py-3 text-center text-sm text-[#222222] transition-colors hover:bg-[#EEEAF9]"
+                  className="grid grid-cols-[1fr_1.3fr_1.3fr_1.6fr_0.7fr_0.7fr_1fr_0.5fr] items-center gap-4 rounded-xl border border-ac-border bg-ac-surface-elevated px-3 py-3 text-center text-sm text-ac-text transition-colors hover:bg-ac-hover"
                 >
                   <Link to={`/events/${event.id}`} className="block">
                     <img
@@ -246,7 +249,7 @@ export default function CreatedEvents({
                   </Link>
                   <Link
                     to={`/events/${event.id}`}
-                    className="font-medium transition-colors hover:text-[#584189] hover:underline"
+                    className="font-medium text-ac-text-strong transition-colors hover:text-ac-primary-strong hover:underline"
                   >
                     {event.title}
                   </Link>
@@ -270,8 +273,8 @@ export default function CreatedEvents({
                     className={`mx-auto flex size-9 items-center justify-center
                     rounded-full border text-sm font-medium ${
                       event.pending_count > 0
-                        ? 'bg-[#E2DCF5] border-[#B4A4E5] text-[#45365B]'
-                        : 'bg-[#EEEEEE] border-[#D4D4D4] text-[#969696]'
+                        ? 'bg-ac-secondary border-ac-primary text-ac-text-strong'
+                        : 'bg-ac-surface border-ac-border text-ac-muted'
                     }`}
                   >
                     {event.pending_count}
@@ -290,7 +293,7 @@ export default function CreatedEvents({
                         to={`/events/${event.id}/edit`}
                         aria-label={`Edit ${event.title}`}
                         title="Edit event"
-                        className="cursor-pointer rounded-full p-1.5 text-[#584189] transition-colors hover:bg-[#DED7EF]"
+                        className="cursor-pointer rounded-full p-1.5 text-ac-primary-strong transition-colors hover:bg-ac-secondary"
                       >
                         <Pencil size={17} />
                       </Link>
@@ -299,7 +302,7 @@ export default function CreatedEvents({
                       to={`/events/${event.id}`}
                       aria-label={`View ${event.title} details`}
                       title="View event details"
-                      className="cursor-pointer rounded-full p-1.5 transition-colors hover:bg-[#DED7EF]"
+                      className="cursor-pointer rounded-full p-1.5 text-ac-text transition-colors hover:bg-ac-secondary"
                     >
                       <ExternalLink size={19} />
                     </Link>

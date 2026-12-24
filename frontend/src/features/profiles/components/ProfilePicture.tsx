@@ -24,9 +24,9 @@ export default function ProfilePicture({
   return (
     <section
       aria-labelledby="profile-picture-title"
-      className="flex flex-wrap items-center gap-x-6 gap-y-4 border-b border-[#d0d0d0] pb-5"
+      className="flex flex-wrap items-center gap-x-6 gap-y-4 border-b border-ac-border pb-5"
     >
-      <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-[#ece9f8] bg-[#e0daf2] text-4xl text-[#59555f] sm:size-36 xl:size-[158px] relative">
+      <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-full border-4 border-ac-border bg-ac-secondary text-4xl text-ac-text-strong sm:size-36 xl:size-[158px] relative">
         {showAvatar ? (
           <img
             src={resolvedAvatarUrl}
@@ -40,9 +40,9 @@ export default function ProfilePicture({
         {isUploading && (
           <div
             role="status"
-            className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-full bg-white/80"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-full bg-ac-surface-elevated/85"
           >
-            <LoadingSpinner size={28} className="text-ac-primary" />
+            <LoadingSpinner size={28} className="text-ac-primary-strong" />
 
             <p className="text-xs font-medium text-ac-text">Uploading...</p>
           </div>
@@ -51,7 +51,7 @@ export default function ProfilePicture({
 
       <div className="min-w-0">
         <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h3 id="profile-picture-title" className="text-lg xl:text-xl">
+          <h3 id="profile-picture-title" className="text-lg text-ac-text-strong xl:text-xl">
             Personal picture
           </h3>
         </div>
@@ -78,7 +78,7 @@ export default function ProfilePicture({
             type="button"
             disabled={!!pending}
             onClick={() => imageInputRef.current?.click()}
-            className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 inline-flex min-h-12 items-center gap-3 rounded-xl bg-[#e0daf2] px-4 text-[#606060] xl:px-6 xl:text-xl"
+            className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 inline-flex min-h-12 items-center gap-3 rounded-xl bg-ac-secondary px-4 text-ac-text-strong transition-colors hover:bg-ac-secondary-hover xl:px-6 xl:text-xl"
           >
             <Upload size={22} aria-hidden="true" />
             {pending === 'avatar-upload' ? 'Uploading...' : 'Replace image'}
@@ -87,12 +87,12 @@ export default function ProfilePicture({
             type="button"
             disabled={!!pending || !user.avatar_url}
             onClick={() => void onAvatarChange(null)}
-            className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 min-h-12 rounded-xl bg-[#e7e7e7] px-4 text-[#606060] xl:px-6 xl:text-xl"
+            className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 min-h-12 rounded-xl border border-ac-border bg-ac-hover px-4 text-ac-text transition-colors hover:bg-ac-secondary xl:px-6 xl:text-xl"
           >
             {pending === 'avatar-delete' ? 'Removing...' : 'Remove'}
           </button>
         </div>
-        <p className="mt-2 text-sm text-[#606060] xl:text-base">
+        <p className="mt-2 text-sm text-ac-muted xl:text-base">
           JPG, PNG, WEBP or GIF, up to 5 MB
         </p>
       </div>

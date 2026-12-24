@@ -111,8 +111,8 @@ export default function FindFriends({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="my-5 flex shrink-0 items-center gap-3 rounded-full border border-[#E0D9EE] bg-white px-5 py-3 shadow-xs transition-colors focus-within:border-[#9281C4]">
-        <Search size={20} className="shrink-0 text-[#9281C4]" aria-hidden="true" />
+      <div className="my-5 flex shrink-0 items-center gap-3 rounded-full border border-ac-border bg-ac-input px-5 py-3 shadow-xs transition-colors focus-within:border-ac-primary-strong">
+        <Search size={20} className="shrink-0 text-ac-primary-strong" aria-hidden="true" />
 
         <input
           type="text"
@@ -130,11 +130,11 @@ export default function FindFriends({
             }
           }}
           placeholder="Search by name or username..."
-          className="w-full min-w-0 bg-transparent text-sm outline-none sm:text-base"
+          className="w-full min-w-0 bg-transparent text-sm text-ac-text placeholder:text-ac-muted outline-none sm:text-base"
         />
 
         {isSearching ? (
-          <LoadingSpinner size={18} className="shrink-0 text-[#9281C4]" />
+          <LoadingSpinner size={18} className="shrink-0 text-ac-primary-strong" />
         ) : (
           query.length > 0 && (
             <button
@@ -146,7 +146,7 @@ export default function FindFriends({
                 setError('')
               }}
               aria-label="Clear search"
-              className="cursor-pointer rounded-full p-1 text-[#777777] transition-colors hover:bg-[#eeeaf9] hover:text-[#333333]"
+              className="cursor-pointer rounded-full p-1 text-ac-muted transition-colors hover:bg-ac-hover hover:text-ac-text-strong"
             >
               <X size={16} aria-hidden="true" />
             </button>
@@ -161,7 +161,7 @@ export default function FindFriends({
       )}
 
       {!trimmedQuery ? (
-        <p className="py-12 text-center text-sm text-[#777777]">
+        <p className="py-12 text-center text-sm text-ac-muted">
           Start typing a name or username to find people and send friend requests.
         </p>
       ) : error ? (
@@ -170,10 +170,10 @@ export default function FindFriends({
         </p>
       ) : isSearching && visibleResults.length === 0 ? (
         <div className="flex justify-center py-14">
-          <LoadingSpinner size={30} className="text-[#9281C4]" />
+          <LoadingSpinner size={30} className="text-ac-primary-strong" />
         </div>
       ) : showEmptyResults ? (
-        <p className="py-12 text-center text-sm text-[#777777]">
+        <p className="py-12 text-center text-sm text-ac-muted">
           No users found matching &ldquo;{trimmedQuery}&rdquo;.
         </p>
       ) : (
@@ -186,7 +186,7 @@ export default function FindFriends({
             return (
               <div
                 key={person.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#ece7f7] bg-white px-3.5 py-3 shadow-xs transition-all hover:border-[#d8cef0] hover:bg-[#FAF9FD]"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ac-border bg-ac-surface-elevated px-3.5 py-3 shadow-xs transition-all hover:border-ac-border-strong hover:bg-ac-hover"
               >
                 <button
                   type="button"
@@ -204,14 +204,14 @@ export default function FindFriends({
                     })
                   }
                   aria-label={`View ${isSelf ? 'your' : `${person.display_name}'s`} profile`}
-                  className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+                  className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ac-primary-strong"
                 >
-                  <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-[#cfc2f0]">
+                  <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-ac-primary">
                     <Avatar src={person.avatar_url} name={person.display_name} size="responsive" />
 
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-[#35265b]/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                      className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-ac-overlay text-white opacity-0 transition-opacity group-hover:opacity-100"
                     >
                       <Eye size={18} />
                     </span>
@@ -219,19 +219,19 @@ export default function FindFriends({
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <p className="truncate text-sm font-medium text-[#222222] transition-colors group-hover:text-[#584189] sm:text-base">
+                      <p className="truncate text-sm font-medium text-ac-text-strong transition-colors group-hover:text-ac-primary-strong sm:text-base">
                         {person.display_name}
                       </p>
-                      <span className="hidden shrink-0 rounded-full bg-[#f0ebfb] px-2 py-0.5 text-[11px] font-medium text-[#6e67c5] opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
+                      <span className="hidden shrink-0 rounded-full bg-ac-secondary px-2 py-0.5 text-[11px] font-medium text-ac-primary-strong opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
                         View profile
                       </span>
                     </div>
-                    <p className="truncate text-xs text-[#777777] sm:text-sm">@{person.username}</p>
+                    <p className="truncate text-xs text-ac-muted sm:text-sm">@{person.username}</p>
                   </div>
                 </button>
 
                 {isSelf ? (
-                  <span className="shrink-0 rounded-full bg-[#f0ebfb] px-3 py-1.5 text-xs font-medium text-[#6e67c5]">
+                  <span className="shrink-0 rounded-full bg-ac-secondary px-3 py-1.5 text-xs font-medium text-ac-primary-strong">
                     You
                   </span>
                 ) : (
@@ -242,13 +242,13 @@ export default function FindFriends({
                       title={
                         status === 'friends' ? 'Message' : 'Send message (goes to their requests)'
                       }
-                      className="grid size-9 cursor-pointer place-items-center rounded-xl border border-[#cfc2ee] bg-[#f2edfc] text-[#4b3280] transition-colors hover:bg-[#e5dcf8] sm:size-10"
+                      className="grid size-9 cursor-pointer place-items-center rounded-xl border border-ac-border-strong bg-ac-secondary text-ac-text-strong transition-colors hover:bg-ac-secondary-hover sm:size-10"
                     >
                       <MessageCircle size={15} aria-hidden="true" />
                     </Link>
 
                     {status === 'friends' ? (
-                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#B3DEB7] bg-[#E5F5E6] px-3 py-2 text-xs font-medium text-[#397548] sm:px-4 sm:text-sm">
+                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-emerald-300/70 bg-emerald-50 px-3 py-2 text-xs font-medium text-ac-success dark:border-emerald-900/60 dark:bg-emerald-950/40 sm:px-4 sm:text-sm">
                         <Check size={15} aria-hidden="true" />
                         Friends
                       </span>
@@ -264,7 +264,7 @@ export default function FindFriends({
                         }
                         disabled={busyUserId !== null}
                         title="Click to cancel request"
-                        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#DFD8F0] bg-[#F7F4FC] px-3 py-2 text-xs font-medium text-[#5B4A84] transition-colors hover:bg-[#EDE6FA] disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:text-sm"
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-ac-border-strong bg-ac-surface px-3 py-2 text-xs font-medium text-ac-text transition-colors hover:bg-ac-secondary-hover disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:text-sm"
                       >
                         <Clock size={14} aria-hidden="true" />
                         <span>{isBusyThis ? 'Cancelling...' : 'Requested'}</span>
@@ -281,7 +281,7 @@ export default function FindFriends({
                             )
                           }
                           disabled={busyUserId !== null}
-                          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-[#908AE0] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-[#7d76d6] disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:text-sm"
+                          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-ac-primary-strong px-3 py-2 text-xs font-medium text-ac-on-primary transition-colors hover:bg-ac-primary-strong-hover disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:text-sm"
                         >
                           <Check size={15} aria-hidden="true" />
                           <span>{isBusyThis ? 'Saving...' : 'Accept'}</span>
@@ -297,7 +297,7 @@ export default function FindFriends({
                           }
                           disabled={busyUserId !== null}
                           aria-label={`Decline ${person.display_name}'s request`}
-                          className="grid size-9 cursor-pointer place-items-center rounded-xl border border-[#F5B9C0] bg-[#FDF1F1] text-[#A94C55] transition-colors hover:bg-[#FBE5E7] disabled:cursor-not-allowed disabled:opacity-50 sm:size-10"
+                          className="grid size-9 cursor-pointer place-items-center rounded-xl border border-rose-300/70 bg-rose-50 text-ac-danger transition-colors hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:hover:bg-rose-950/70 disabled:cursor-not-allowed disabled:opacity-50 sm:size-10"
                         >
                           <X size={15} aria-hidden="true" />
                         </button>
@@ -313,7 +313,7 @@ export default function FindFriends({
                           )
                         }
                         disabled={busyUserId !== null || !currentUserId || !isFriendsReady}
-                        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#D8CDED] bg-[#E8E3F5] px-3 py-2 text-xs font-medium text-[#442477] transition-colors hover:bg-[#DCD3F1] disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:py-2.5 sm:text-sm"
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-ac-border-strong bg-ac-secondary px-3 py-2 text-xs font-medium text-ac-text-strong transition-colors hover:bg-ac-secondary-hover disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:py-2.5 sm:text-sm"
                       >
                         <UserPlus size={15} aria-hidden="true" />
                         <span>{isBusyThis ? 'Sending...' : 'Add friend'}</span>

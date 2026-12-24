@@ -75,25 +75,29 @@ export default function MemoriesPage() {
 
   return (
     <main className="mt-2 min-h-[calc(100dvh-6rem)] w-full px-2 pb-2">
-      <div className="relative isolate flex min-h-[98dvh] flex-col overflow-hidden rounded-[2rem] border border-[#e0d9ee] bg-ac-background pt-24 pb-4">
+      <div className="relative isolate flex min-h-[98dvh] flex-col overflow-hidden rounded-[2rem] border border-ac-border bg-ac-background pt-24 pb-4">
         <div className="hero-rings" aria-hidden="true" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_45%_45%,#e1d6fa,transparent_55%),radial-gradient(ellipse_at_0%_100%,#d7eee1,transparent_55%),radial-gradient(ellipse_at_100%_100%,#c8d1fa,transparent_65%),linear-gradient(135deg,#f2eee8,#eeebf9_48%)]"
+          className="pointer-events-none absolute inset-0 -z-10 bg-ac-background opacity-90"
+          style={{
+            backgroundImage:
+              'radial-gradient(ellipse at 45% 45%, color-mix(in srgb, var(--color-ac-primary) 26%, transparent), transparent 55%), radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--color-ac-success) 12%, transparent), transparent 55%), radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--color-ac-secondary) 65%, transparent), transparent 65%)',
+          }}
         />
 
         <div className="mx-auto flex min-h-0 w-full max-w-[1680px] flex-1 flex-col gap-5 px-4 sm:px-7 lg:px-10">
           {/* Header */}
-          <header className="flex flex-col gap-4 border-b border-white/80 pb-5">
+          <header className="flex flex-col gap-4 border-b border-ac-border pb-5">
             <div>
-              <h1 className="text-3xl tracking-tight text-[#222222] sm:text-4xl">Memories</h1>
-              <p className="mt-1 text-sm text-[#585566] sm:text-base">
+              <h1 className="text-3xl tracking-tight text-ac-text-strong sm:text-4xl">Memories</h1>
+              <p className="mt-1 text-sm text-ac-muted sm:text-base">
                 Revisit past events through the photos and reviews shared by people who were there.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex w-fit items-center rounded-full border border-white/90 bg-white/88 p-1 shadow-sm ring-1 ring-[#e5def5]/70 backdrop-blur-md">
+              <div className="flex w-fit items-center rounded-full border border-ac-border bg-ac-surface-elevated/90 p-1 shadow-sm backdrop-blur-md">
                 <button
                   type="button"
                   onClick={() => {
@@ -104,8 +108,8 @@ export default function MemoriesPage() {
                   }}
                   className={`cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-all ${
                     filter === 'all'
-                      ? 'bg-linear-to-r from-[#e5ddf8] to-[#d6c9f4] text-[#3a2868] shadow-xs'
-                      : 'text-[#59555f] hover:text-[#222222]'
+                      ? 'bg-ac-secondary text-ac-text-strong shadow-xs ring-1 ring-ac-border-strong'
+                      : 'text-ac-muted hover:text-ac-text-strong'
                   }`}
                 >
                   All past events
@@ -120,8 +124,8 @@ export default function MemoriesPage() {
                   }}
                   className={`cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-all ${
                     filter === 'attended'
-                      ? 'bg-linear-to-r from-[#e5ddf8] to-[#d6c9f4] text-[#3a2868] shadow-xs'
-                      : 'text-[#59555f] hover:text-[#222222]'
+                      ? 'bg-ac-secondary text-ac-text-strong shadow-xs ring-1 ring-ac-border-strong'
+                      : 'text-ac-muted hover:text-ac-text-strong'
                   }`}
                 >
                   I attended
@@ -130,12 +134,12 @@ export default function MemoriesPage() {
 
               <div className="flex items-center gap-3">
                 {!isLoading && !error && (
-                  <span className="hidden rounded-full border border-white/90 bg-white/85 px-3 py-1.5 text-xs font-medium text-[#524d61] shadow-xs sm:inline-flex">
+                  <span className="hidden rounded-full border border-ac-border bg-ac-surface-elevated/85 px-3 py-1.5 text-xs font-medium text-ac-text shadow-xs sm:inline-flex">
                     {memories.length} {memories.length === 1 ? 'memory' : 'memories'}
                   </span>
                 )}
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-[#59555f]">Sort by</span>
+                  <span className="text-xs font-medium text-ac-muted">Sort by</span>
                   <FilterDropdown
                     ariaLabel="Sort memories"
                     icon={ArrowDownWideNarrow}
@@ -156,14 +160,14 @@ export default function MemoriesPage() {
           {/* Content */}
           {isLoading ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 py-16">
-              <LoadingSpinner size={36} className="text-[#9281C4]" />
+              <LoadingSpinner size={36} className="text-ac-primary-strong" />
               <p className="text-sm text-ac-muted">Loading memories...</p>
             </div>
           ) : error ? (
-            <div className="flex flex-1 flex-col items-center justify-center rounded-3xl border border-white bg-white/75 px-5 py-12 text-center">
+            <div className="flex flex-1 flex-col items-center justify-center rounded-3xl border border-ac-border bg-ac-surface/85 px-5 py-12 text-center">
               <div role="alert">
-                <h2 className="text-xl font-medium">Couldn&apos;t load memories</h2>
-                <p className="mt-2 text-sm text-zinc-700">{error}</p>
+                <h2 className="text-xl font-medium text-ac-text-strong">Couldn&apos;t load memories</h2>
+                <p className="mt-2 text-sm text-ac-muted">{error}</p>
               </div>
               <Button
                 onClick={() => {
@@ -189,11 +193,11 @@ export default function MemoriesPage() {
                   ? 'Once an event you joined or hosted ends, you can rate it and share photos here.'
                   : 'Finished events, attendee reviews, and community photos will appear here.'
               }
-              className="flex-1 rounded-3xl border border-white bg-white/75 px-5 py-12"
+              className="flex-1 rounded-3xl border border-ac-border bg-ac-surface/85 px-5 py-12"
             >
               <Link
                 to="/explore"
-                className="mt-2 inline-flex items-center gap-2 rounded-full bg-ac-secondary px-5 py-2 text-sm font-medium text-ac-text transition-colors hover:bg-ac-primary"
+                className="mt-2 inline-flex items-center gap-2 rounded-full bg-ac-secondary px-5 py-2 text-sm font-medium text-ac-text-strong transition-colors hover:bg-ac-primary-strong hover:text-ac-on-primary"
               >
                 Explore events
               </Link>

@@ -84,7 +84,7 @@ function ShareEventContent({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ac-overlay p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
@@ -92,44 +92,45 @@ function ShareEventContent({
         aria-modal="true"
         aria-label="Share event"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-3xl border-4 border-white bg-[#f2eefb] p-6 text-[#2d263d] shadow-2xl"
+        className="w-full max-w-sm rounded-3xl border-4 border-ac-surface-elevated bg-ac-background p-6 text-ac-text shadow-2xl"
       >
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h2 className="text-xl font-medium">Share event</h2>
+          <h2 className="text-xl font-medium text-ac-text-strong">Share event</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close share dialog"
-            className="cursor-pointer rounded-full p-1.5 text-[#68687c] hover:bg-[#e3dcf7]"
+            className="cursor-pointer rounded-full p-1.5 text-ac-muted hover:bg-ac-hover hover:text-ac-text-strong"
           >
             <X size={20} />
           </button>
         </div>
 
-        <p className="mb-4 truncate text-sm text-[#5c5a66]">{title}</p>
+        <p className="mb-4 truncate text-sm text-ac-muted">{title}</p>
 
-        <div className="mx-auto mb-4 flex size-52 items-center justify-center rounded-2xl border border-[#dfd8f0] bg-white p-3 shadow-xs">
+        {/* Keep QR code container white in all modes for reliable camera scanning */}
+        <div className="mx-auto mb-4 flex size-52 items-center justify-center rounded-2xl border border-ac-border bg-white p-3 shadow-xs">
           {isLoading ? (
-            <LoadingSpinner size={30} className="text-[#908AE0]" />
+            <LoadingSpinner size={30} className="text-ac-primary-strong" />
           ) : qrCode ? (
             <img src={qrCode} alt={`QR code to share ${title}`} className="size-full object-contain" />
           ) : (
-            <span className="text-center text-xs text-[#68687c]">QR unavailable</span>
+            <span className="text-center text-xs text-ac-muted">QR unavailable</span>
           )}
         </div>
 
-        <div className="flex items-center gap-2 rounded-2xl border border-[#dcd4ef] bg-white p-1.5">
+        <div className="flex items-center gap-2 rounded-2xl border border-ac-border bg-ac-input p-1.5">
           <input
             type="text"
             readOnly
             value={shareUrl}
             aria-label="Event share link"
-            className="min-w-0 flex-1 bg-transparent px-2 text-xs text-[#443d54] outline-none"
+            className="min-w-0 flex-1 bg-transparent px-2 text-xs text-ac-text outline-none"
           />
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-[#908AE0] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-[#7d76d6]"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-ac-primary-strong px-3 py-2 text-xs font-medium text-ac-on-primary transition-colors hover:bg-ac-primary-strong-hover"
           >
             {copied ? <Check size={14} /> : <Copy size={14} />}
             {copied ? 'Copied' : 'Copy'}
@@ -140,7 +141,7 @@ function ShareEventContent({
           <button
             type="button"
             onClick={handleNativeShare}
-            className="mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#cfc2ee] bg-white px-4 py-2.5 text-sm font-medium text-[#442477] transition-colors hover:bg-[#ece7fa]"
+            className="mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-ac-border-strong bg-ac-surface-elevated px-4 py-2.5 text-sm font-medium text-ac-text-strong transition-colors hover:bg-ac-secondary"
           >
             <Share2 size={16} />
             Share via device

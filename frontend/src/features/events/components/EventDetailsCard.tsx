@@ -91,14 +91,21 @@ export default function EventDetailsCard({
   }
 
   const statusStyles = {
-    upcoming: 'bg-[#DBE2FC] border-[#B7C5FA] text-[#43558C]',
-    ongoing: 'bg-[#E5F5E6] border-[#B3DEB7] text-[#397548]',
-    completed: 'bg-[#EEEEEE] border-[#D4D4D4] text-[#686868]',
-    cancelled: 'bg-[#FBE5E7] border-[#F5B9C0] text-[#A94C55]',
-    pending: 'bg-[#FBF1D0C9] border-[#EDCD78] text-[#947322]',
-    accepted: 'bg-[#E5F5E6] border-[#B3DEB7] text-[#397548]',
-    rejected: 'bg-[#FBE5E7] border-[#F5B9C0] text-[#A94C55]',
-    withdrawn: 'bg-[#DBE2FC] border-[#B7C5FA] text-[#43558C]',
+    upcoming:
+      'bg-indigo-50 border-indigo-200 text-indigo-800 dark:bg-indigo-950/50 dark:border-indigo-900/60 dark:text-indigo-200',
+    ongoing:
+      'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/50 dark:border-emerald-900/60 dark:text-emerald-200',
+    completed: 'bg-ac-surface border-ac-border-strong text-ac-muted',
+    cancelled:
+      'bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-950/50 dark:border-rose-900/60 dark:text-rose-200',
+    pending:
+      'bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-950/50 dark:border-amber-900/60 dark:text-amber-200',
+    accepted:
+      'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/50 dark:border-emerald-900/60 dark:text-emerald-200',
+    rejected:
+      'bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-950/50 dark:border-rose-900/60 dark:text-rose-200',
+    withdrawn:
+      'bg-indigo-50 border-indigo-200 text-indigo-800 dark:bg-indigo-950/50 dark:border-indigo-900/60 dark:text-indigo-200',
   }
 
   const [failedGalleryUrls, setFailedGalleryUrls] = useState<string[]>([])
@@ -134,7 +141,7 @@ export default function EventDetailsCard({
   return (
     <div
       className="custom-scrollbar flex min-w-0 flex-col gap-3 rounded-2xl
-  bg-[#ffffff] p-2 xl:min-h-0 xl:overflow-y-auto"
+  border border-ac-border bg-ac-surface-elevated p-2 xl:min-h-0 xl:overflow-y-auto"
     >
       <div
         onMouseEnter={() => setIsImageHovered(true)}
@@ -143,7 +150,7 @@ export default function EventDetailsCard({
           setIsControlHovered(false)
           setActiveImageIndex(0)
         }}
-        className="group/hero relative shrink-0 aspect-video w-full overflow-hidden rounded-2xl bg-[#ece7fa]"
+        className="group/hero relative shrink-0 aspect-video w-full overflow-hidden rounded-2xl bg-ac-secondary"
       >
         <button
           type="button"
@@ -153,7 +160,7 @@ export default function EventDetailsCard({
               ? `Open gallery (${galleryUrls.length} photos) for ${event.title}`
               : `Open photo for ${event.title}`
           }
-          className="absolute inset-0 size-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-violet-600"
+          className="absolute inset-0 size-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ac-primary-strong"
         >
           {galleryUrls.map((url, index) => (
             <img
@@ -181,7 +188,7 @@ export default function EventDetailsCard({
                 setActiveImageIndex((prev) => (prev - 1 + galleryUrls.length) % galleryUrls.length)
               }}
               aria-label="Previous image"
-              className="absolute top-1/2 left-3 z-10 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-[#3b3746] shadow-md transition-all hover:scale-105 hover:bg-white sm:opacity-0 sm:group-hover/hero:opacity-100 focus-visible:opacity-100"
+              className="absolute top-1/2 left-3 z-10 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-ac-surface-elevated/90 text-ac-text-strong shadow-md transition-all hover:scale-105 hover:bg-ac-surface-elevated sm:opacity-0 sm:group-hover/hero:opacity-100 focus-visible:opacity-100"
             >
               <ChevronLeft size={18} aria-hidden="true" />
             </button>
@@ -195,7 +202,7 @@ export default function EventDetailsCard({
                 setActiveImageIndex((prev) => (prev + 1) % galleryUrls.length)
               }}
               aria-label="Next image"
-              className="absolute top-1/2 right-3 z-10 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-[#3b3746] shadow-md transition-all hover:scale-105 hover:bg-white sm:opacity-0 sm:group-hover/hero:opacity-100 focus-visible:opacity-100"
+              className="absolute top-1/2 right-3 z-10 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-ac-surface-elevated/90 text-ac-text-strong shadow-md transition-all hover:scale-105 hover:bg-ac-surface-elevated sm:opacity-0 sm:group-hover/hero:opacity-100 focus-visible:opacity-100"
             >
               <ChevronRight size={18} aria-hidden="true" />
             </button>
@@ -234,14 +241,14 @@ export default function EventDetailsCard({
 
         <span
           className="pointer-events-none absolute top-3 left-3 rounded-full
-          bg-white px-4 py-2 text-sm capitalize"
+          bg-ac-surface-elevated/95 px-4 py-2 text-sm text-ac-text-strong capitalize backdrop-blur-xs"
         >
           {event.category}
         </span>
 
         <div
           className="pointer-events-none absolute top-3 right-3 flex items-center
-          gap-2 rounded-full bg-white px-3 py-2 text-sm"
+          gap-2 rounded-full bg-ac-surface-elevated/95 px-3 py-2 text-sm text-ac-text-strong backdrop-blur-xs"
         >
           <Users size={16} />
           {event.accepted_count}/{event.needed_people}
@@ -249,7 +256,7 @@ export default function EventDetailsCard({
       </div>
       <div
         className="flex flex-wrap items-center justify-between
-        gap-2 px-2 text-sm text-[#222222B2]
+        gap-2 px-2 text-sm text-ac-muted
         sm:text-base xl:text-xl"
       >
         <div className="flex items-center gap-1">
@@ -264,18 +271,18 @@ export default function EventDetailsCard({
       </div>
       <h2
         className="wrap-break-word px-2 text-2xl font-normal
-        text-[#222222] sm:text-3xl xl:text-4xl"
+        text-ac-text-strong sm:text-3xl xl:text-4xl"
       >
         {event.title}
       </h2>
-      <div className="flex flex-wrap items-center justify-between gap-3 px-2 text-[#585858]">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-2 text-ac-text">
         <button
           type="button"
           onClick={() => setIsCreatorProfileOpen(true)}
           aria-label={`View ${event.creator.display_name}'s profile`}
-          className="group flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl p-1 -m-1 text-left transition-colors hover:bg-[#FAF9FD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+          className="group flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl p-1 -m-1 text-left transition-colors hover:bg-ac-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ac-primary-strong"
         >
-          <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-[#cfc2f0]">
+          <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-ac-primary">
             {showCreatorAvatar ? (
               <img
                 src={resolvedCreatorAvatar}
@@ -284,14 +291,14 @@ export default function EventDetailsCard({
                 className="size-12 shrink-0 rounded-full object-cover sm:size-16"
               />
             ) : (
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-ac-background sm:size-16">
-                <UserRound size={24} className="text-[#81719F]" />
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-ac-secondary sm:size-16">
+                <UserRound size={24} className="text-ac-primary-strong" />
               </div>
             )}
 
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-[#35265b]/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+              className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-ac-overlay text-white opacity-0 transition-opacity group-hover:opacity-100"
             >
               <Eye size={18} />
             </span>
@@ -299,15 +306,15 @@ export default function EventDetailsCard({
 
           <div className="flex min-w-0 flex-col">
             <div className="flex items-center gap-2">
-              <span className="truncate text-lg font-semibold text-[#222222] transition-colors group-hover:text-[#584189]">
+              <span className="truncate text-lg font-semibold text-ac-text-strong transition-colors group-hover:text-ac-primary-strong">
                 {event.creator.display_name}
               </span>
-              <span className="hidden shrink-0 rounded-full bg-[#f0ebfb] px-2 py-0.5 text-[11px] font-medium text-[#6e67c5] opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
+              <span className="hidden shrink-0 rounded-full bg-ac-secondary px-2 py-0.5 text-[11px] font-medium text-ac-primary-strong opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
                 View profile
               </span>
             </div>
 
-            <span className="text-sm text-[#22222280]">Event creator</span>
+            <span className="text-sm text-ac-muted">Event creator</span>
           </div>
         </button>
 
@@ -316,12 +323,12 @@ export default function EventDetailsCard({
         {/* Event and participation statuses */}
         <div
           className="flex w-full min-w-0 flex-col items-stretch gap-2
-          rounded-3xl border border-[#E5DFF3] bg-[#F5F3FC]
+          rounded-3xl border border-ac-border bg-ac-surface
           px-3 py-3 sm:w-auto sm:px-6 sm:items-end"
         >
           {/* Event lifecycle */}
           <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
-            <span className="text-sm sm:text-lg text-[#707070]">Event status</span>
+            <span className="text-sm sm:text-lg text-ac-muted">Event status</span>
 
             <span
               className={`rounded-full border px-3 py-1.5 text-sm sm:px-5 sm:text-lg font-medium capitalize
@@ -334,7 +341,7 @@ export default function EventDetailsCard({
           {/* Participation status */}
           {!isCreator && applicationStatus && (
             <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
-              <span className="text-sm sm:text-lg text-[#707070]">Participation</span>
+              <span className="text-sm sm:text-lg text-ac-muted">Participation</span>
 
               <span
                 className={`rounded-full border px-3 py-1.5 text-sm sm:px-5 sm:text-lg font-medium capitalize
@@ -346,15 +353,15 @@ export default function EventDetailsCard({
           )}
 
           {areApplicationsClosed && lifecycleStatus === 'upcoming' && (
-            <span className="text-sm text-[#707070]">Applications closed</span>
+            <span className="text-sm text-ac-muted">Applications closed</span>
           )}
         </div>
       </div>
-      <div className="mx-2 border-t border-[#E5E5E5]" />
+      <div className="mx-2 border-t border-ac-border" />
       <div className="flex flex-col gap-2 px-2 pb-3">
-        <h3 className="text-2xl text-[#222222]">Description</h3>
+        <h3 className="text-2xl text-ac-text-strong">Description</h3>
 
-        <p className="whitespace-pre-wrap wrap-break-word text-[#222222B2]">
+        <p className="whitespace-pre-wrap wrap-break-word text-ac-text">
           {event.description || 'No description provided.'}
         </p>
 
@@ -363,7 +370,7 @@ export default function EventDetailsCard({
             <button
               type="button"
               onClick={() => downloadEventIcs(event)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#dfd8f0] bg-[#f5f3fc] px-3.5 py-1.5 text-xs font-medium text-[#442477] transition-colors hover:bg-[#e8e3f5]"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-ac-border-strong bg-ac-secondary px-3.5 py-1.5 text-xs font-medium text-ac-text-strong transition-colors hover:bg-ac-secondary-hover"
             >
               <CalendarPlus size={14} aria-hidden="true" />
               Add to calendar (.ics)
@@ -372,7 +379,7 @@ export default function EventDetailsCard({
               href={buildGoogleCalendarUrl(event)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#dfd8f0] bg-[#f5f3fc] px-3.5 py-1.5 text-xs font-medium text-[#442477] transition-colors hover:bg-[#e8e3f5]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-ac-border-strong bg-ac-secondary px-3.5 py-1.5 text-xs font-medium text-ac-text-strong transition-colors hover:bg-ac-secondary-hover"
             >
               <ExternalLink size={13} aria-hidden="true" />
               Google Calendar
@@ -382,16 +389,16 @@ export default function EventDetailsCard({
       </div>
       {lifecycleStatus === 'completed' && now >= new Date(event.ends_at).getTime() && (
         <>
-          <div className="mx-2 border-t border-[#E5E5E5]" />
+          <div className="mx-2 border-t border-ac-border" />
 
-          <div className="mx-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E5DFF3] bg-[#F5F3FC] px-4 py-3">
-            <div className="flex items-center gap-2 text-sm text-[#4a4559]">
-              <Camera size={18} className="text-[#6e67c5]" aria-hidden="true" />
+          <div className="mx-2 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-ac-border bg-ac-surface px-4 py-3">
+            <div className="flex items-center gap-2 text-sm text-ac-text">
+              <Camera size={18} className="text-ac-primary-strong" aria-hidden="true" />
               <span>Share photos, hearts &amp; comments from this event</span>
             </div>
             <Link
               to="/memories"
-              className="rounded-full bg-[#e3dcf7] px-4 py-1.5 text-xs font-medium text-[#442477] transition-colors hover:bg-[#d5cbf0]"
+              className="rounded-full bg-ac-secondary px-4 py-1.5 text-xs font-medium text-ac-text-strong transition-colors hover:bg-ac-secondary-hover"
             >
               Open Memories
             </Link>

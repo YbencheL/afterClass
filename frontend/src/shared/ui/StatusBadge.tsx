@@ -10,11 +10,11 @@ type StatusBadgeProps = {
 }
 
 const variants: Record<BadgeVariant, string> = {
-  success: 'bg-green-100 text-ac-success',
-  warning: 'bg-amber-100 text-ac-warning',
-  danger: 'bg-red-100 text-ac-danger',
-  neutral: 'bg-gray-100 text-ac-muted',
-  primary: 'bg-ac-secondary text-ac-text',
+  success: 'bg-green-100 text-ac-success dark:bg-green-950/55 dark:text-green-300',
+  warning: 'bg-amber-100 text-ac-warning dark:bg-amber-950/55 dark:text-amber-300',
+  danger: 'bg-red-100 text-ac-danger dark:bg-red-950/55 dark:text-red-300',
+  neutral: 'bg-ac-hover text-ac-muted',
+  primary: 'bg-ac-secondary text-ac-text-strong',
 }
 
 const sizes = {

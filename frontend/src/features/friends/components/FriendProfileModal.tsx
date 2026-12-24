@@ -41,8 +41,8 @@ export default function FriendProfileModal({ friend, onClose }: FriendProfileMod
         if (event.target === event.currentTarget) onClose()
       }}
       className="fixed m-auto w-[90%] max-w-md rounded-3xl
-        border border-ac-border bg-ac-surface p-0
-        text-ac-text shadow-xl backdrop:bg-black/30
+        border border-ac-border bg-ac-surface-elevated p-0
+        text-ac-text shadow-xl backdrop:bg-ac-overlay
         backdrop:backdrop-blur-sm"
     >
       <div className="p-6">
@@ -111,7 +111,7 @@ export default function FriendProfileModal({ friend, onClose }: FriendProfileMod
               onClose()
               navigate(`/messages/${friend.id}`)
             }}
-            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#908AE0] px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-[#7d76d6]"
+            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-ac-primary-strong px-4 py-3 text-sm font-medium text-ac-on-primary transition-colors hover:bg-ac-primary-strong-hover"
           >
             <MessageCircle size={18} />
             Message

@@ -54,7 +54,7 @@ export default function ConfirmModal({
       onClick={(event) => {
         if (event.target === event.currentTarget && !isLoading) onCancel()
       }}
-      className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl border border-ac-border bg-ac-surface p-0 text-ac-text shadow-xl backdrop:bg-black/30 backdrop:backdrop-blur-sm"
+      className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl border border-ac-border bg-ac-surface-elevated p-0 text-ac-text shadow-xl backdrop:bg-ac-overlay backdrop:backdrop-blur-sm"
     >
       <div className="p-6">
         <div className="flex items-start justify-between gap-4">
@@ -62,13 +62,13 @@ export default function ConfirmModal({
             <div
               className={`grid size-10 shrink-0 place-items-center rounded-full ${
                 variant === 'danger'
-                  ? 'bg-red-100 text-ac-danger'
-                  : 'bg-ac-secondary text-[#584189]'
+                  ? 'bg-red-100 text-ac-danger dark:bg-red-950/55 dark:text-red-300'
+                  : 'bg-ac-secondary text-ac-primary-strong'
               }`}
             >
               <AlertTriangle size={20} aria-hidden="true" />
             </div>
-            <h2 id="confirm-modal-title" className="text-lg font-semibold text-ac-text">
+            <h2 id="confirm-modal-title" className="text-lg font-semibold text-ac-text-strong">
               {title}
             </h2>
           </div>
@@ -78,7 +78,7 @@ export default function ConfirmModal({
             onClick={onCancel}
             disabled={isLoading}
             aria-label="Close confirmation dialog"
-            className="cursor-pointer rounded-full p-1.5 text-ac-muted transition-colors hover:bg-ac-secondary hover:text-ac-text disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer rounded-full p-1.5 text-ac-muted transition-colors hover:bg-ac-hover hover:text-ac-text-strong disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X size={20} aria-hidden="true" />
           </button>

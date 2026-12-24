@@ -311,7 +311,7 @@ function MemoryDetailContent({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ac-overlay p-3 backdrop-blur-sm sm:p-6"
       onClick={onClose}
     >
       <div
@@ -319,12 +319,12 @@ function MemoryDetailContent({
         aria-modal="true"
         aria-labelledby="memory-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[90dvh] w-full max-w-[960px] flex-col overflow-hidden rounded-4xl border-4 border-white bg-[#f3effc] shadow-2xl"
+        className="flex max-h-[90dvh] w-full max-w-[960px] flex-col overflow-hidden rounded-4xl border-4 border-ac-surface-elevated bg-ac-background shadow-2xl"
       >
         {/* Header */}
-        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#e4ddf5] bg-white px-5 py-4 sm:px-7">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-ac-border bg-ac-surface-elevated px-5 py-4 sm:px-7">
           <div className="min-w-0 flex-1">
-            <h2 id="memory-modal-title" className="truncate text-xl font-semibold text-[#222222]">
+            <h2 id="memory-modal-title" className="truncate text-xl font-semibold text-ac-text-strong">
               {detail?.title ?? 'Event memories'}
             </h2>
             {detail && (
@@ -349,7 +349,7 @@ function MemoryDetailContent({
             <Link
               to={`/events/${eventId}`}
               onClick={onClose}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#d6cbed] bg-[#efeaf9] px-3.5 py-1.5 text-xs font-medium text-[#442477] transition-colors hover:bg-[#e3dcf7]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-ac-border-strong bg-ac-secondary px-3.5 py-1.5 text-xs font-medium text-ac-text-strong transition-colors hover:bg-ac-secondary-hover"
             >
               View event <ArrowRight size={13} aria-hidden="true" />
             </Link>
@@ -357,7 +357,7 @@ function MemoryDetailContent({
               type="button"
               onClick={onClose}
               aria-label="Close memories dialog"
-              className="cursor-pointer rounded-full p-2 text-[#59555f] transition-colors hover:bg-[#efeaf9]"
+              className="cursor-pointer rounded-full p-2 text-ac-muted transition-colors hover:bg-ac-hover hover:text-ac-text-strong"
             >
               <X size={20} />
             </button>
@@ -368,7 +368,7 @@ function MemoryDetailContent({
         <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto p-5 sm:p-7">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center gap-3 py-16">
-              <LoadingSpinner size={34} className="text-[#9281C4]" />
+              <LoadingSpinner size={34} className="text-ac-primary-strong" />
               <p className="text-sm text-ac-muted">Loading event memories...</p>
             </div>
           ) : error ? (
@@ -378,10 +378,10 @@ function MemoryDetailContent({
               {/* Left: Photos + Ratings */}
               <div className="space-y-6">
                 {/* Community photos */}
-                <section className="rounded-3xl bg-white p-4 sm:p-5">
+                <section className="rounded-3xl border border-ac-border bg-ac-surface-elevated p-4 sm:p-5">
                   <div className="mb-3 flex items-center justify-between">
-                    <h3 className="flex items-center gap-2 text-base font-semibold text-[#222222]">
-                      <Camera size={18} className="text-[#6e67c5]" aria-hidden="true" />
+                    <h3 className="flex items-center gap-2 text-base font-semibold text-ac-text-strong">
+                      <Camera size={18} className="text-ac-primary-strong" aria-hidden="true" />
                       Community photos ({detail.photos.length})
                     </h3>
                   </div>
@@ -391,8 +391,8 @@ function MemoryDetailContent({
                       onSubmit={(e) => void handlePhotoUpload(e)}
                       className={`mb-4 rounded-2xl border p-3.5 ${
                         initialFocus === 'photos'
-                          ? 'border-[#908AE0] bg-[#f7f4fd]'
-                          : 'border-[#ece7f6] bg-[#faf9fd]'
+                          ? 'border-ac-primary-strong bg-ac-secondary/60'
+                          : 'border-ac-border bg-ac-surface'
                       }`}
                     >
                       <input
@@ -431,12 +431,12 @@ function MemoryDetailContent({
                             value={caption}
                             maxLength={300}
                             onChange={(e) => setCaption(e.target.value)}
-                            className="bg-white py-2 text-sm"
+                            className="bg-ac-input py-2 text-sm"
                           />
                           <button
                             type="submit"
                             disabled={isUploadingPhoto}
-                            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#908AE0] py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#7b74d6] disabled:opacity-50"
+                            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-ac-primary-strong py-2.5 text-sm font-medium text-ac-on-primary transition-colors hover:bg-ac-primary-strong-hover disabled:opacity-50"
                           >
                             {isUploadingPhoto && <LoadingSpinner size={16} />}
                             {isUploadingPhoto ? 'Posting photo...' : 'Post photo'}
@@ -445,7 +445,7 @@ function MemoryDetailContent({
                       ) : (
                         <label
                           htmlFor="memory-photo-upload"
-                          className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#c8bce8] bg-white px-4 py-3 text-sm font-medium text-[#584189] transition-colors hover:bg-[#f2eefb]"
+                          className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-ac-border-strong bg-ac-surface-elevated px-4 py-3 text-sm font-medium text-ac-primary-strong transition-colors hover:bg-ac-hover"
                         >
                           <Upload size={16} aria-hidden="true" />
                           Add a photo from this event
@@ -472,7 +472,7 @@ function MemoryDetailContent({
                         return (
                           <figure
                             key={photo.id}
-                            className="group overflow-hidden rounded-2xl border border-[#ece7f6] bg-[#faf9fd]"
+                            className="group overflow-hidden rounded-2xl border border-ac-border bg-ac-surface"
                           >
                             <div className="relative aspect-[4/3] w-full overflow-hidden">
                               <button
@@ -505,7 +505,7 @@ function MemoryDetailContent({
                             </div>
                             <figcaption className="p-2.5 text-xs">
                               {photo.caption && (
-                                <p className="mb-1 text-[#222222]">{photo.caption}</p>
+                                <p className="mb-1 text-ac-text-strong">{photo.caption}</p>
                               )}
                               <p className="text-[11px] text-ac-muted">
                                 Shared by {photo.uploader.display_name}
@@ -519,14 +519,14 @@ function MemoryDetailContent({
                 </section>
 
                 {/* Ratings & Reviews */}
-                <section className="rounded-3xl bg-white p-4 sm:p-5">
+                <section className="rounded-3xl border border-ac-border bg-ac-surface-elevated p-4 sm:p-5">
                   <div className="mb-3 flex items-center justify-between gap-2">
-                    <h3 className="flex items-center gap-2 text-base font-semibold text-[#222222]">
+                    <h3 className="flex items-center gap-2 text-base font-semibold text-ac-text-strong">
                       <Star size={18} className="text-yellow-500" fill="currentColor" />
                       Attendee reviews ({detail.rating_count})
                     </h3>
                     {detail.average_rating !== null && (
-                      <span className="rounded-full bg-[#fef3c7] px-2.5 py-0.5 text-xs font-semibold text-[#92400e]">
+                      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-950/60 dark:text-amber-200">
                         {detail.average_rating.toFixed(1)} / 5
                       </span>
                     )}
@@ -537,11 +537,11 @@ function MemoryDetailContent({
                       onSubmit={(e) => void handleSubmitRating(e)}
                       className={`mb-4 flex flex-col gap-3 rounded-2xl border p-4 ${
                         initialFocus === 'rate'
-                          ? 'border-[#908AE0] bg-[#f7f4fd]'
-                          : 'border-[#ece7f6] bg-[#faf9fd]'
+                          ? 'border-ac-primary-strong bg-ac-secondary/60'
+                          : 'border-ac-border bg-ac-surface'
                       }`}
                     >
-                      <p className="text-sm font-medium text-[#222222]">Rate your experience</p>
+                      <p className="text-sm font-medium text-ac-text-strong">Rate your experience</p>
                       <div className="flex items-center gap-3">
                         <StarRating
                           value={score}
@@ -557,13 +557,13 @@ function MemoryDetailContent({
                         placeholder="Share what you liked about this event (optional)..."
                         maxLength={500}
                         rows={2}
-                        className="resize-none bg-white text-sm"
+                        className="resize-none bg-ac-input text-sm"
                       />
                       {ratingError && <Alert variant="error">{ratingError}</Alert>}
                       <button
                         type="submit"
                         disabled={score === 0 || isSubmittingRating}
-                        className="cursor-pointer rounded-xl bg-[#908AE0] py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#7b74d6] disabled:cursor-not-allowed disabled:opacity-50"
+                        className="cursor-pointer rounded-xl bg-ac-primary-strong py-2.5 text-sm font-medium text-ac-on-primary transition-colors hover:bg-ac-primary-strong-hover disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {isSubmittingRating ? 'Submitting...' : 'Submit rating'}
                       </button>
@@ -577,16 +577,16 @@ function MemoryDetailContent({
                       {detail.ratings.map((rating) => (
                         <div
                           key={rating.id}
-                          className="rounded-2xl border border-[#ece7f6] bg-[#faf9fd] p-3"
+                          className="rounded-2xl border border-ac-border bg-ac-surface p-3"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-sm font-medium text-[#222222]">
+                            <span className="text-sm font-medium text-ac-text-strong">
                               {rating.rater.display_name}
                             </span>
                             <StarRating value={rating.score} size={15} />
                           </div>
                           {rating.comment && (
-                            <p className="mt-1.5 text-xs leading-relaxed text-[#4b4757]">
+                            <p className="mt-1.5 text-xs leading-relaxed text-ac-text">
                               {rating.comment}
                             </p>
                           )}
@@ -598,10 +598,10 @@ function MemoryDetailContent({
               </div>
 
               {/* Right: Hearts & Comments */}
-              <aside className="flex flex-col rounded-3xl bg-white p-4 sm:p-5">
-                <div className="flex items-center justify-between border-b border-[#ece7f6] pb-3">
-                  <h3 className="flex items-center gap-2 text-base font-semibold text-[#222222]">
-                    <MessageCircle size={18} className="text-[#6e67c5]" aria-hidden="true" />
+              <aside className="flex flex-col rounded-3xl border border-ac-border bg-ac-surface-elevated p-4 sm:p-5">
+                <div className="flex items-center justify-between border-b border-ac-border pb-3">
+                  <h3 className="flex items-center gap-2 text-base font-semibold text-ac-text-strong">
+                    <MessageCircle size={18} className="text-ac-primary-strong" aria-hidden="true" />
                     Reactions & Comments
                   </h3>
 
@@ -612,8 +612,8 @@ function MemoryDetailContent({
                     aria-pressed={detail.has_hearted}
                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                       detail.has_hearted
-                        ? 'border-rose-200 bg-rose-50 text-rose-600'
-                        : 'border-[#e4ddf5] bg-white text-[#524d61] hover:bg-[#f4f1fc]'
+                        ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300'
+                        : 'border-ac-border bg-ac-surface text-ac-text hover:bg-ac-hover'
                     }`}
                   >
                     <Heart
@@ -634,10 +634,10 @@ function MemoryDetailContent({
                     detail.comments.map((comment) => (
                       <div
                         key={comment.id}
-                        className="rounded-2xl border border-[#ece7f6] bg-[#faf9fd] p-3"
+                        className="rounded-2xl border border-ac-border bg-ac-surface p-3"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-[#222222]">
+                          <span className="text-xs font-semibold text-ac-text-strong">
                             {comment.author.display_name}
                           </span>
                           <div className="flex items-center gap-1.5">
@@ -655,14 +655,14 @@ function MemoryDetailContent({
                                 }
                                 aria-label="Report comment"
                                 title="Report comment"
-                                className="cursor-pointer rounded-full p-0.5 text-[#b7a5b0] hover:bg-[#fdf1f1] hover:text-[#a94c55]"
+                                className="cursor-pointer rounded-full p-0.5 text-ac-muted hover:bg-rose-50 hover:text-ac-danger dark:hover:bg-rose-950/40"
                               >
                                 <Flag size={11} aria-hidden="true" />
                               </button>
                             )}
                           </div>
                         </div>
-                        <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-[#4b4757]">
+                        <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-ac-text">
                           {comment.content}
                         </p>
                       </div>
@@ -672,7 +672,7 @@ function MemoryDetailContent({
 
                 <form
                   onSubmit={(e) => void handlePostComment(e)}
-                  className="mt-auto space-y-2 border-t border-[#ece7f6] pt-3"
+                  className="mt-auto space-y-2 border-t border-ac-border pt-3"
                 >
                   {commentError && <Alert variant="error">{commentError}</Alert>}
                   <div className="flex items-center gap-2">
@@ -683,13 +683,13 @@ function MemoryDetailContent({
                       placeholder="Write a comment..."
                       maxLength={500}
                       aria-label="Write a comment"
-                      className="bg-[#faf9fd] py-2.5 text-sm"
+                      className="bg-ac-input py-2.5 text-sm"
                     />
                     <button
                       type="submit"
                       disabled={!commentText.trim() || isPostingComment}
                       aria-label="Send comment"
-                      className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl bg-[#908AE0] text-white transition-colors hover:bg-[#7b74d6] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl bg-ac-primary-strong text-ac-on-primary transition-colors hover:bg-ac-primary-strong-hover disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {isPostingComment ? <LoadingSpinner size={16} /> : <Send size={16} />}
                     </button>
@@ -788,7 +788,7 @@ function MemoryDetailContent({
                     aria-label={`Jump to photo ${idx + 1}`}
                     className={`h-12 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 transition-all ${
                       idx === lightboxIndex
-                        ? 'scale-105 border-[#c3b5f2] opacity-100'
+                        ? 'scale-105 border-ac-primary opacity-100'
                         : 'border-transparent opacity-55 hover:opacity-90'
                     }`}
                   >

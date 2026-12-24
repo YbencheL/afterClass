@@ -81,13 +81,13 @@ export default function RegisterPage() {
 
   return (
     <div className="relative flex min-h-dvh w-full flex-col p-2">
-      <div className="relative isolate flex flex-1 items-center overflow-hidden rounded-4xl border border-[#e0d9ee] bg-[radial-gradient(ellipse_at_10%_15%,#f7f2e7,transparent_50%),radial-gradient(ellipse_at_90%_85%,#dbd7fa,transparent_55%),linear-gradient(135deg,#f6f4fa,#ece9f9)] px-3 pt-24 pb-8 sm:px-6">
+      <div className="relative isolate flex flex-1 items-center overflow-hidden rounded-4xl border border-ac-border bg-ac-background bg-[radial-gradient(ellipse_at_10%_15%,color-mix(in_srgb,var(--color-ac-primary)_20%,transparent),transparent_50%),radial-gradient(ellipse_at_90%_85%,var(--color-ac-secondary),transparent_55%)] px-3 pt-24 pb-8 sm:px-6">
         <div className="hero-rings" aria-hidden="true" />
 
         <main
-          className="relative mx-auto flex w-full max-w-[1020px] flex-col items-stretch rounded-3xl bg-[#FBFAFE] p-3.5 shadow-[0_18px_50px_rgba(88,65,137,0.10)] sm:p-5 md:h-[660px] md:flex-row md:gap-6
-          before:pointer-events-none before:absolute before:-top-3 before:left-1/2 before:h-1 before:w-[95%] before:-translate-x-1/2 before:rounded before:bg-[#FBFAFE]/90
-          after:pointer-events-none after:hidden after:absolute after:-bottom-3 after:left-1/2 after:h-1 after:w-[95%] after:-translate-x-1/2 after:rounded after:bg-[#FBFAFE]/90 md:after:block"
+          className="relative mx-auto flex w-full max-w-[1020px] flex-col items-stretch rounded-3xl border border-ac-border bg-ac-surface-elevated p-3.5 shadow-xl sm:p-5 md:h-[660px] md:flex-row md:gap-6
+          before:pointer-events-none before:absolute before:-top-3 before:left-1/2 before:h-1 before:w-[95%] before:-translate-x-1/2 before:rounded before:bg-ac-surface-elevated/90
+          after:pointer-events-none after:hidden after:absolute after:-bottom-3 after:left-1/2 after:h-1 after:w-[95%] after:-translate-x-1/2 after:rounded after:bg-ac-surface-elevated/90 md:after:block"
         >
           <div className="hidden w-full shrink-0 md:block md:h-full md:w-[54%]">
             <img
@@ -98,7 +98,7 @@ export default function RegisterPage() {
           </div>
           <div className="custom-scrollbar flex w-full flex-col items-center justify-center px-2 py-4 sm:px-6 md:h-full md:w-[46%] md:overflow-y-auto">
             <div className="w-full max-w-[340px]">
-              <h1 className="mb-1 text-center text-2xl tracking-tight text-[#242329] sm:text-3xl">
+              <h1 className="mb-1 text-center text-2xl tracking-tight text-ac-text-strong sm:text-3xl">
                 Create your account
               </h1>
               <p className="mb-4 text-center text-sm text-ac-muted">
@@ -109,7 +109,7 @@ export default function RegisterPage() {
                 <div>
                   <label
                     htmlFor="register-username"
-                    className="mb-1 block text-xs font-medium text-[#444]"
+                    className="mb-1 block text-xs font-medium text-ac-text"
                   >
                     Username
                   </label>
@@ -121,14 +121,14 @@ export default function RegisterPage() {
                     autoComplete="username"
                     maxLength={30}
                     required
-                    className="w-full rounded-xl border border-[#E5E1ED] bg-white px-3.5 py-2.5 text-sm placeholder:text-[#A4A1AC] transition-colors focus:border-[#908AE0] focus:outline-none"
+                    className="w-full rounded-xl border border-ac-border bg-ac-input px-3.5 py-2.5 text-sm text-ac-text placeholder:text-ac-muted/80 transition-colors focus:border-ac-primary-strong focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="register-display-name"
-                    className="mb-1 block text-xs font-medium text-[#444]"
+                    className="mb-1 block text-xs font-medium text-ac-text"
                   >
                     Display name
                   </label>
@@ -140,14 +140,14 @@ export default function RegisterPage() {
                     autoComplete="nickname"
                     maxLength={100}
                     required
-                    className="w-full rounded-xl border border-[#E5E1ED] bg-white px-3.5 py-2.5 text-sm placeholder:text-[#A4A1AC] transition-colors focus:border-[#908AE0] focus:outline-none"
+                    className="w-full rounded-xl border border-ac-border bg-ac-input px-3.5 py-2.5 text-sm text-ac-text placeholder:text-ac-muted/80 transition-colors focus:border-ac-primary-strong focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="register-email"
-                    className="mb-1 block text-xs font-medium text-[#444]"
+                    className="mb-1 block text-xs font-medium text-ac-text"
                   >
                     Email
                   </label>
@@ -158,14 +158,14 @@ export default function RegisterPage() {
                     placeholder="Enter your email"
                     autoComplete="email"
                     required
-                    className="w-full rounded-xl border border-[#E5E1ED] bg-white px-3.5 py-2.5 text-sm placeholder:text-[#A4A1AC] transition-colors focus:border-[#908AE0] focus:outline-none"
+                    className="w-full rounded-xl border border-ac-border bg-ac-input px-3.5 py-2.5 text-sm text-ac-text placeholder:text-ac-muted/80 transition-colors focus:border-ac-primary-strong focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="register-password"
-                    className="mb-1 block text-xs font-medium text-[#444]"
+                    className="mb-1 block text-xs font-medium text-ac-text"
                   >
                     Password
                   </label>
@@ -179,13 +179,13 @@ export default function RegisterPage() {
                       minLength={8}
                       maxLength={128}
                       required
-                      className="w-full rounded-xl border border-[#E5E1ED] bg-white px-3.5 py-2.5 pr-11 text-sm placeholder:text-[#A4A1AC] transition-colors focus:border-[#908AE0] focus:outline-none"
+                      className="w-full rounded-xl border border-ac-border bg-ac-input px-3.5 py-2.5 pr-11 text-sm text-ac-text placeholder:text-ac-muted/80 transition-colors focus:border-ac-primary-strong focus:outline-none"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-gray-400 transition-colors hover:text-gray-700"
+                      className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-ac-muted transition-colors hover:text-ac-text-strong"
                     >
                       {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
@@ -195,7 +195,7 @@ export default function RegisterPage() {
                 <button
                   type="submit"
                   disabled={loading || guestLoading}
-                  className="mt-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#908AE0] py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#7b74d6] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-ac-primary-strong py-2.5 text-sm font-medium text-ac-on-primary shadow-sm transition-colors hover:bg-ac-primary-strong-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {loading && <LoadingSpinner size={18} />}
                   {loading ? 'Registering...' : 'Register'}
@@ -204,7 +204,7 @@ export default function RegisterPage() {
 
               <a
                 href={`${API_BASE_URL}/auth/google`}
-                className="mt-3 flex items-center justify-center gap-2.5 rounded-xl border border-[#E5E1ED] bg-white px-4 py-2.5 text-center text-sm font-medium text-[#333333] transition-colors hover:bg-[#F5F2FC]"
+                className="mt-3 flex items-center justify-center gap-2.5 rounded-xl border border-ac-border bg-ac-input px-4 py-2.5 text-center text-sm font-medium text-ac-text transition-colors hover:bg-ac-hover"
               >
                 <img src={googleIcon} alt="" className="h-5 w-5" />
                 Register with Google
@@ -214,7 +214,7 @@ export default function RegisterPage() {
                 type="button"
                 onClick={() => void handleGuestLogin()}
                 disabled={loading || guestLoading}
-                className="mt-2.5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#dfd8f0] bg-[#f8f6fd] px-4 py-2.5 text-sm font-medium text-[#584189] transition-colors hover:bg-[#efeaf9] disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-2.5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-ac-border-strong bg-ac-surface px-4 py-2.5 text-sm font-medium text-ac-primary-strong transition-colors hover:bg-ac-secondary disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {guestLoading ? <LoadingSpinner size={16} /> : <UserRound size={16} aria-hidden="true" />}
                 {guestLoading ? 'Entering as guest...' : 'Continue as Guest'}
@@ -230,16 +230,16 @@ export default function RegisterPage() {
 
               <Link
                 to="/login"
-                className="group mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#e7e2f4] bg-[#f4f1fc] px-4 py-2.5 text-xs text-[#59555f] transition-all hover:border-[#cfc3ec] hover:bg-[#ebe4fa]"
+                className="group mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl border border-ac-border bg-ac-secondary/70 px-4 py-2.5 text-xs text-ac-muted transition-all hover:border-ac-border-strong hover:bg-ac-secondary"
               >
                 <span>Already have an account?</span>
-                <span className="font-semibold text-[#6e67c5] transition-colors group-hover:text-[#584189]">
+                <span className="font-semibold text-ac-primary-strong transition-colors group-hover:text-ac-text-strong">
                   Login
                 </span>
                 <ArrowRight
                   size={14}
                   aria-hidden="true"
-                  className="text-[#6e67c5] transition-transform group-hover:translate-x-0.5"
+                  className="text-ac-primary-strong transition-transform group-hover:translate-x-0.5"
                 />
               </Link>
               <div className="links mt-3 flex justify-center gap-4 text-ac-muted">

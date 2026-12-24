@@ -94,7 +94,7 @@ export default function InviteFriendsModal({
   return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center
-      justify-center bg-black/30 p-3 backdrop-blur-sm"
+      justify-center bg-ac-overlay p-3 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
@@ -104,30 +104,30 @@ export default function InviteFriendsModal({
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-[80dvh] w-full max-w-[600px]
         flex-col overflow-hidden rounded-4xl border-4
-        border-white bg-[#eeebf8] p-4 sm:p-6"
+        border-ac-surface-elevated bg-ac-background p-4 sm:p-6"
       >
         <div className="flex shrink-0 items-center justify-between">
-          <h2 className="text-xl sm:text-2xl">Invite friends</h2>
+          <h2 className="text-xl text-ac-text-strong sm:text-2xl">Invite friends</h2>
 
           <button
             type="button"
             onClick={onClose}
             aria-label="Close invitation modal"
             className="cursor-pointer rounded-full
-            p-2 hover:bg-[#E0D9EE]"
+            p-2 text-ac-muted hover:bg-ac-hover hover:text-ac-text-strong"
           >
             <X size={24} />
           </button>
         </div>
 
-        <p className="mt-2 text-sm text-[#777777]">Invite your friends to join this event.</p>
+        <p className="mt-2 text-sm text-ac-muted">Invite your friends to join this event.</p>
 
         <div
           className="my-5 flex shrink-0 items-center gap-3
-            rounded-full border border-[#E0D9EE]
-            bg-white px-5 py-3"
+            rounded-full border border-ac-border
+            bg-ac-input px-5 py-3"
         >
-          <Search size={20} className="shrink-0 text-[#9281C4]" />
+          <Search size={20} className="shrink-0 text-ac-primary-strong" />
 
           <input
             type="text"
@@ -136,26 +136,26 @@ export default function InviteFriendsModal({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search friends..."
-            className="w-full min-w-0 bg-transparent outline-none"
+            className="w-full min-w-0 bg-transparent text-ac-text placeholder:text-ac-muted outline-none"
           />
         </div>
 
         {error && (
-          <p role="alert" className="mb-3 text-sm text-red-500">
+          <p role="alert" className="mb-3 text-sm text-ac-danger">
             {error}
           </p>
         )}
 
         {isFriendsLoading ? (
           <div className="flex justify-center py-10">
-            <LoadingSpinner size={32} className=" text-[#9281C4]" />
+            <LoadingSpinner size={32} className="text-ac-primary-strong" />
           </div>
         ) : friendsError ? (
-          <p className="py-10 text-center text-red-500">{friendsError}</p>
+          <p className="py-10 text-center text-ac-danger">{friendsError}</p>
         ) : friends.length === 0 ? (
-          <p className="py-10 text-center text-[#777777]">No friends available to invite.</p>
+          <p className="py-10 text-center text-ac-muted">No friends available to invite.</p>
         ) : filteredFriends.length === 0 ? (
-          <p className="py-10 text-center text-[#777777]">No friends match your search.</p>
+          <p className="py-10 text-center text-ac-muted">No friends match your search.</p>
         ) : (
           <div className="custom-scrollbar flex min-h-0 flex-col gap-3 overflow-y-auto pr-1">
             {filteredFriends.map((friend) => {
@@ -163,7 +163,7 @@ export default function InviteFriendsModal({
               return (
                 <div
                   key={friend.id}
-                  className="flex shrink-0 items-center gap-3 rounded-2xl border border-[#ece7f7] bg-white p-3 shadow-xs transition-all hover:border-[#d8cef0] hover:bg-[#FAF9FD]"
+                  className="flex shrink-0 items-center gap-3 rounded-2xl border border-ac-border bg-ac-surface-elevated p-3 shadow-xs transition-all hover:border-ac-border-strong hover:bg-ac-hover"
                 >
                   <button
                     type="button"
@@ -180,9 +180,9 @@ export default function InviteFriendsModal({
                       })
                     }
                     aria-label={`View ${friend.display_name}'s profile`}
-                    className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+                    className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ac-primary-strong"
                   >
-                    <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-[#cfc2f0]">
+                    <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-ac-primary">
                       <Avatar
                         src={friend.avatar_url}
                         name={friend.display_name}
@@ -191,13 +191,13 @@ export default function InviteFriendsModal({
 
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-[#35265b]/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                        className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-ac-overlay text-white opacity-0 transition-opacity group-hover:opacity-100"
                       >
                         <Eye size={18} />
                       </span>
 
                       <span
-                        className={`absolute bottom-0 right-0 z-10 size-3.5 rounded-full border-2 border-white ${
+                        className={`absolute bottom-0 right-0 z-10 size-3.5 rounded-full border-2 border-ac-surface-elevated ${
                           friend.is_online ? 'bg-green-500' : 'bg-gray-400'
                         }`}
                         title={friend.is_online ? 'Online' : 'Offline'}
@@ -206,15 +206,15 @@ export default function InviteFriendsModal({
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <p className="truncate text-sm font-medium text-[#222222] transition-colors group-hover:text-[#584189] sm:text-base">
+                        <p className="truncate text-sm font-medium text-ac-text-strong transition-colors group-hover:text-ac-primary-strong sm:text-base">
                           {friend.display_name}
                         </p>
-                        <span className="hidden shrink-0 rounded-full bg-[#f0ebfb] px-2 py-0.5 text-[11px] font-medium text-[#6e67c5] opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
+                        <span className="hidden shrink-0 rounded-full bg-ac-secondary px-2 py-0.5 text-[11px] font-medium text-ac-primary-strong opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
                           View profile
                         </span>
                       </div>
 
-                      <p className="truncate text-xs text-[#777777] sm:text-sm">
+                      <p className="truncate text-xs text-ac-muted sm:text-sm">
                         @{friend.username}
                       </p>
                     </div>
@@ -225,8 +225,8 @@ export default function InviteFriendsModal({
                     onClick={() => handleInviteFriend(friend.id)}
                     disabled={!canInvite || isInvited || invitingFriendId !== null}
                     className="ml-auto shrink-0 cursor-pointer rounded-xl
-              bg-[#E8E3F5] px-4 py-2 text-sm text-[#585858]
-              transition-colors hover:bg-[#DED7EF]
+              bg-ac-secondary px-4 py-2 text-sm text-ac-text-strong
+              transition-colors hover:bg-ac-secondary-hover
               disabled:cursor-not-allowed disabled:opacity-50
               sm:px-5 sm:py-3"
                   >

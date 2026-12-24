@@ -43,7 +43,7 @@ export default function AdminUsersTable({
     <div>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
-          <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#81719F]" />
+          <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-ac-primary-strong" />
 
           <Input
             type="search"
@@ -70,14 +70,14 @@ export default function AdminUsersTable({
         </div>
       </div>
 
-      <p className="mb-4 text-sm text-[#777777]" aria-live="polite">
+      <p className="mb-4 text-sm text-ac-muted" aria-live="polite">
         Showing {filteredUsers.length} of {users.length} users
       </p>
 
       {/* Users table */}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[650px] text-left">
-          <thead className="bg-[#F5F3FC] text-sm text-[#81719F]">
+          <thead className="bg-ac-surface text-sm text-ac-primary-strong">
             <tr>
               <th scope="col" className="rounded-l-xl px-4 py-4 font-medium">
                 User
@@ -100,22 +100,22 @@ export default function AdminUsersTable({
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-[#E5DFF3]">
+          <tbody className="divide-y divide-ac-border">
             {filteredUsers.map((user) => (
-              <tr key={user.id} className="transition-colors hover:bg-[#FAF9FD]">
+              <tr key={user.id} className="transition-colors hover:bg-ac-hover">
                 <td className="px-4 py-4">
                   <button
                     type="button"
                     onClick={() => onView(user.id)}
                     aria-label={`View ${user.display_name}'s profile`}
-                    className="group flex min-w-0 cursor-pointer items-center gap-3 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+                    className="group flex min-w-0 cursor-pointer items-center gap-3 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ac-primary-strong"
                   >
-                    <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-[#cfc2f0]">
+                    <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-ac-primary">
                       <Avatar src={user.avatar_url} name={user.display_name} size="xs" />
 
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-[#35265b]/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                        className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-ac-overlay text-white opacity-0 transition-opacity group-hover:opacity-100"
                       >
                         <Eye size={16} />
                       </span>
@@ -123,20 +123,20 @@ export default function AdminUsersTable({
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="truncate text-sm font-medium text-[#222222] transition-colors group-hover:text-[#584189]">
+                        <p className="truncate text-sm font-medium text-ac-text-strong transition-colors group-hover:text-ac-primary-strong">
                           {user.display_name}
                         </p>
-                        <span className="hidden shrink-0 rounded-full bg-[#f0ebfb] px-2 py-0.5 text-[11px] font-medium text-[#6e67c5] opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
+                        <span className="hidden shrink-0 rounded-full bg-ac-secondary px-2 py-0.5 text-[11px] font-medium text-ac-primary-strong opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
                           View profile
                         </span>
                       </div>
 
-                      <p className="truncate text-xs text-[#777777]">@{user.username}</p>
+                      <p className="truncate text-xs text-ac-muted">@{user.username}</p>
                     </div>
                   </button>
                 </td>
 
-                <td className="px-4 py-4 text-sm text-[#585858]">{user.email}</td>
+                <td className="px-4 py-4 text-sm text-ac-text">{user.email}</td>
 
                 <td className="px-4 py-4">
                   <StatusBadge
@@ -147,7 +147,7 @@ export default function AdminUsersTable({
                   </StatusBadge>
                 </td>
 
-                <td className="whitespace-nowrap px-4 py-4 text-sm text-[#777777]">
+                <td className="whitespace-nowrap px-4 py-4 text-sm text-ac-muted">
                   {new Date(user.created_at).toLocaleDateString('en-GB')}
                 </td>
                 <td className="px-4 py-4">
@@ -185,7 +185,7 @@ export default function AdminUsersTable({
         </table>
 
         {filteredUsers.length === 0 && (
-          <div className="py-12 text-center text-sm text-[#777777]">
+          <div className="py-12 text-center text-sm text-ac-muted">
             No users match your search.
           </div>
         )}

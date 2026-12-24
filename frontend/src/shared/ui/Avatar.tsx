@@ -48,8 +48,8 @@ export default function Avatar({
   return (
     <div
       className={`flex shrink-0 items-center justify-center
-        overflow-hidden rounded-full bg-ac-background
-        text-[#81719F] ${sizes[size]} ${className}`}
+        overflow-hidden rounded-full bg-ac-secondary
+        text-ac-primary-strong ${sizes[size]} ${className}`}
     >
       {showImage ? (
         <img

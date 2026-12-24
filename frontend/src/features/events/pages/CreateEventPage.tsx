@@ -436,26 +436,26 @@ export default function CreateEventPage() {
       hasNewImages
   return (
     <main className="mt-2 min-h-[calc(100dvh-6rem)] w-full px-2 pb-2">
-      <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-4xl border border-[#e0d9ee] bg-ac-background pt-20 pb-2 px-2">
+      <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-4xl border border-ac-border bg-ac-background pt-20 pb-2 px-2">
         <div className="hero-rings" aria-hidden="true" />
-        <div className="bg-[#f6f5fd]/70 rounded-4xl flex-1 min-h-0 px-2 py-4 flex flex-col gap-4">
+        <div className="bg-ac-surface/75 border border-ac-border/60 rounded-4xl flex-1 min-h-0 px-2 py-4 flex flex-col gap-4">
           <div className="flex items-center gap-2 px-6 py-1">
             <button
               type="button"
               onClick={handleCancel}
               aria-label="Go back"
-              className="cursor-pointer bg-[#e3e0ee] rounded-full p-1 transition-colors hover:bg-[#d7d1e8]"
+              className="cursor-pointer bg-ac-secondary text-ac-text-strong rounded-full p-1 transition-colors hover:bg-ac-secondary-hover"
             >
               <ChevronLeft />
             </button>
-            <h1 className="text-2xl">
+            <h1 className="text-2xl text-ac-text-strong">
               {isEditMode ? 'Edit event details' : 'Fill all fields to create the event'}
             </h1>
           </div>
-          <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto rounded-4xl bg-ac-surface p-2">
+          <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto rounded-4xl border border-ac-border bg-ac-surface p-2">
             {isLoadingEvent ? (
               <div className="flex h-full flex-col items-center justify-center gap-3 py-16">
-                <LoadingSpinner size={34} className="text-[#9281C4]" />
+                <LoadingSpinner size={34} className="text-ac-primary-strong" />
                 <p className="text-sm text-ac-muted">Loading event...</p>
               </div>
             ) : loadEventError ? (
@@ -470,12 +470,12 @@ export default function CreateEventPage() {
             >
               <div className="min-w-0 space-y-6">
                 <section className="space-y-5">
-                  <h2 className="text-xl font-medium text-[#222222]">General info</h2>
+                  <h2 className="text-xl font-medium text-ac-text-strong">General info</h2>
                   <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                     <div className="space-y-2">
                       <div className="flex items-baseline justify-between gap-2">
-                        <label htmlFor="event-title" className="block text-lg text-[#222222]">
-                          Event title<span className="text-red-700 text-[16px]"> *</span>
+                        <label htmlFor="event-title" className="block text-lg text-ac-text-strong">
+                          Event title<span className="text-ac-danger text-[16px]"> *</span>
                         </label>
                         <span className="text-xs text-ac-muted tabular-nums">
                           {form.title.length}/100
@@ -500,8 +500,8 @@ export default function CreateEventPage() {
                       {errors.title && <p className="text-sm text-ac-danger">{errors.title}</p>}
                     </div>
                     <div className="space-y-2">
-                      <label htmlFor="event-category" className="block text-lg  text-[#222222]">
-                        Choose category<span className="text-red-700 text-[16px]"> *</span>
+                      <label htmlFor="event-category" className="block text-lg text-ac-text-strong">
+                        Choose category<span className="text-ac-danger text-[16px]"> *</span>
                       </label>
                       <Select
                         id="event-category"
@@ -529,13 +529,13 @@ export default function CreateEventPage() {
                     </div>
                   </div>
                 </section>
-                <section className="space-y-5 border-t border-[#D9D9D9] pt-6">
-                  <h2 className="text-xl font-medium text-[#222222]">Location and date</h2>
+                <section className="space-y-5 border-t border-ac-border pt-6">
+                  <h2 className="text-xl font-medium text-ac-text-strong">Location and date</h2>
 
                   <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                     <div className="space-y-2">
-                      <label htmlFor="event-place" className="block text-lg">
-                        Event location<span className="text-red-700 text-[16px]"> *</span>
+                      <label htmlFor="event-place" className="block text-lg text-ac-text-strong">
+                        Event location<span className="text-ac-danger text-[16px]"> *</span>
                       </label>
 
                       <div className="relative">
@@ -560,7 +560,7 @@ export default function CreateEventPage() {
                           onClick={() => setIsMapPickerOpen(true)}
                           aria-label="Pick location on UM6P campus map"
                           title="Pick location on campus map"
-                          className="absolute top-1/2 right-2.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-[#efeaf9] text-[#584189] transition-colors hover:bg-[#ded4f5]"
+                          className="absolute top-1/2 right-2.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-ac-secondary text-ac-primary-strong transition-colors hover:bg-ac-secondary-hover"
                         >
                           <MapPin size={18} aria-hidden="true" />
                         </button>
@@ -568,8 +568,8 @@ export default function CreateEventPage() {
                       {errors.place && <p className="text-sm text-ac-danger">{errors.place}</p>}
                     </div>
                     <div className="space-y-2">
-                      <label htmlFor="event-date" className="block text-lg">
-                        Event date<span className="text-red-700 text-[16px]"> *</span>
+                      <label htmlFor="event-date" className="block text-lg text-ac-text-strong">
+                        Event date<span className="text-ac-danger text-[16px]"> *</span>
                       </label>
 
                       <Input
@@ -590,8 +590,8 @@ export default function CreateEventPage() {
                       {errors.date && <p className="text-sm text-ac-danger">{errors.date}</p>}
                     </div>
                     <div className="space-y-2 relative">
-                      <label htmlFor="event-start-time" className="block text-lg">
-                        Event start time<span className="text-red-700 text-[16px]"> *</span>
+                      <label htmlFor="event-start-time" className="block text-lg text-ac-text-strong">
+                        Event start time<span className="text-ac-danger text-[16px]"> *</span>
                       </label>
                       <Input
                         id="event-start-time"
@@ -612,8 +612,8 @@ export default function CreateEventPage() {
                       )}
                     </div>
                     <div className="space-y-2 relative">
-                      <label htmlFor="event-end-time" className="block text-lg">
-                        Event end time<span className="text-red-700 text-[16px]"> *</span>
+                      <label htmlFor="event-end-time" className="block text-lg text-ac-text-strong">
+                        Event end time<span className="text-ac-danger text-[16px]"> *</span>
                       </label>
                       <Input
                         id="event-end-time"
@@ -637,15 +637,15 @@ export default function CreateEventPage() {
                   <div>
                     <label
                       htmlFor="event-members"
-                      className="block text-lg font-medium text-ac-text"
+                      className="block text-lg font-medium text-ac-text-strong"
                     >
-                      Event max members<span className="text-red-700 text-[16px]"> *</span>
+                      Event max members<span className="text-ac-danger text-[16px]"> *</span>
                     </label>
-                    <p className="mt-1 text-sm text-[#969696]">Drag to select the number</p>
+                    <p className="mt-1 text-sm text-ac-muted">Drag to select the number</p>
                   </div>
                   <div>
-                    <div className="bg-[#EFEBF9] h-[2px] w-full mb-2"></div>
-                    <div className="rounded-2xl bg-[#EFEBF9] px-5 py-3 ">
+                    <div className="bg-ac-border h-[2px] w-full mb-2"></div>
+                    <div className="rounded-2xl bg-ac-secondary/70 px-5 py-3">
                       <div className="relative flex h-10 items-center ">
                         <div
                           aria-hidden="true"
@@ -658,7 +658,7 @@ export default function CreateEventPage() {
                               <span
                                 key={number}
                                 className={`size-1 rounded-full sm:size-2 ${
-                                  number <= form.needed_people ? 'bg-ac-primary' : 'bg-[#ded4f4]'
+                                  number <= form.needed_people ? 'bg-ac-primary-strong' : 'bg-ac-border-strong'
                                 }`}
                               />
                             )
@@ -691,13 +691,13 @@ export default function CreateEventPage() {
                               100
                             }%`,
                           }}
-                          className="pointer-events-none absolute top-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#b6a1e7] bg-[#eee7fa] text-sm font-medium text-[#45365b] shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-violet-600 peer-focus-visible:ring-offset-2"
+                          className="pointer-events-none absolute top-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ac-primary-strong bg-ac-surface-elevated text-sm font-medium text-ac-text-strong shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ac-primary-strong peer-focus-visible:ring-offset-2"
                         >
                           {form.needed_people}
                         </div>
                       </div>
                     </div>
-                    <div className="bg-[#EFEBF9] h-[2px] w-full mt-2"></div>
+                    <div className="bg-ac-border h-[2px] w-full mt-2"></div>
                     {errors.needed_people && (
                       <p className="mt-2 text-sm text-ac-danger">{errors.needed_people}</p>
                     )}
@@ -705,8 +705,8 @@ export default function CreateEventPage() {
                 </section>
               </div>
 
-              <section className="min-w-0 space-y-5 border-t border-[#D9D9D9] pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
-                <h2 className="text-xl font-medium text-[#222222]">Extra info</h2>
+              <section className="min-w-0 space-y-5 border-t border-ac-border pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+                <h2 className="text-xl font-medium text-ac-text-strong">Extra info</h2>
 
                 <div className="flex flex-col gap-2">
                   <div className="flex items-baseline justify-between gap-2">
@@ -760,9 +760,9 @@ export default function CreateEventPage() {
                     {galleryItems.length === 0 ? (
                       <label
                         htmlFor="event-image"
-                        className="flex h-56 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#BEB0E8] bg-white text-ac-text transition-colors hover:border-[#908AE0] hover:bg-[#faf8ff]"
+                        className="flex h-56 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-ac-border-strong bg-ac-surface-elevated text-ac-text transition-colors hover:border-ac-primary-strong hover:bg-ac-hover"
                       >
-                        <div className="flex items-center justify-center gap-3 rounded-xl border border-[#BEB0E8] bg-[#EFEBF9] px-5 py-3 text-base text-[#4f4863] sm:text-lg">
+                        <div className="flex items-center justify-center gap-3 rounded-xl border border-ac-border-strong bg-ac-secondary px-5 py-3 text-base text-ac-text-strong sm:text-lg">
                           <Upload size={20} />
                           <p>Upload images</p>
                         </div>
@@ -775,7 +775,7 @@ export default function CreateEventPage() {
                         {galleryItems.map((item, index) => (
                           <div
                             key={item.id}
-                            className="group relative aspect-video overflow-hidden rounded-xl border border-[#dcd4ef] bg-[#efeaf9]"
+                            className="group relative aspect-video overflow-hidden rounded-xl border border-ac-border bg-ac-secondary"
                           >
                             <img
                               src={item.previewUrl}
@@ -783,7 +783,7 @@ export default function CreateEventPage() {
                               className="size-full object-cover"
                             />
                             {index === 0 && (
-                              <span className="absolute top-1.5 left-1.5 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-[#442477] shadow-xs">
+                              <span className="absolute top-1.5 left-1.5 rounded-full bg-ac-surface-elevated/95 px-2 py-0.5 text-[10px] font-semibold text-ac-text-strong shadow-xs">
                                 Cover
                               </span>
                             )}
@@ -803,9 +803,9 @@ export default function CreateEventPage() {
                         {galleryItems.length < MAX_EVENT_IMAGES && !isSubmitting && (
                           <label
                             htmlFor="event-image"
-                            className="flex aspect-video cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#BEB0E8] bg-white text-xs font-medium text-[#5c5373] transition-colors hover:border-[#908AE0] hover:bg-[#f6f3fd]"
+                            className="flex aspect-video cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-ac-border-strong bg-ac-surface-elevated text-xs font-medium text-ac-text transition-colors hover:border-ac-primary-strong hover:bg-ac-hover"
                           >
-                            <Plus size={20} className="text-[#7c6cc4]" aria-hidden="true" />
+                            <Plus size={20} className="text-ac-primary-strong" aria-hidden="true" />
                             <span>Add photo</span>
                           </label>
                         )}
@@ -815,29 +815,29 @@ export default function CreateEventPage() {
                     {isUploading && (
                       <div
                         role="status"
-                        className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-2xl bg-white/80 backdrop-blur-xs"
+                        className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-2xl bg-ac-surface/85 backdrop-blur-xs"
                       >
-                        <LoadingSpinner size={36} className="text-ac-primary" />
+                        <LoadingSpinner size={36} className="text-ac-primary-strong" />
                         <p className="text-sm font-medium text-ac-text">Updating images...</p>
                       </div>
                     )}
                   </div>
                   {imageError && <p className="text-sm text-ac-danger">{imageError}</p>}
-                  <p className="font-inter px-1 pt-4 pb-3 text-sm font-normal text-[#4b4757]">
+                  <p className="font-inter px-1 pt-4 pb-3 text-sm font-normal text-ac-muted">
                     NOTE: Events can be edited anytime while applications are still open.
                   </p>
                   <div className="flex items-center gap-4 sm:gap-10">
                     <button
                       onClick={handleCancel}
                       type="button"
-                      className="w-[37%] cursor-pointer rounded-lg border border-[#A2A2A2] bg-[#EEEEEE] py-4 text-lg text-[#5C5C5C] transition-colors hover:bg-[#E2E2E2] sm:text-xl"
+                      className="w-[37%] cursor-pointer rounded-lg border border-ac-border-strong bg-ac-surface py-4 text-lg text-ac-text transition-colors hover:bg-ac-hover sm:text-xl"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="flex w-[63%] cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#B4A4E5] bg-[#E2DCF5] py-4 text-lg text-[#442477] font-medium transition-colors hover:bg-[#D5CBF0] disabled:cursor-not-allowed disabled:opacity-60 sm:text-xl"
+                      className="flex w-[63%] cursor-pointer items-center justify-center gap-2 rounded-lg border border-ac-primary bg-ac-secondary py-4 text-lg text-ac-text-strong font-medium transition-colors hover:border-ac-primary-strong hover:bg-ac-primary-strong hover:text-ac-on-primary disabled:cursor-not-allowed disabled:opacity-60 sm:text-xl"
                     >
                       {isSubmitting ? (
                         <>

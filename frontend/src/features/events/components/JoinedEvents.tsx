@@ -7,10 +7,14 @@ import { resolveImageUrl } from '../../../shared/utils/resolveImageUrl'
 import Button from '../../../shared/ui/Button'
 
 const statusStyles: Record<ApplicationStatus, string> = {
-  pending: 'bg-[#FFF2CC] border-[#E9D18B] text-[#947322]',
-  accepted: 'bg-[#E5F5E6] border-[#B3DEB7] text-[#397548]',
-  rejected: 'bg-[#FBE5E7] border-[#F5B9C0] text-[#A94C55]',
-  withdrawn: 'bg-[#DBE2FC] border-[#B7C5FA] text-[#43558C]',
+  pending:
+    'bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-950/50 dark:border-amber-900/60 dark:text-amber-200',
+  accepted:
+    'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/50 dark:border-emerald-900/60 dark:text-emerald-200',
+  rejected:
+    'bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-950/50 dark:border-rose-900/60 dark:text-rose-200',
+  withdrawn:
+    'bg-indigo-50 border-indigo-200 text-indigo-800 dark:bg-indigo-950/50 dark:border-indigo-900/60 dark:text-indigo-200',
 }
 
 const statusLabels: Record<ApplicationStatus, string> = {
@@ -71,19 +75,19 @@ export default function JoinedEvents({
   })
   const emptyState = (
     <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
-      <div className="flex size-16 items-center justify-center rounded-full bg-[#E5DEF5]">
+      <div className="flex size-16 items-center justify-center rounded-full bg-ac-secondary">
         {events.length === 0 ? (
-          <CalendarDays size={30} className="text-[#81719F]" />
+          <CalendarDays size={30} className="text-ac-primary-strong" />
         ) : (
-          <SearchX size={30} className="text-[#81719F]" />
+          <SearchX size={30} className="text-ac-primary-strong" />
         )}
       </div>
 
-      <h3 className="text-lg font-medium text-[#333333]">
+      <h3 className="text-lg font-medium text-ac-text-strong">
         {events.length === 0 ? 'No joined events yet' : 'No matching events'}
       </h3>
 
-      <p className="text-sm text-[#777777]">
+      <p className="text-sm text-ac-muted">
         {events.length === 0
           ? 'Explore activities and join your first event.'
           : 'Try adjusting your filters to find more events.'}
@@ -92,7 +96,7 @@ export default function JoinedEvents({
       {events.length === 0 ? (
         <Link
           to="/explore"
-          className="mt-2 inline-flex items-center gap-2 rounded-full bg-ac-secondary px-5 py-2 text-sm font-medium text-ac-text transition-colors hover:bg-ac-primary"
+          className="mt-2 inline-flex items-center gap-2 rounded-full bg-ac-secondary px-5 py-2 text-sm font-medium text-ac-text-strong transition-colors hover:bg-ac-primary-strong hover:text-ac-on-primary"
         >
           Explore events
         </Link>
@@ -119,7 +123,7 @@ export default function JoinedEvents({
               return (
                 <article
                   key={event.id}
-                  className="flex flex-col gap-3 rounded-2xl border border-[#E5E5E5] bg-[#F5F3FC] p-3 text-sm text-[#222222]"
+                  className="flex flex-col gap-3 rounded-2xl border border-ac-border bg-ac-surface-elevated p-3 text-sm text-ac-text"
                 >
                   <div className="flex items-start gap-3">
                     <Link to={`/events/${event.id}`} className="shrink-0">
@@ -137,7 +141,7 @@ export default function JoinedEvents({
                       <div className="flex items-start justify-between gap-2">
                         <Link
                           to={`/events/${event.id}`}
-                          className="line-clamp-2 text-base font-medium text-[#222222] hover:text-[#584189] hover:underline"
+                          className="line-clamp-2 text-base font-medium text-ac-text-strong hover:text-ac-primary-strong hover:underline"
                         >
                           {event.title}
                         </Link>
@@ -145,22 +149,22 @@ export default function JoinedEvents({
                           className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
                             status
                               ? statusStyles[status]
-                              : 'border-[#D4D4D4] bg-[#EEEEEE] text-[#686868]'
+                              : 'border-ac-border-strong bg-ac-surface text-ac-muted'
                           }`}
                         >
                           {status ? statusLabels[status] : 'Unknown'}
                         </span>
                       </div>
-                      <p className="mt-1 truncate text-xs text-[#666666]">{event.place}</p>
-                      <p className="mt-0.5 text-xs text-[#666666]">
+                      <p className="mt-1 truncate text-xs text-ac-muted">{event.place}</p>
+                      <p className="mt-0.5 text-xs text-ac-muted">
                         {date} · {startTime} - {endTime}
                       </p>
                     </div>
                   </div>
-                  <div className="flex justify-end border-t border-[#E5DFF3] pt-2 text-xs">
+                  <div className="flex justify-end border-t border-ac-border pt-2 text-xs">
                     <Link
                       to={`/events/${event.id}`}
-                      className="inline-flex items-center gap-1 font-medium text-[#584189] hover:underline"
+                      className="inline-flex items-center gap-1 font-medium text-ac-primary-strong hover:underline"
                     >
                       Details <ExternalLink size={14} aria-hidden="true" />
                     </Link>
@@ -173,7 +177,7 @@ export default function JoinedEvents({
       {/* Desktop table */}
       <div className="hidden w-full overflow-x-auto md:block">
         <div className="min-w-[900px]">
-          <div className="grid grid-cols-[1fr_1.3fr_1.3fr_1.6fr_1fr_0.5fr] items-center gap-4 px-4 pb-6 pt-4 text-center text-sm text-[#777777]">
+          <div className="grid grid-cols-[1fr_1.3fr_1.3fr_1.6fr_1fr_0.5fr] items-center gap-4 px-4 pb-6 pt-4 text-center text-sm text-ac-muted">
             <span>Event image</span>
             <span>Event title</span>
             <span>Event location</span>
@@ -189,7 +193,7 @@ export default function JoinedEvents({
               return (
                 <div
                   key={event.id}
-                  className="grid grid-cols-[1fr_1.3fr_1.3fr_1.6fr_1fr_0.5fr] items-center gap-4 rounded-xl border border-[#E5E5E5] bg-[#F5F3FC] px-4 py-3 text-center text-sm text-[#222222] transition-colors hover:bg-[#EEEAF9]"
+                  className="grid grid-cols-[1fr_1.3fr_1.3fr_1.6fr_1fr_0.5fr] items-center gap-4 rounded-xl border border-ac-border bg-ac-surface-elevated px-4 py-3 text-center text-sm text-ac-text transition-colors hover:bg-ac-hover"
                 >
                   <Link to={`/events/${event.id}`} className="block">
                     <img
@@ -205,7 +209,7 @@ export default function JoinedEvents({
 
                   <Link
                     to={`/events/${event.id}`}
-                    className="font-medium transition-colors hover:text-[#584189] hover:underline"
+                    className="font-medium text-ac-text-strong transition-colors hover:text-ac-primary-strong hover:underline"
                   >
                     {event.title}
                   </Link>
@@ -222,7 +226,9 @@ export default function JoinedEvents({
                   <span
                     className={`mx-auto rounded-full border px-3 py-1
                     text-xs font-medium ${
-                      status ? statusStyles[status] : 'bg-[#EEEEEE] border-[#D4D4D4] text-[#686868]'
+                      status
+                        ? statusStyles[status]
+                        : 'bg-ac-surface border-ac-border-strong text-ac-muted'
                     }`}
                   >
                     {status ? statusLabels[status] : 'Unknown'}
@@ -232,7 +238,7 @@ export default function JoinedEvents({
                     to={`/events/${event.id}`}
                     aria-label={`View ${event.title} details`}
                     title="View event details"
-                    className="mx-auto cursor-pointer rounded-full p-1.5 transition-colors hover:bg-[#DED7EF]"
+                    className="mx-auto cursor-pointer rounded-full p-1.5 text-ac-text transition-colors hover:bg-ac-secondary"
                   >
                     <ExternalLink size={20} />
                   </Link>

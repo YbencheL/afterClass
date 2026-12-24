@@ -29,7 +29,7 @@ export default function MessageInput({ onSend, isConnected }: MessageInputProps)
   }
   return (
     <form onSubmit={handleSubmit} className="shrink-0 p-4">
-      <div className="flex items-center gap-3 rounded-2xl border border-[#DFE4F6] bg-[#F8F7FD] p-2">
+      <div className="flex items-center gap-3 rounded-2xl border border-ac-border bg-ac-input p-2 focus-within:border-ac-primary-strong">
         <input
           type="text"
           name="message"
@@ -38,19 +38,19 @@ export default function MessageInput({ onSend, isConnected }: MessageInputProps)
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Type something..."
           maxLength={2000}
-          className="min-w-0 flex-1 bg-transparent px-4 py-2 outline-none placeholder:text-[#999999]"
+          className="min-w-0 flex-1 bg-transparent px-4 py-2 text-ac-text outline-none placeholder:text-ac-muted"
         />
 
         <button
           type="submit"
           disabled={!message.trim() || !isConnected}
-          className="shrink-0 cursor-pointer rounded-xl border border-[#C8BCEC] bg-[#E1DBF5] px-8 py-2 text-[#585858] transition-colors hover:bg-[#d4cbe7] disabled:cursor-not-allowed disabled:opacity-50"
+          className="shrink-0 cursor-pointer rounded-xl border border-ac-border-strong bg-ac-secondary px-8 py-2 text-ac-text-strong transition-colors hover:bg-ac-secondary-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           Send
         </button>
       </div>
       {error && (
-        <p role="alert" className="mt-2 text-sm text-red-500">
+        <p role="alert" className="mt-2 text-sm text-ac-danger">
           {error}
         </p>
       )}

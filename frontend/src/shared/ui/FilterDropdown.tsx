@@ -65,13 +65,13 @@ export default function FilterDropdown({
         aria-expanded={isOpen}
         aria-controls={listboxId}
         onClick={() => setIsOpen((previous) => !previous)}
-        className={`flex w-full cursor-pointer items-center gap-2 rounded-full border border-white bg-white/85 py-2.5 pr-3.5 pl-3.5 text-left text-sm text-ac-text shadow-sm transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-violet-600 ${buttonClassName}`}
+        className={`flex w-full cursor-pointer items-center gap-2 rounded-full border border-ac-border bg-ac-surface-elevated/90 py-2.5 pr-3.5 pl-3.5 text-left text-sm text-ac-text shadow-sm transition-colors hover:bg-ac-surface-elevated focus-visible:outline-2 focus-visible:outline-ac-primary-strong ${buttonClassName}`}
       >
-        {Icon && <Icon aria-hidden="true" className="size-4 shrink-0 text-[#59555f]" />}
+        {Icon && <Icon aria-hidden="true" className="size-4 shrink-0 text-ac-muted" />}
         <span className="min-w-0 flex-1 truncate">{selectedOption?.label}</span>
         <ChevronDown
           aria-hidden="true"
-          className={`size-4 shrink-0 text-[#59555f] transition-transform duration-150 ${
+          className={`size-4 shrink-0 text-ac-muted transition-transform duration-150 ${
             isOpen ? 'rotate-180' : ''
           }`}
         />
@@ -82,7 +82,7 @@ export default function FilterDropdown({
           id={listboxId}
           role="listbox"
           aria-label={ariaLabel}
-          className={`custom-scrollbar absolute top-full z-40 mt-2 max-h-64 min-w-full w-max overflow-y-auto rounded-2xl border border-[#E0D9EE] bg-white/95 p-1.5 shadow-[0_14px_34px_rgba(53,38,91,0.16)] backdrop-blur-md ${
+          className={`custom-scrollbar absolute top-full z-40 mt-2 max-h-64 min-w-full w-max overflow-y-auto rounded-2xl border border-ac-border bg-ac-surface-elevated/95 p-1.5 shadow-lg backdrop-blur-md ${
             align === 'right' ? 'right-0' : 'left-0'
           }`}
         >
@@ -98,12 +98,12 @@ export default function FilterDropdown({
                   }}
                   className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors ${
                     isSelected
-                      ? 'bg-[#e4dcf7] font-medium text-[#442477]'
-                      : 'text-[#333333] hover:bg-[#f3effc]'
+                      ? 'bg-ac-secondary font-medium text-ac-text-strong'
+                      : 'text-ac-text hover:bg-ac-hover'
                   }`}
                 >
                   <span className="whitespace-nowrap">{option.label}</span>
-                  {isSelected && <Check className="size-4 shrink-0 text-[#584189]" aria-hidden="true" />}
+                  {isSelected && <Check className="size-4 shrink-0 text-ac-primary-strong" aria-hidden="true" />}
                 </button>
               </li>
             )

@@ -22,7 +22,7 @@ export default function StarRating({
           <Star
             size={size}
             fill={isFilled ? 'currentColor' : 'none'}
-            className={isFilled ? 'text-yellow-500' : 'text-[#C9C3D6]'}
+            className={isFilled ? 'text-yellow-500' : 'text-ac-border-strong'}
             aria-hidden="true"
           />
         )

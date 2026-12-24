@@ -111,13 +111,15 @@ export default function PrivacySettings({
   }
 
   return (
-    <section className="flex flex-col gap-4 border-t border-[#d0d0d0] pt-5">
-      <h3 className="text-xl underline underline-offset-2 xl:text-[22px]">Privacy & Data</h3>
+    <section className="flex flex-col gap-4 border-t border-ac-border pt-5">
+      <h3 className="text-xl text-ac-text-strong underline underline-offset-2 xl:text-[22px]">
+        Privacy & Data
+      </h3>
 
       <div className="flex flex-col gap-3">
-        <h4 className="text-lg text-[#333333]">Export personal data</h4>
+        <h4 className="text-lg text-ac-text-strong">Export personal data</h4>
 
-        <p className="text-sm text-[#606060]">
+        <p className="text-sm text-ac-muted">
           Download a copy of your personal information, events, messages and other account data.
         </p>
 
@@ -125,7 +127,7 @@ export default function PrivacySettings({
           type="button"
           onClick={() => void handleExportData()}
           disabled={!!pending}
-          className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl bg-[#e0daf2] px-4 py-3 text-[#606060] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl bg-ac-secondary px-4 py-3 text-ac-text-strong transition-colors hover:bg-ac-secondary-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Download size={20} />
 
@@ -134,20 +136,20 @@ export default function PrivacySettings({
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-ac-danger">
           {error}
         </p>
       )}
 
       {success && (
-        <p role="status" className="text-sm text-green-700">
+        <p role="status" className="text-sm text-ac-success">
           {success}
         </p>
       )}
-      <div className="flex flex-col gap-3 border-t border-[#d0d0d0] pt-4">
-        <h4 className="text-lg text-[#A94C55]">Delete account</h4>
+      <div className="flex flex-col gap-3 border-t border-ac-border pt-4">
+        <h4 className="text-lg text-ac-danger">Delete account</h4>
 
-        <p className="text-sm text-[#606060]">
+        <p className="text-sm text-ac-muted">
           Permanently delete your account and anonymize your personal information.
         </p>
 
@@ -156,7 +158,7 @@ export default function PrivacySettings({
             type="button"
             disabled={!!pending}
             onClick={() => setIsDeleteOpen(true)}
-            className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl bg-[#FBE5E7] px-4 py-3 text-[#A94C55] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-ac-danger transition-colors hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-800/60 dark:bg-red-950/45 dark:text-red-300 dark:hover:bg-red-950/75"
           >
             <Trash2 size={20} />
             Delete account
@@ -167,16 +169,16 @@ export default function PrivacySettings({
               event.preventDefault()
               void handleDeleteAccount()
             }}
-            className="flex flex-col gap-3 rounded-xl border border-[#E8C4C8] bg-white p-4"
+            className="flex flex-col gap-3 rounded-xl border border-red-200 bg-ac-surface-elevated p-4 dark:border-red-800/60"
           >
-            <h4 className="font-medium text-[#A94C55]">Confirm account deletion</h4>
+            <h4 className="font-medium text-ac-danger">Confirm account deletion</h4>
 
-            <p className="text-sm text-[#606060]">
+            <p className="text-sm text-ac-muted">
               This action cannot be undone. Your existing messages and ratings will remain visible
               under "Deleted User".
             </p>
 
-            <label className="flex flex-col gap-1 text-sm">
+            <label className="flex flex-col gap-1 text-sm text-ac-text">
               Email address
               <input
                 type="email"
@@ -187,12 +189,12 @@ export default function PrivacySettings({
                 placeholder="Confirm your email"
                 required
                 disabled={!!pending}
-                className="w-full rounded-xl border border-[#d0d0d0] px-3 py-2"
+                className="w-full rounded-xl border border-ac-border-strong bg-ac-input px-3 py-2 text-ac-text placeholder:text-ac-muted/80 outline-none focus:border-ac-primary-strong"
               />
             </label>
 
             {requiresPassword && (
-              <label className="flex flex-col gap-1 text-sm">
+              <label className="flex flex-col gap-1 text-sm text-ac-text">
                 Password
                 <input
                   type="password"
@@ -203,13 +205,13 @@ export default function PrivacySettings({
                   autoComplete="current-password"
                   required
                   disabled={!!pending}
-                  className="w-full rounded-xl border border-[#d0d0d0] px-3 py-2"
+                  className="w-full rounded-xl border border-ac-border-strong bg-ac-input px-3 py-2 text-ac-text placeholder:text-ac-muted/80 outline-none focus:border-ac-primary-strong"
                 />
               </label>
             )}
 
             {requiresTwoFactor && (
-              <label className="flex flex-col gap-1 text-sm">
+              <label className="flex flex-col gap-1 text-sm text-ac-text">
                 Authentication code
                 <input
                   type="text"
@@ -222,13 +224,13 @@ export default function PrivacySettings({
                   required
                   maxLength={6}
                   disabled={!!pending}
-                  className="w-full rounded-xl border border-[#d0d0d0] px-3 py-2"
+                  className="w-full rounded-xl border border-ac-border-strong bg-ac-input px-3 py-2 text-ac-text placeholder:text-ac-muted/80 outline-none focus:border-ac-primary-strong"
                 />
               </label>
             )}
 
             {deleteError && (
-              <p role="alert" className="text-sm text-red-700">
+              <p role="alert" className="text-sm text-ac-danger">
                 {deleteError}
               </p>
             )}
@@ -238,7 +240,7 @@ export default function PrivacySettings({
                 type="button"
                 onClick={handleCancelDeletion}
                 disabled={!!pending}
-                className="cursor-pointer rounded-xl bg-[#e7e7e7] px-4 py-2 text-[#606060] disabled:opacity-50"
+                className="cursor-pointer rounded-xl border border-ac-border bg-ac-hover px-4 py-2 text-ac-text transition-colors hover:bg-ac-secondary disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -246,7 +248,7 @@ export default function PrivacySettings({
               <button
                 type="submit"
                 disabled={!!pending}
-                className="cursor-pointer rounded-xl bg-[#A94C55] px-4 py-2 text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="cursor-pointer rounded-xl bg-red-600 px-4 py-2 text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {pending === 'delete-account' ? 'Deleting...' : 'Delete permanently'}
               </button>

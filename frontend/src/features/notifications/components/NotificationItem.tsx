@@ -32,22 +32,24 @@ export default function NotificationItem({
       className={`flex w-full shrink-0 cursor-pointer items-start
         gap-3 rounded-2xl p-3 text-left transition-colors
         disabled:cursor-default ${
-          notification.is_read ? 'bg-white' : 'bg-[#E8E3F5] hover:bg-[#DED7EF]'
+          notification.is_read
+            ? 'bg-ac-surface-elevated hover:bg-ac-hover'
+            : 'bg-ac-secondary hover:bg-ac-secondary-hover'
         }`}
     >
       <div className="min-w-0 flex-1">
-        <p className="font-medium text-[#333333]">{notification.title}</p>
+        <p className="font-medium text-ac-text-strong">{notification.title}</p>
 
-        <p className="mt-1 text-sm text-[#585858]">{notificationMessages[notification.type]}</p>
+        <p className="mt-1 text-sm text-ac-text">{notificationMessages[notification.type]}</p>
 
-        <p className="mt-2 text-xs text-[#969696]">
+        <p className="mt-2 text-xs text-ac-muted">
           {new Date(notification.created_at).toLocaleString()}
         </p>
       </div>
       {!notification.is_read && (
         <span
           className="mt-2 size-2 shrink-0
-          rounded-full bg-[#9281C4]"
+          rounded-full bg-ac-primary-strong"
         />
       )}
     </button>

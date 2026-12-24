@@ -129,12 +129,12 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
 
   return (
     <section className="flex flex-col gap-4 px-2 pb-3">
-      <h3 className="text-2xl text-[#222222]">Event ratings</h3>
+      <h3 className="text-2xl text-ac-text-strong">Event ratings</h3>
 
       {isLoading ? (
         <div className="flex items-center justify-center gap-2 py-6">
-          <LoadingSpinner size={22} className=" text-[#9281C4]" />
-          <span className="text-sm text-[#777777]">Loading ratings...</span>
+          <LoadingSpinner size={22} className="text-ac-primary-strong" />
+          <span className="text-sm text-ac-muted">Loading ratings...</span>
         </div>
       ) : error ? (
         <div className="flex flex-col items-start gap-3">
@@ -143,7 +143,7 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
           <button
             type="button"
             onClick={reloadRatings}
-            className="cursor-pointer rounded-xl bg-[#D8CFEE] px-4 py-2 text-sm text-[#504a59] hover:bg-[#C9BDE5]"
+            className="cursor-pointer rounded-xl bg-ac-secondary px-4 py-2 text-sm text-ac-text-strong hover:bg-ac-secondary-hover"
           >
             Try again
           </button>
@@ -153,11 +153,11 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
           <div className="flex flex-wrap items-center gap-2">
             <Star size={28} fill="currentColor" className="text-yellow-500" />
 
-            <span className="text-3xl text-[#222222]">
+            <span className="text-3xl text-ac-text-strong">
               {data.average_rating?.toFixed(1) ?? '—'}
             </span>
 
-            <span className="text-[#777777]">
+            <span className="text-ac-muted">
               / 5 · {data.rating_count} {data.rating_count === 1 ? 'rating' : 'ratings'}
             </span>
           </div>
@@ -169,20 +169,20 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
             </Alert>
           ) : canRate ? (
             <form
-              className="flex flex-col gap-3 rounded-xl bg-[#F5F3FC] p-4"
+              className="flex flex-col gap-3 rounded-xl border border-ac-border bg-ac-surface p-4"
               onSubmit={(event) => {
                 event.preventDefault()
                 void handleSubmitRating()
               }}
             >
-              <h4 className="text-lg text-[#222222]">Rate your experience</h4>
+              <h4 className="text-lg text-ac-text-strong">Rate your experience</h4>
 
-              <p className="text-sm text-[#777777]">How was the event?</p>
+              <p className="text-sm text-ac-muted">How was the event?</p>
 
               <div className="flex items-center gap-3">
                 <StarRating value={score} onChange={setScore} disabled={isSubmitting} size={30} />
 
-                <span className="text-sm text-[#777777]">{score}/5</span>
+                <span className="text-sm text-ac-muted">{score}/5</span>
               </div>
 
               <Textarea
@@ -197,7 +197,7 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
                 className="resize-none text-sm"
               />
 
-              <span className="text-right text-xs text-[#777777]">{comment.length}/500</span>
+              <span className="text-right text-xs text-ac-muted">{comment.length}/500</span>
 
               {hasSubmitted && (
                 <Alert variant="success">Your rating has been submitted successfully!</Alert>
@@ -208,20 +208,25 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
               <button
                 type="submit"
                 disabled={score === 0 || isSubmitting}
-                className="cursor-pointer rounded-xl bg-[#D8CFEE] px-4 py-3 text-[#504a59] transition-colors hover:bg-[#C9BDE5] disabled:cursor-not-allowed disabled:opacity-50"
+                className="cursor-pointer rounded-xl bg-ac-secondary px-4 py-3 text-ac-text-strong font-medium transition-colors hover:bg-ac-secondary-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSubmitting ? 'Submitting...' : 'Submit rating'}
               </button>
             </form>
           ) : isAcceptedParticipant && !isRatingWindowOpen ? (
-            <p className="text-sm text-[#777777]">The rating period has ended.</p>
+            <p className="text-sm text-ac-muted">The rating period has ended.</p>
           ) : null}
 
           {data.ratings.length === 0 ? (
-            <p className="rounded-xl bg-[#F5F3FC] p-4 text-sm text-[#777777]">No ratings yet.</p>
+            <p className="rounded-xl border border-ac-border bg-ac-surface p-4 text-sm text-ac-muted">
+              No ratings yet.
+            </p>
           ) : (
             data.ratings.map((rating) => (
-              <article key={rating.id} className="flex flex-col gap-3 rounded-xl bg-[#F5F3FC] p-3">
+              <article
+                key={rating.id}
+                className="flex flex-col gap-3 rounded-xl border border-ac-border bg-ac-surface p-3"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <button
                     type="button"
@@ -232,9 +237,9 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
                       })
                     }
                     aria-label={`View ${rating.rater.display_name}'s profile`}
-                    className="group flex min-w-0 cursor-pointer items-center gap-3 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+                    className="group flex min-w-0 cursor-pointer items-center gap-3 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ac-primary-strong"
                   >
-                    <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-[#cfc2f0]">
+                    <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-ac-primary">
                       <Avatar
                         src={rating.rater.avatar_url}
                         name={rating.rater.display_name}
@@ -243,7 +248,7 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
 
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-[#35265b]/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                        className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-ac-overlay text-white opacity-0 transition-opacity group-hover:opacity-100"
                       >
                         <Eye size={16} />
                       </span>
@@ -251,15 +256,15 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="truncate font-medium text-[#222222] transition-colors group-hover:text-[#584189]">
+                        <p className="truncate font-medium text-ac-text-strong transition-colors group-hover:text-ac-primary-strong">
                           {rating.rater.display_name}
                         </p>
-                        <span className="hidden shrink-0 rounded-full bg-[#f0ebfb] px-2 py-0.5 text-[11px] font-medium text-[#6e67c5] opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
+                        <span className="hidden shrink-0 rounded-full bg-ac-secondary px-2 py-0.5 text-[11px] font-medium text-ac-primary-strong opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
                           View profile
                         </span>
                       </div>
 
-                      <p className="text-xs text-[#777777]">
+                      <p className="text-xs text-ac-muted">
                         {new Date(rating.created_at).toLocaleDateString('en-GB')}
                       </p>
                     </div>
@@ -269,7 +274,7 @@ export default function EventRatingsSection({ event, now }: EventRatingsSectionP
                 </div>
 
                 {rating.comment && (
-                  <p className="whitespace-pre-wrap wrap-break-word text-sm text-[#585858]">
+                  <p className="whitespace-pre-wrap wrap-break-word text-sm text-ac-text">
                     {rating.comment}
                   </p>
                 )}

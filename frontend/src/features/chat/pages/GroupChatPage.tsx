@@ -29,7 +29,7 @@ function GroupChatFeedback({ title, message, type = 'error' }: GroupChatFeedback
       <div
         className="relative isolate flex min-h-[98dvh]
         flex-col overflow-hidden rounded-4xl
-        border border-[#e0d9ee] bg-ac-background
+        border border-ac-border bg-ac-background
         pt-[90px] pb-2 px-2"
       >
         <div className="hero-rings" aria-hidden="true" />
@@ -38,19 +38,19 @@ function GroupChatFeedback({ title, message, type = 'error' }: GroupChatFeedback
           role={type === 'loading' ? 'status' : 'alert'}
           className="flex flex-1 flex-col items-center
           justify-center gap-3 rounded-4xl
-          bg-[#FFFFFF82] p-6 text-center"
+          border border-ac-border bg-ac-surface/75 p-6 text-center"
         >
           {type === 'loading' ? (
-            <LoadingSpinner size={40} className="text-[#9281C4]" />
+            <LoadingSpinner size={40} className="text-ac-primary-strong" />
           ) : type === 'access' ? (
-            <LockKeyhole size={40} className="text-[#9281C4]" />
+            <LockKeyhole size={40} className="text-ac-primary-strong" />
           ) : (
-            <AlertCircle size={40} className="text-[#C46B75]" />
+            <AlertCircle size={40} className="text-ac-danger" />
           )}
 
-          <h2 className="text-xl text-ac-text sm:text-2xl">{title}</h2>
+          <h2 className="text-xl text-ac-text-strong sm:text-2xl">{title}</h2>
 
-          {message && <p className="max-w-md text-sm text-[#777777]">{message}</p>}
+          {message && <p className="max-w-md text-sm text-ac-muted">{message}</p>}
         </div>
       </div>
     </main>
@@ -191,7 +191,7 @@ function GroupChatContent({ eventId }: { eventId: string | undefined }) {
     <main className="mt-2 w-full px-2 pb-2">
       <div
         className="relative isolate flex min-h-[98dvh] flex-col
-        overflow-hidden rounded-4xl border border-[#e0d9ee]
+        overflow-hidden rounded-4xl border border-ac-border
         bg-ac-background pt-[90px] pb-2 px-2 xl:h-[98dvh]"
       >
         <div className="hero-rings" aria-hidden="true" />
@@ -201,13 +201,13 @@ function GroupChatContent({ eventId }: { eventId: string | undefined }) {
             type="button"
             aria-label="Go back"
             onClick={() => navigate(`/events/${event.id}`)}
-            className="cursor-pointer"
+            className="cursor-pointer text-ac-text-strong hover:text-ac-primary-strong transition-colors"
           >
             <ChevronLeft size={30} />
           </button>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl">{event.title} group chat</h1>
+          <h1 className="text-xl text-ac-text-strong sm:text-2xl lg:text-3xl">{event.title} group chat</h1>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col w-full rounded-4xl bg-[#FFFFFF82] p-2">
+        <div className="flex min-h-0 flex-1 flex-col w-full rounded-4xl border border-ac-border/60 bg-ac-surface/65 p-2">
           <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 xl:grid-cols-[3fr_2fr] xl:auto-rows-fr xl:items-stretch">
             <ChatPanel
               key={event.room_id}

@@ -70,14 +70,14 @@ export default function MessagesButton() {
       title={requestCount > 0 ? `${requestCount} message request(s)` : 'Private messages'}
       className={`relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-full transition-colors ${
         isActive
-          ? 'bg-[#cfc2f0] text-[#351f6b] ring-2 ring-[#b7a5e4]/60'
-          : 'bg-[#e3dcf7] text-[#29282b] hover:bg-[#dcd3f1]'
+          ? 'bg-ac-primary-strong text-ac-on-primary ring-2 ring-ac-primary/50'
+          : 'bg-ac-secondary text-ac-text-strong hover:bg-ac-secondary-hover'
       }`}
     >
       <MessageCircle size={20} aria-hidden="true" />
 
       {totalBadge > 0 && (
-        <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#D66D7C] px-1 text-[10px] font-medium text-white tabular-nums">
+        <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-ac-surface-elevated bg-red-600 px-1 text-[10px] font-medium text-white tabular-nums">
           {totalBadge > 99 ? '99+' : totalBadge}
         </span>
       )}

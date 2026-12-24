@@ -218,14 +218,18 @@ export default function CampusMapPage() {
 
   return (
     <main className="mt-2 min-h-[calc(100dvh-6rem)] w-full px-2 pb-2">
-      <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-[2rem] border border-[#e0d9ee] bg-ac-background pt-20">
+      <div className="relative isolate flex h-[98dvh] flex-col overflow-hidden rounded-[2rem] border border-ac-border bg-ac-background pt-20">
         <div className="hero-rings" aria-hidden="true" />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_45%_45%,#e1d6fa,transparent_55%),radial-gradient(ellipse_at_0%_100%,#d7eee1,transparent_55%),radial-gradient(ellipse_at_100%_100%,#c8d1fa,transparent_65%),linear-gradient(135deg,#f2eee8,#eeebf9_48%)]"
+          className="pointer-events-none absolute inset-0 -z-10 bg-ac-background opacity-90"
+          style={{
+            backgroundImage:
+              'radial-gradient(ellipse at 45% 45%, color-mix(in srgb, var(--color-ac-primary) 26%, transparent), transparent 55%), radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--color-ac-success) 12%, transparent), transparent 55%), radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--color-ac-secondary) 65%, transparent), transparent 65%)',
+          }}
         />
 
-        <header className="shrink-0 border-b border-white/80 px-4 pt-6 pb-4 sm:px-7 sm:pt-2 lg:px-9">
+        <header className="shrink-0 border-b border-ac-border px-4 pt-6 pb-4 sm:px-7 sm:pt-2 lg:px-9">
           <div className="mx-auto w-full max-w-[1680px]">
             <ExploreFilters
               filters={filters}
@@ -246,7 +250,7 @@ export default function CampusMapPage() {
           className="relative flex min-h-0 flex-1 flex-col gap-2 px-4 pt-2 pb-3 sm:px-7 lg:px-9"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-            <p role="status" className="flex items-center gap-2 text-sm text-zinc-700">
+            <p role="status" className="flex items-center gap-2 text-sm text-ac-text">
               <MapPin aria-hidden="true" className="size-4 text-[#EA4335]" />
               <span>
                 {!currentResult
@@ -258,13 +262,13 @@ export default function CampusMapPage() {
             <div className="flex items-center gap-2">
               <Link
                 to="/explore"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#d6cbed] bg-white/90 px-3.5 py-1.5 text-xs font-medium text-[#442477] shadow-xs transition-colors hover:bg-white sm:text-sm"
+                className="inline-flex items-center gap-1.5 rounded-full border border-ac-border-strong bg-ac-surface-elevated/90 px-3.5 py-1.5 text-xs font-medium text-ac-text-strong shadow-xs transition-colors hover:bg-ac-surface-elevated sm:text-sm"
               >
                 Grid view
               </Link>
               <Link
                 to="/events/new"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#b8a5e6] bg-gradient-to-r from-[#e3daf8] to-[#d6c7f3] px-3.5 py-1.5 text-xs font-medium text-[#3b216f] shadow-xs transition-all hover:from-[#d7cbf5] hover:to-[#c9b6ee] sm:text-sm"
+                className="inline-flex items-center gap-1.5 rounded-full border border-ac-primary bg-ac-secondary px-3.5 py-1.5 text-xs font-medium text-ac-text-strong shadow-xs transition-colors hover:border-ac-primary-strong hover:bg-ac-primary-strong hover:text-ac-on-primary sm:text-sm"
               >
                 <Plus size={15} aria-hidden="true" />
                 Create event
@@ -273,15 +277,15 @@ export default function CampusMapPage() {
           </div>
 
           {!currentResult ? (
-            <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-3xl border border-white bg-white/65">
-              <LoadingSpinner size={36} className="text-[#9281C4]" />
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-3xl border border-ac-border bg-ac-surface/75">
+              <LoadingSpinner size={36} className="text-ac-primary-strong" />
               <p className="text-sm text-ac-muted">Loading UM6P campus map...</p>
             </div>
           ) : 'error' in currentResult ? (
-            <div className="flex flex-1 flex-col items-center justify-center rounded-3xl border border-white bg-white/75 px-5 py-12 text-center">
+            <div className="flex flex-1 flex-col items-center justify-center rounded-3xl border border-ac-border bg-ac-surface/85 px-5 py-12 text-center">
               <div role="alert">
-                <h2 className="text-xl font-medium">Couldn&apos;t load campus events</h2>
-                <p className="mt-2 text-sm text-zinc-700">{currentResult.error}</p>
+                <h2 className="text-xl font-medium text-ac-text-strong">Couldn&apos;t load campus events</h2>
+                <p className="mt-2 text-sm text-ac-muted">{currentResult.error}</p>
               </div>
               <Button
                 onClick={() => {
@@ -304,12 +308,12 @@ export default function CampusMapPage() {
               />
 
               {visibleEvents.length === 0 && (
-                <div className="pointer-events-auto absolute inset-0 z-20 flex items-center justify-center bg-white/45 p-4 backdrop-blur-[2px]">
+                <div className="pointer-events-auto absolute inset-0 z-20 flex items-center justify-center bg-ac-background/55 p-4 backdrop-blur-[2px]">
                   <EmptyState
                     icon={CalendarX2}
                     title="No open events match these filters"
                     message="Try clearing filters or create a new event on campus."
-                    className="max-w-md rounded-3xl border border-white bg-white/95 px-6 py-8 shadow-lg"
+                    className="max-w-md rounded-3xl border border-ac-border bg-ac-surface-elevated/95 px-6 py-8 shadow-lg"
                   >
                     <div className="mt-2 flex flex-wrap justify-center gap-2">
                       {hasFilters && (
@@ -324,7 +328,7 @@ export default function CampusMapPage() {
                       )}
                       <Link
                         to="/events/new"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-ac-primary bg-white px-5 py-2 text-sm font-medium text-ac-text transition-colors hover:bg-ac-secondary"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-ac-primary bg-ac-surface-elevated px-5 py-2 text-sm font-medium text-ac-text-strong transition-colors hover:bg-ac-secondary"
                       >
                         <Plus size={16} aria-hidden="true" />
                         Create event
@@ -342,7 +346,7 @@ export default function CampusMapPage() {
                       type="button"
                       onClick={() => setSelectedCluster(null)}
                       aria-label="Close event preview"
-                      className="absolute -top-2.5 -right-2.5 z-50 grid size-8 cursor-pointer place-items-center rounded-full border border-[#dfd8f0] bg-white text-[#59555f] shadow-md transition-colors hover:bg-[#efeaf9]"
+                      className="absolute -top-2.5 -right-2.5 z-50 grid size-8 cursor-pointer place-items-center rounded-full border border-ac-border bg-ac-surface-elevated text-ac-muted shadow-md transition-colors hover:bg-ac-hover hover:text-ac-text-strong"
                     >
                       <X size={16} aria-hidden="true" />
                     </button>
@@ -364,10 +368,10 @@ export default function CampusMapPage() {
 
               {/* Multi-event cluster list drawer */}
               {selectedCluster && activeClusterEvents.length > 1 && (
-                <div className="absolute right-3 bottom-3 left-3 z-40 flex max-h-[68%] flex-col overflow-hidden rounded-3xl border border-[#dfd8f0] bg-white/95 shadow-[0_18px_45px_rgba(33,32,44,0.24)] backdrop-blur-md sm:top-16 sm:bottom-3 sm:left-auto sm:max-h-none sm:w-[410px]">
-                  <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#ece7f6] bg-[#f7f4fc] px-4 py-3">
+                <div className="absolute right-3 bottom-3 left-3 z-40 flex max-h-[68%] flex-col overflow-hidden rounded-3xl border border-ac-border bg-ac-surface-elevated/95 shadow-[0_18px_45px_rgba(0,0,0,0.24)] backdrop-blur-md sm:top-16 sm:bottom-3 sm:left-auto sm:max-h-none sm:w-[410px]">
+                  <div className="flex shrink-0 items-center justify-between gap-2 border-b border-ac-border bg-ac-surface px-4 py-3">
                     <div className="min-w-0">
-                      <h2 className="truncate text-base font-semibold text-[#222222]">
+                      <h2 className="truncate text-base font-semibold text-ac-text-strong">
                         {selectedCluster.areaName}
                       </h2>
                       <p className="text-xs text-ac-muted">
@@ -378,7 +382,7 @@ export default function CampusMapPage() {
                       type="button"
                       onClick={() => setSelectedCluster(null)}
                       aria-label="Close area events list"
-                      className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-[#59555f] transition-colors hover:bg-[#e5ddf7]"
+                      className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-ac-muted transition-colors hover:bg-ac-hover hover:text-ac-text-strong"
                     >
                       <X size={18} aria-hidden="true" />
                     </button>
@@ -397,7 +401,7 @@ export default function CampusMapPage() {
                       return (
                         <article
                           key={ev.id}
-                          className="flex flex-col gap-2.5 rounded-2xl border border-[#ece7f6] bg-[#faf9fd] p-3 transition-colors hover:border-[#cfc3ec] hover:bg-white"
+                          className="flex flex-col gap-2.5 rounded-2xl border border-ac-border bg-ac-surface p-3 transition-colors hover:border-ac-border-strong hover:bg-ac-hover"
                         >
                           <div className="flex items-start gap-3">
                             <Link to={`/events/${ev.id}`} className="shrink-0">
@@ -409,17 +413,17 @@ export default function CampusMapPage() {
                             </Link>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="rounded-full bg-[#efeaf9] px-2 py-0.5 text-[11px] font-medium text-[#584189] capitalize">
+                                <span className="rounded-full bg-ac-secondary px-2 py-0.5 text-[11px] font-medium text-ac-primary-strong capitalize">
                                   {ev.category}
                                 </span>
-                                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#524d61] tabular-nums">
+                                <span className="inline-flex items-center gap-1 text-xs font-medium text-ac-muted tabular-nums">
                                   <UsersRound className="size-3.5" aria-hidden="true" />
                                   {ev.accepted_count}/{ev.needed_people}
                                 </span>
                               </div>
                               <Link
                                 to={`/events/${ev.id}`}
-                                className="mt-1 block truncate text-sm font-semibold text-[#222222] hover:text-[#584189] hover:underline"
+                                className="mt-1 block truncate text-sm font-semibold text-ac-text-strong hover:text-ac-primary-strong hover:underline"
                               >
                                 {ev.title}
                               </Link>
@@ -433,10 +437,10 @@ export default function CampusMapPage() {
                             </div>
                           </div>
 
-                          <div className="flex items-center justify-between gap-2 border-t border-[#ece7f6] pt-2">
+                          <div className="flex items-center justify-between gap-2 border-t border-ac-border pt-2">
                             <Link
                               to={`/events/${ev.id}`}
-                              className="inline-flex items-center gap-1 text-xs font-medium text-[#584189] hover:underline"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-ac-primary-strong hover:underline"
                             >
                               Details <ExternalLink size={13} aria-hidden="true" />
                             </Link>
@@ -453,7 +457,7 @@ export default function CampusMapPage() {
                                 type="button"
                                 onClick={() => handleJoin(ev)}
                                 disabled={joiningId !== null}
-                                className="cursor-pointer rounded-full border border-[#b8a0df] bg-[#d5c5ef] px-3.5 py-1 text-xs font-medium text-[#442477] transition-colors hover:bg-[#c6b1e8] disabled:opacity-60"
+                                className="cursor-pointer rounded-full border border-ac-primary bg-ac-secondary px-3.5 py-1 text-xs font-medium text-ac-text-strong transition-colors hover:border-ac-primary-strong hover:bg-ac-primary-strong hover:text-ac-on-primary disabled:opacity-60"
                               >
                                 {joiningId === ev.id ? 'Sending…' : 'Join Event'}
                               </button>

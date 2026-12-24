@@ -9,13 +9,13 @@ export default function Input({ invalid = false, className = '', ...props }: Inp
     <input
       {...props}
       aria-invalid={invalid || props['aria-invalid']}
-      className={`w-full rounded-xl border bg-ac-surface px-4 py-3
-        text-ac-text outline-none transition-colors
+      className={`w-full rounded-xl border bg-ac-input px-4 py-3
+        text-ac-text placeholder:text-ac-muted/80 outline-none transition-colors
         disabled:cursor-not-allowed disabled:opacity-50
         ${
           invalid
             ? 'border-ac-danger focus:border-ac-danger'
-            : 'border-ac-border focus:border-ac-primary'
+            : 'border-ac-border focus:border-ac-primary-strong'
         } ${className}`}
     />
   )

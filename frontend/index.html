@@ -15,6 +15,37 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      ;(function () {
+        try {
+          var raw = localStorage.getItem('afterclass.theme.v1')
+          var prefs = raw ? JSON.parse(raw) : null
+          var mode = prefs && (prefs.mode === 'light' || prefs.mode === 'dark') ? prefs.mode : 'system'
+          var resolved =
+            mode === 'system'
+              ? window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+              : mode
+          var tinted = prefs && typeof prefs.tintedSurfaces === 'boolean' ? prefs.tintedSurfaces : true
+          var reduceMotion = prefs && prefs.reduceMotion === true
+          var root = document.documentElement
+          root.dataset.theme = resolved
+          root.dataset.tintedSurfaces = String(tinted)
+          root.dataset.reduceMotion = String(reduceMotion)
+          root.style.colorScheme = resolved
+          if (resolved === 'dark') {
+            root.style.setProperty('--color-ac-background', tinted ? '#16141c' : '#121215')
+            root.style.setProperty('--color-ac-text', tinted ? '#e3e1e7' : '#e4e4e7')
+          } else {
+            root.style.setProperty('--color-ac-background', tinted ? '#edeaf8' : '#f4f4f6')
+            root.style.setProperty('--color-ac-text', tinted ? '#333333' : '#2e2e34')
+          }
+        } catch (e) {
+          // Ignore storage or matchMedia failures during initial bootstrap.
+        }
+      })()
+    </script>
     <title>After Class — Find your campus people</title>
   </head>
   <body>

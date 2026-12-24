@@ -364,6 +364,7 @@ async function main() {
         },
     });
     console.log(`Created ${users.length + 2} users (including fresh_tester and campus_admin)`);
+    const primaryUser = users[0]; // amine_01
 
     // 2. Friendships (leaves some users NOT friends so both "Friends" & "Add friend" can be tested!)
     const friendships = [];
@@ -461,7 +462,6 @@ async function main() {
     // 4. Applications, group chats, unread states & notifications
     const messagesToSeed = [];
     const notificationsToSeed = [];
-    const primaryUser = users[0]; // amine_01
     const primaryEvent = upcomingEvents[0]; // Friendly 5v5 Football Match (4 images!)
     const lockedEvent = upcomingEvents[LOCKED_EVENT_INDEX];
 

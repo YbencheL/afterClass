@@ -62,13 +62,13 @@ export default function EventDetailsHeader({
   const navigate = useNavigate()
 
   const actionButtonStyle =
-    'flex-1 whitespace-nowrap cursor-pointer rounded-full bg-[#e8e3f5] px-3 py-2 text-sm transition-colors hover:bg-[#ded7ef] sm:flex-none sm:px-5 sm:py-3 sm:text-base'
+    'flex-1 whitespace-nowrap cursor-pointer rounded-full border border-ac-border bg-ac-secondary px-3 py-2 text-sm text-ac-text-strong transition-colors hover:bg-ac-secondary-hover sm:flex-none sm:px-5 sm:py-3 sm:text-base'
 
   const iconButtonStyle =
-    'grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-[#dfd8f0] bg-white/90 text-[#4d4466] transition-colors hover:bg-[#ece7fa] disabled:opacity-50'
+    'grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-ac-border bg-ac-surface-elevated/90 text-ac-text transition-colors hover:bg-ac-hover disabled:opacity-50'
 
   const dangerButtonStyle =
-    'flex-1 whitespace-nowrap cursor-pointer rounded-full border border-[#F5D5D5] bg-[#FDF1F1] px-3 py-2 text-sm transition-colors hover:bg-[#FBE5E7] sm:flex-none sm:px-5 sm:py-3 sm:text-base'
+    'flex-1 whitespace-nowrap cursor-pointer rounded-full border border-rose-300/70 bg-rose-50 px-3 py-2 text-sm text-ac-danger transition-colors hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:hover:bg-rose-950/70 sm:flex-none sm:px-5 sm:py-3 sm:text-base'
 
   return (
     <header
@@ -82,15 +82,15 @@ export default function EventDetailsHeader({
           type="button"
           aria-label="Go back"
           onClick={() => navigate(-1)}
-          className="cursor-pointer"
+          className="cursor-pointer text-ac-text-strong hover:text-ac-primary-strong transition-colors"
         >
           <ChevronLeft size={30} />
         </button>
-        <h1 className="text-xl sm:text-2xl lg:text-3xl">Event's full details</h1>{' '}
+        <h1 className="text-xl text-ac-text-strong sm:text-2xl lg:text-3xl">Event's full details</h1>{' '}
       </div>
 
       {/* Action buttons */}
-      <div className="flex flex-wrap items-center gap-2 font-medium text-[#585858]">
+      <div className="flex flex-wrap items-center gap-2 font-medium text-ac-text">
         {canEditEvent && (
           <button
             type="button"
@@ -156,8 +156,8 @@ export default function EventDetailsHeader({
             title={isSaved ? 'Saved' : 'Save event'}
             className={`grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border transition-colors disabled:opacity-50 ${
               isSaved
-                ? 'border-[#908AE0] bg-[#908AE0] text-white hover:bg-[#7d76d6]'
-                : 'border-[#dfd8f0] bg-white/90 text-[#4d4466] hover:bg-[#ece7fa]'
+                ? 'border-ac-primary-strong bg-ac-primary-strong text-ac-on-primary hover:bg-ac-primary-strong-hover'
+                : 'border-ac-border bg-ac-surface-elevated/90 text-ac-text hover:bg-ac-hover'
             }`}
           >
             <Bookmark size={16} className={isSaved ? 'fill-current' : ''} aria-hidden="true" />
@@ -177,7 +177,7 @@ export default function EventDetailsHeader({
               onClick={onReport}
               aria-label="Report event"
               title="Report event"
-              className={`${iconButtonStyle} text-[#a94c55] hover:bg-[#fbe5e7]`}
+              className={`${iconButtonStyle} text-ac-danger hover:bg-rose-50 dark:hover:bg-rose-950/40`}
             >
               <Flag size={15} aria-hidden="true" />
             </button>
@@ -185,13 +185,13 @@ export default function EventDetailsHeader({
         </div>
 
         {(canCancelEvent || canCancelRequest || canLeaveEvent) && (
-          <div className="mt-1 flex w-full gap-2 border-t border-[#e5e1ed] pt-2 sm:mt-0 sm:ml-6 sm:w-auto sm:border-t-0 sm:border-l sm:border-[#ddd6ef] sm:pt-0 sm:pl-6">
+          <div className="mt-1 flex w-full gap-2 border-t border-ac-border pt-2 sm:mt-0 sm:ml-6 sm:w-auto sm:border-t-0 sm:border-l sm:border-ac-border-strong sm:pt-0 sm:pl-6">
             {canCancelEvent && (
               <button
                 type="button"
                 onClick={onCancelEvent}
                 disabled={isCancellingEvent || isProcessingApplication}
-                className={`${dangerButtonStyle} text-[#9e4750]
+                className={`${dangerButtonStyle}
                 disabled:cursor-not-allowed disabled:opacity-50`}
               >
                 {isCancellingEvent ? 'Cancelling...' : 'Cancel event'}
@@ -203,7 +203,7 @@ export default function EventDetailsHeader({
                 type="button"
                 onClick={onWithdrawApplication}
                 disabled={isWithdrawing}
-                className={`${dangerButtonStyle} text-[#9e4750]
+                className={`${dangerButtonStyle}
                 disabled:cursor-not-allowed disabled:opacity-50`}
               >
                 {isWithdrawing ? 'Cancelling...' : 'Cancel request'}
@@ -215,7 +215,7 @@ export default function EventDetailsHeader({
                 type="button"
                 onClick={onWithdrawApplication}
                 disabled={isWithdrawing}
-                className={`${dangerButtonStyle} text-[#9e4750]
+                className={`${dangerButtonStyle}
                 disabled:cursor-not-allowed disabled:opacity-50`}
               >
                 {isWithdrawing ? 'Leaving...' : 'Leave event'}

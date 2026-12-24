@@ -166,15 +166,15 @@ export default function FriendsPage() {
     <main className="mt-2 w-full px-2 pb-2">
       <div
         className="relative isolate flex h-[98dvh] flex-col
-        overflow-hidden rounded-4xl border border-[#e0d9ee]
-        bg-[#edeaf8] pt-24 pb-2 px-2"
+        overflow-hidden rounded-4xl border border-ac-border
+        bg-ac-background pt-24 pb-2 px-2"
       >
         <div className="hero-rings" aria-hidden="true" />
 
         <div
           className="mx-auto flex min-h-0 w-full max-w-[900px]
           flex-1 flex-col overflow-hidden rounded-4xl
-          border-4 border-white bg-[#eeebf8] p-3 sm:p-5"
+          border-4 border-ac-surface-elevated bg-ac-background p-3 sm:p-5"
         >
           <FriendsHeader
             activeTab={activeTab}
@@ -187,9 +187,9 @@ export default function FriendsPage() {
             <>
               <div
                 className="my-5 flex shrink-0 items-center gap-3
-            rounded-full border border-[#E0D9EE] bg-white px-5 py-3"
+            rounded-full border border-ac-border bg-ac-input px-5 py-3"
               >
-                <Search size={20} className="text-[#9281C4]" />
+                <Search size={20} className="text-ac-primary-strong" />
 
                 <input
                   type="text"
@@ -198,11 +198,11 @@ export default function FriendsPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search friends..."
-                  className="w-full bg-transparent outline-none"
+                  className="w-full bg-transparent text-ac-text placeholder:text-ac-muted outline-none"
                 />
               </div>
               {actionError && (
-                <p role="alert" className="my-3 text-sm text-red-500">
+                <p role="alert" className="my-3 text-sm text-ac-danger">
                   {actionError}
                 </p>
               )}
@@ -219,7 +219,7 @@ export default function FriendsPage() {
           ) : activeTab === 'requests' ? (
             <>
               {actionError && (
-                <p role="alert" className="mt-3 text-sm text-red-500">
+                <p role="alert" className="mt-3 text-sm text-ac-danger">
                   {actionError}
                 </p>
               )}

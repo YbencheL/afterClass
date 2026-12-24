@@ -228,8 +228,8 @@ export default function ChatPanel({ creator, roomId, onSelectProfile }: ChatPane
   }
 
   return (
-    <section className="flex h-[70dvh] min-h-0 min-w-0 flex-col overflow-hidden rounded-4xl bg-[#fff] xl:h-full">
-      <div className="shrink-0 border-b-[1px] border-[#D9D9D9]">
+    <section className="flex h-[70dvh] min-h-0 min-w-0 flex-col overflow-hidden rounded-4xl border border-ac-border bg-ac-surface-elevated xl:h-full">
+      <div className="shrink-0 border-b border-ac-border">
         <div className="ml-4 flex min-h-[96px] items-center gap-5 px-4 py-6">
           <button
             type="button"
@@ -240,9 +240,9 @@ export default function ChatPanel({ creator, roomId, onSelectProfile }: ChatPane
               })
             }
             aria-label={`View ${creator.display_name}'s profile`}
-            className="group flex min-w-0 flex-1 cursor-pointer items-center gap-4 rounded-2xl p-1 -m-1 text-left transition-colors hover:bg-[#FAF9FD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+            className="group flex min-w-0 flex-1 cursor-pointer items-center gap-4 rounded-2xl p-1 -m-1 text-left transition-colors hover:bg-ac-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ac-primary-strong"
           >
-            <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-[#cfc2f0]">
+            <div className="relative w-fit shrink-0 rounded-full ring-2 ring-transparent transition-all group-hover:ring-ac-primary">
               {creator.avatar_url ? (
                 <img
                   src={resolveImageUrl(creator.avatar_url)}
@@ -250,14 +250,14 @@ export default function ChatPanel({ creator, roomId, onSelectProfile }: ChatPane
                   className="size-12 shrink-0 rounded-full object-cover"
                 />
               ) : (
-                <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#ebe7ff]">
+                <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-ac-secondary text-ac-text-strong">
                   {creator.display_name.charAt(0).toUpperCase()}
                 </div>
               )}
 
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-[#35265b]/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-ac-overlay text-white opacity-0 transition-opacity group-hover:opacity-100"
               >
                 <Eye size={16} />
               </span>
@@ -265,15 +265,15 @@ export default function ChatPanel({ creator, roomId, onSelectProfile }: ChatPane
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <h2 className="truncate text-xl font-normal text-[#222222] transition-colors group-hover:text-[#584189]">
+                <h2 className="truncate text-xl font-normal text-ac-text-strong transition-colors group-hover:text-ac-primary-strong">
                   {creator.display_name}'s event group
                 </h2>
-                <span className="hidden shrink-0 rounded-full bg-[#f0ebfb] px-2 py-0.5 text-[11px] font-medium text-[#6e67c5] opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
+                <span className="hidden shrink-0 rounded-full bg-ac-secondary px-2 py-0.5 text-[11px] font-medium text-ac-primary-strong opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
                   View profile
                 </span>
               </div>
 
-              <p className="text-sm text-[#777777]">Creator</p>
+              <p className="text-sm text-ac-muted">Creator</p>
             </div>
           </button>
           <button
@@ -281,8 +281,8 @@ export default function ChatPanel({ creator, roomId, onSelectProfile }: ChatPane
             onClick={() => setShowPolls((prev) => !prev)}
             className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
               showPolls
-                ? 'border-[#908AE0] bg-[#e5ddf8] text-[#371e6b]'
-                : 'border-[#dfd8f0] bg-white text-[#4f4863] hover:bg-[#f4f0fc]'
+                ? 'border-ac-primary-strong bg-ac-secondary text-ac-text-strong'
+                : 'border-ac-border bg-ac-surface text-ac-text hover:bg-ac-hover'
             }`}
           >
             <BarChart3 size={13} aria-hidden="true" />
@@ -292,8 +292,8 @@ export default function ChatPanel({ creator, roomId, onSelectProfile }: ChatPane
             role="status"
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
               isConnected
-                ? 'border-green-200 bg-green-50 text-green-700'
-                : 'border-amber-200 bg-amber-50 text-amber-800'
+                ? 'border-emerald-300/70 bg-emerald-50 text-ac-success dark:border-emerald-900/60 dark:bg-emerald-950/40'
+                : 'border-amber-300/70 bg-amber-50 text-ac-warning dark:border-amber-900/60 dark:bg-amber-950/40'
             }`}
           >
             <span
@@ -331,18 +331,18 @@ export default function ChatPanel({ creator, roomId, onSelectProfile }: ChatPane
                 type="button"
                 onClick={loadOlderMessages}
                 disabled={isLoadingOlder}
-                className="cursor-pointer rounded-full border border-[#C8BCEC] bg-[#F8F7FD] px-4 py-2 text-sm text-[#81719F] transition-colors hover:bg-[#EEEAF9] disabled:opacity-50"
+                className="cursor-pointer rounded-full border border-ac-border-strong bg-ac-surface px-4 py-2 text-sm text-ac-primary-strong transition-colors hover:bg-ac-secondary disabled:opacity-50"
               >
                 {isLoadingOlder ? 'Loading...' : 'Load older messages'}
               </button>
 
-              {paginationError && <p className="text-sm text-red-500">{paginationError}</p>}
+              {paginationError && <p className="text-sm text-ac-danger">{paginationError}</p>}
             </div>
           )}
           {isLoading ? (
-            <p className="m-auto text-sm text-[#777777]">Loading messages...</p>
+            <p className="m-auto text-sm text-ac-muted">Loading messages...</p>
           ) : error ? (
-            <p className="m-auto text-sm text-red-500">{error}</p>
+            <p className="m-auto text-sm text-ac-danger">{error}</p>
           ) : (
             <MessageList
               messages={messages}
@@ -365,7 +365,7 @@ export default function ChatPanel({ creator, roomId, onSelectProfile }: ChatPane
               isNearBottomRef.current = true
               setShowJumpToLatest(false)
             }}
-            className="absolute right-5 bottom-4 z-10 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#C8BCEC] bg-white/95 px-3.5 py-2 text-xs font-medium text-[#584189] shadow-md transition-colors hover:bg-[#F3EFFC]"
+            className="absolute right-5 bottom-4 z-10 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-ac-border-strong bg-ac-surface-elevated/95 px-3.5 py-2 text-xs font-medium text-ac-primary-strong shadow-md transition-colors hover:bg-ac-secondary"
           >
             <ArrowDown size={14} aria-hidden="true" />
             Jump to latest
@@ -373,7 +373,7 @@ export default function ChatPanel({ creator, roomId, onSelectProfile }: ChatPane
         )}
       </div>
       {sendError && (
-        <p role="alert" className="shrink-0 px-4 text-sm text-red-500">
+        <p role="alert" className="shrink-0 px-4 text-sm text-ac-danger">
           {sendError}
         </p>
       )}
@@ -381,7 +381,7 @@ export default function ChatPanel({ creator, roomId, onSelectProfile }: ChatPane
         !error &&
         (isReadOnly ? (
           <div className="shrink-0 p-4">
-            <p className="rounded-2xl border border-[#DFE4F6] bg-[#F8F7FD] p-4 text-center text-sm text-[#777777]">
+            <p className="rounded-2xl border border-ac-border bg-ac-surface p-4 text-center text-sm text-ac-muted">
               This group chat is read-only. You can no longer send messages.
             </p>
           </div>

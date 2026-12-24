@@ -525,28 +525,28 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
     <main className="mt-2 w-full px-2 pb-2">
       <div
         className="relative isolate flex min-h-[98dvh] flex-col
-  overflow-hidden rounded-4xl border border-[#e0d9ee]
+  overflow-hidden rounded-4xl border border-ac-border
   bg-ac-background pt-24 pb-2 px-2 xl:h-[98dvh]"
       >
         <div className="hero-rings" aria-hidden="true" />
 
         <div
           className="flex min-h-0 flex-1 flex-col
-          rounded-4xl bg-[#ffffff]/51 p-2 gap-4 sm:p-4"
+          rounded-4xl border border-ac-border/60 bg-ac-surface/65 p-2 gap-4 sm:p-4"
         >
           {isLoading ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3">
-              <LoadingSpinner size={36} className=" text-[#9281C4]" />
+              <LoadingSpinner size={36} className="text-ac-primary-strong" />
 
-              <p className="text-sm text-[#777777]">Loading event details...</p>
+              <p className="text-sm text-ac-muted">Loading event details...</p>
             </div>
           ) : error ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-              <AlertCircle size={36} className="text-[#C46B75]" />
+              <AlertCircle size={36} className="text-ac-danger" />
 
-              <h3 className="text-lg text-ac-text">Unable to load event details</h3>
+              <h3 className="text-lg text-ac-text-strong">Unable to load event details</h3>
 
-              <p className="text-sm text-[#777777]">{error}</p>
+              <p className="text-sm text-ac-muted">{error}</p>
 
               {eventId && (
                 <Button onClick={refreshEventData} className="mt-2">
@@ -585,7 +585,7 @@ function EventDetailsContent({ eventId }: { eventId: string | undefined }) {
                 eventId={event.id}
               />
               {applyError && (
-                <p role="alert" className="px-4 text-sm text-red-500">
+                <p role="alert" className="px-4 text-sm text-ac-danger">
                   {applyError}
                 </p>
               )}

@@ -59,7 +59,7 @@ type ExploreFiltersProps = {
   onClearFilters?: () => void
 }
 
-const iconClass = 'pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#59555f]'
+const iconClass = 'pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-ac-muted'
 
 export default function ExploreFilters({
   filters,
@@ -85,7 +85,7 @@ export default function ExploreFilters({
       />
 
       <form
-        className="relative flex min-w-0 items-center rounded-full border border-white bg-white/85 shadow-sm transition-colors focus-within:bg-white"
+        className="relative flex min-w-0 items-center rounded-full border border-ac-border bg-ac-surface-elevated/90 shadow-sm transition-colors focus-within:border-ac-primary-strong focus-within:bg-ac-surface-elevated"
         onSubmit={(event) => {
           event.preventDefault()
           const place = placeInput.trim()
@@ -105,11 +105,11 @@ export default function ExploreFilters({
             onPlaceInput(event.target.value)
             if (!event.target.value && filters.place) onChange({ ...filters, place: '' })
           }}
-          className="min-w-0 flex-1 rounded-full py-2.5 pr-1 pl-10 text-sm placeholder:text-zinc-600 focus-visible:outline-2 focus-visible:outline-violet-600 lg:w-44"
+          className="min-w-0 flex-1 rounded-full bg-transparent py-2.5 pr-1 pl-10 text-sm text-ac-text placeholder:text-ac-muted focus-visible:outline-2 focus-visible:outline-ac-primary-strong lg:w-44"
         />
         <button
           type="submit"
-          className="mr-1 ml-1 shrink-0 cursor-pointer rounded-full bg-[#e4dcf7] px-3 py-1.5 text-sm font-medium transition-colors hover:bg-[#d8cbf1] focus-visible:outline-2 focus-visible:outline-violet-600"
+          className="mr-1 ml-1 shrink-0 cursor-pointer rounded-full bg-ac-secondary px-3 py-1.5 text-sm font-medium text-ac-text-strong transition-colors hover:bg-ac-secondary-hover focus-visible:outline-2 focus-visible:outline-ac-primary-strong"
         >
           Apply
         </button>
@@ -138,18 +138,18 @@ export default function ExploreFilters({
     gap-2 rounded-full border px-4 py-2.5
     text-sm shadow-sm transition-all duration-200
     hover:shadow-md focus-visible:outline-2
-    focus-visible:outline-violet-600 lg:w-auto
+    focus-visible:outline-ac-primary-strong lg:w-auto
     ${
       filters.freeSpotsOnly
-        ? 'border-violet-200 bg-[#e4dcf7] '
-        : 'border-white bg-white/85 text-zinc-800 hover:bg-white'
+        ? 'border-ac-primary bg-ac-secondary text-ac-text-strong'
+        : 'border-ac-border bg-ac-surface-elevated/90 text-ac-text hover:bg-ac-surface-elevated'
     }
   `}
       >
         {filters.freeSpotsOnly ? (
-          <ToggleRight className="size-5 text-violet-600" />
+          <ToggleRight className="size-5 text-ac-primary-strong" />
         ) : (
-          <ToggleLeft className="size-5 text-zinc-500" />
+          <ToggleLeft className="size-5 text-ac-muted" />
         )}
         Free spots only
       </button>
@@ -168,18 +168,18 @@ export default function ExploreFilters({
     gap-2 rounded-full border px-4 py-2.5
     text-sm shadow-sm transition-all duration-200
     hover:shadow-md focus-visible:outline-2
-    focus-visible:outline-violet-600 lg:w-auto
+    focus-visible:outline-ac-primary-strong lg:w-auto
     ${
       filters.fitsSchedule
-        ? 'border-violet-200 bg-[#e4dcf7]'
-        : 'border-white bg-white/85 text-zinc-800 hover:bg-white'
+        ? 'border-ac-primary bg-ac-secondary text-ac-text-strong'
+        : 'border-ac-border bg-ac-surface-elevated/90 text-ac-text hover:bg-ac-surface-elevated'
     }
   `}
       >
         {filters.fitsSchedule ? (
-          <ToggleRight className="size-5 text-violet-600" />
+          <ToggleRight className="size-5 text-ac-primary-strong" />
         ) : (
-          <ToggleLeft className="size-5 text-zinc-500" />
+          <ToggleLeft className="size-5 text-ac-muted" />
         )}
         Fits my schedule
       </button>
@@ -187,14 +187,14 @@ export default function ExploreFilters({
         <button
           type="button"
           onClick={onClearFilters}
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#d6cbed] bg-[#efeaf9] px-4 py-2.5 text-sm font-medium text-[#442477] shadow-sm transition-colors hover:bg-[#e3dcf7] focus-visible:outline-2 focus-visible:outline-violet-600 lg:w-auto"
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-ac-border-strong bg-ac-secondary px-4 py-2.5 text-sm font-medium text-ac-text-strong shadow-sm transition-colors hover:bg-ac-secondary-hover focus-visible:outline-2 focus-visible:outline-ac-primary-strong lg:w-auto"
         >
           <RotateCcw className="size-4" aria-hidden="true" />
           Clear
         </button>
       )}
       <div className="flex items-center gap-2 lg:ml-auto">
-        <span className="hidden text-xs font-medium text-[#59555f] sm:inline">Sort by</span>
+        <span className="hidden text-xs font-medium text-ac-muted sm:inline">Sort by</span>
         <FilterDropdown
           ariaLabel="Sort events"
           icon={ArrowDownWideNarrow}

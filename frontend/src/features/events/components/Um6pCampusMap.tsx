@@ -351,25 +351,25 @@ export default function Um6pCampusMap(props: Um6pCampusMapProps) {
 
   return (
     <div
-      className={`relative overflow-hidden rounded-3xl border border-[#d6ccf0] bg-[#e9e6ef] select-none shadow-inner ${className}`}
+      className={`relative overflow-hidden rounded-3xl border border-ac-border bg-ac-surface select-none shadow-inner ${className}`}
     >
       {/* Top-left Google Maps UM6P badge */}
-      <div className="pointer-events-none absolute top-3 left-3 z-30 flex items-center gap-2 rounded-full border border-white/90 bg-white/95 px-3.5 py-1.5 text-xs font-medium text-[#2f2b3a] shadow-md backdrop-blur-md">
-        <Compass className="size-4 text-[#6e67c5]" aria-hidden="true" />
+      <div className="pointer-events-none absolute top-3 left-3 z-30 flex items-center gap-2 rounded-full border border-ac-border bg-ac-surface-elevated/95 px-3.5 py-1.5 text-xs font-medium text-ac-text-strong shadow-md backdrop-blur-md">
+        <Compass className="size-4 text-ac-primary-strong" aria-hidden="true" />
         <span>UM6P Benguerir · Google Maps</span>
-        <span className="hidden text-[#7b758a] sm:inline">• Scroll to zoom, drag to move</span>
+        <span className="hidden text-ac-muted sm:inline">• Scroll to zoom, drag to move</span>
       </div>
 
       {/* Top-right Map/Satellite switcher & external Google Maps link */}
       <div className="absolute top-3 right-3 z-30 flex items-center gap-2">
-        <div className="flex items-center rounded-full border border-white/90 bg-white/95 p-0.5 text-xs font-medium shadow-md backdrop-blur-md">
+        <div className="flex items-center rounded-full border border-ac-border bg-ac-surface-elevated/95 p-0.5 text-xs font-medium shadow-md backdrop-blur-md">
           <button
             type="button"
             onClick={() => setStyleMode('roadmap')}
             className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 transition-colors ${
               styleMode === 'roadmap'
-                ? 'bg-[#e3dcf7] text-[#3a2868]'
-                : 'text-[#59555f] hover:text-[#222222]'
+                ? 'bg-ac-secondary text-ac-text-strong'
+                : 'text-ac-muted hover:text-ac-text-strong'
             }`}
           >
             <Layers size={12} aria-hidden="true" />
@@ -380,8 +380,8 @@ export default function Um6pCampusMap(props: Um6pCampusMapProps) {
             onClick={() => setStyleMode('hybrid')}
             className={`cursor-pointer rounded-full px-2.5 py-1 transition-colors ${
               styleMode === 'hybrid'
-                ? 'bg-[#e3dcf7] text-[#3a2868]'
-                : 'text-[#59555f] hover:text-[#222222]'
+                ? 'bg-ac-secondary text-ac-text-strong'
+                : 'text-ac-muted hover:text-ac-text-strong'
             }`}
           >
             Satellite
@@ -392,7 +392,7 @@ export default function Um6pCampusMap(props: Um6pCampusMapProps) {
           href={`https://www.google.com/maps/@${center.lat.toFixed(5)},${center.lng.toFixed(5)},${Math.round(zoom)}z`}
           target="_blank"
           rel="noopener noreferrer"
-          className="hidden items-center gap-1 rounded-full border border-white/90 bg-white/95 px-2.5 py-1.5 text-[11px] font-medium text-[#442477] shadow-md backdrop-blur-md transition-colors hover:bg-[#f4f1fc] sm:inline-flex"
+          className="hidden items-center gap-1 rounded-full border border-ac-border bg-ac-surface-elevated/95 px-2.5 py-1.5 text-[11px] font-medium text-ac-primary-strong shadow-md backdrop-blur-md transition-colors hover:bg-ac-hover sm:inline-flex"
         >
           <span>Open in Maps</span>
           <ExternalLink size={11} aria-hidden="true" />
@@ -424,11 +424,19 @@ export default function Um6pCampusMap(props: Um6pCampusMapProps) {
         {/* Subtle fallback grid layer behind Google Maps tiles */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(#cfc6e6_1px,transparent_1px)] bg-[length:24px_24px] opacity-60"
+          className="pointer-events-none absolute inset-0 opacity-60"
+          style={{
+            backgroundImage: 'radial-gradient(var(--color-ac-border-strong) 1px, transparent 1px)',
+            backgroundSize: '24px 24px',
+          }}
         />
 
         {/* Real Google Maps Tiles */}
-        <div className="pointer-events-none absolute inset-0">
+        <div
+          className={`pointer-events-none absolute inset-0 ${
+            styleMode === 'roadmap' ? 'dark:brightness-[0.86] dark:contrast-[1.06]' : ''
+          }`}
+        >
           {tiles.map((tile) => (
             <MapTile
               key={`${styleMode}-${tileZoom}-${tile.tx}-${tile.ty}`}
@@ -443,11 +451,11 @@ export default function Um6pCampusMap(props: Um6pCampusMapProps) {
           ))}
         </div>
 
-        {/* Soft lavender brand tint over roadmap tiles so pins pop cleanly */}
+        {/* Soft accent brand tint over roadmap tiles so pins pop cleanly */}
         {styleMode === 'roadmap' && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[#7e6bc4]/[0.05]"
+            className="pointer-events-none absolute inset-0 bg-ac-primary/[0.06]"
           />
         )}
 
@@ -475,7 +483,7 @@ export default function Um6pCampusMap(props: Um6pCampusMapProps) {
                     props.onPickPoint(landmark.lat, landmark.lng)
                   }}
                   style={{ left: pos.x, top: pos.y }}
-                  className="absolute z-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border border-[#dfd8f0] bg-white/92 px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-[#3d3454] shadow-sm transition-colors hover:border-[#8e7ee0] hover:bg-[#efeaf9]"
+                  className="absolute z-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full border border-ac-border bg-ac-surface-elevated/92 px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-ac-text-strong shadow-sm transition-colors hover:border-ac-primary-strong hover:bg-ac-secondary"
                 >
                   {landmark.shortName}
                 </button>
@@ -486,7 +494,7 @@ export default function Um6pCampusMap(props: Um6pCampusMapProps) {
               <div
                 key={landmark.id}
                 style={{ left: pos.x, top: pos.y }}
-                className="pointer-events-none absolute z-10 -translate-x-1/2 translate-y-2 rounded-full border border-white/90 bg-white/88 px-2 py-0.5 text-[10px] font-medium whitespace-nowrap text-[#4b455e] shadow-xs backdrop-blur-xs"
+                className="pointer-events-none absolute z-10 -translate-x-1/2 translate-y-2 rounded-full border border-ac-border bg-ac-surface-elevated/90 px-2 py-0.5 text-[10px] font-medium whitespace-nowrap text-ac-text shadow-xs backdrop-blur-xs"
               >
                 {landmark.shortName}
               </div>
@@ -545,13 +553,13 @@ export default function Um6pCampusMap(props: Um6pCampusMapProps) {
                   onClick={() => props.onSelectCluster(cluster)}
                   aria-label={`${count} events near ${cluster.areaName}`}
                   style={{ left: pos.x, top: pos.y }}
-                  className="group absolute z-20 flex -translate-x-1/2 -translate-y-full cursor-pointer flex-col items-center focus-visible:outline-2 focus-visible:outline-violet-600"
+                  className="group absolute z-20 flex -translate-x-1/2 -translate-y-full cursor-pointer flex-col items-center focus-visible:outline-2 focus-visible:outline-ac-primary-strong"
                 >
                   <div
                     className={`mb-1 flex items-center gap-1.5 rounded-full border px-2.5 py-1 shadow-lg transition-all ${
                       isSelected
-                        ? 'scale-105 border-[#442477] bg-linear-to-r from-[#584189] to-[#7c6bd6] text-white'
-                        : 'border-white bg-white/95 text-[#3a2868] group-hover:scale-105 group-hover:border-[#908AE0]'
+                        ? 'scale-105 border-ac-primary-strong bg-ac-primary-strong text-ac-on-primary'
+                        : 'border-ac-border bg-ac-surface-elevated/95 text-ac-text-strong group-hover:scale-105 group-hover:border-ac-primary-strong'
                     }`}
                   >
                     <div className="flex -space-x-1.5">
@@ -561,12 +569,12 @@ export default function Um6pCampusMap(props: Um6pCampusMapProps) {
                             key={member.id}
                             src={resolveImageUrl(member.avatar_url)}
                             alt=""
-                            className="size-6 rounded-full border border-white object-cover"
+                            className="size-6 rounded-full border border-ac-surface-elevated object-cover"
                           />
                         ) : (
                           <span
                             key={member.id}
-                            className="grid size-6 place-items-center rounded-full border border-white bg-[#dfd7f4] text-[9px] font-semibold text-[#442477] uppercase"
+                            className="grid size-6 place-items-center rounded-full border border-ac-surface-elevated bg-ac-secondary text-[9px] font-semibold text-ac-text-strong uppercase"
                           >
                             {getInitials(member.display_name || member.username)}
                           </span>
@@ -588,13 +596,13 @@ export default function Um6pCampusMap(props: Um6pCampusMapProps) {
                 onClick={() => props.onSelectCluster(cluster)}
                 aria-label={`${leadEvent.title} at ${leadEvent.place}`}
                 style={{ left: pos.x, top: pos.y }}
-                className="group absolute z-20 flex -translate-x-1/2 -translate-y-full cursor-pointer flex-col items-center focus-visible:outline-2 focus-visible:outline-violet-600"
+                className="group absolute z-20 flex -translate-x-1/2 -translate-y-full cursor-pointer flex-col items-center focus-visible:outline-2 focus-visible:outline-ac-primary-strong"
               >
                 <div
                   className={`mb-1 flex items-center gap-1.5 rounded-full border px-1.5 py-1 shadow-lg transition-all ${
                     isSelected
-                      ? 'scale-105 border-[#442477] bg-[#efeaf9]'
-                      : 'border-white bg-white/95 group-hover:scale-105 group-hover:border-[#b7a5e4]'
+                      ? 'scale-105 border-ac-primary-strong bg-ac-secondary'
+                      : 'border-ac-border bg-ac-surface-elevated/95 group-hover:scale-105 group-hover:border-ac-primary'
                   }`}
                 >
                   <div className="flex -space-x-1.5">
@@ -604,19 +612,19 @@ export default function Um6pCampusMap(props: Um6pCampusMapProps) {
                           key={member.id}
                           src={resolveImageUrl(member.avatar_url)}
                           alt=""
-                          className="size-6 rounded-full border border-white object-cover"
+                          className="size-6 rounded-full border border-ac-surface-elevated object-cover"
                         />
                       ) : (
                         <span
                           key={member.id}
-                          className="grid size-6 place-items-center rounded-full border border-white bg-[#dfd7f4] text-[9px] font-semibold text-[#442477] uppercase"
+                          className="grid size-6 place-items-center rounded-full border border-ac-surface-elevated bg-ac-secondary text-[9px] font-semibold text-ac-text-strong uppercase"
                         >
                           {getInitials(member.display_name || member.username)}
                         </span>
                       ),
                     )}
                   </div>
-                  <span className="max-w-[115px] truncate pr-1.5 text-[11px] font-medium text-[#222222]">
+                  <span className="max-w-[115px] truncate pr-1.5 text-[11px] font-medium text-ac-text-strong">
                     {leadEvent.title}
                   </span>
                 </div>
@@ -627,12 +635,12 @@ export default function Um6pCampusMap(props: Um6pCampusMapProps) {
       </div>
 
       {/* Bottom-left zoom & recenter controls */}
-      <div className="absolute bottom-3 left-3 z-30 flex items-center gap-1.5 rounded-full border border-white/90 bg-white/95 p-1 shadow-md backdrop-blur-md">
+      <div className="absolute bottom-3 left-3 z-30 flex items-center gap-1.5 rounded-full border border-ac-border bg-ac-surface-elevated/95 p-1 shadow-md backdrop-blur-md">
         <button
           type="button"
           onClick={() => setZoom((z) => clampZoom(z + 0.45))}
           aria-label="Zoom in map"
-          className="grid size-8 cursor-pointer place-items-center rounded-full text-[#3a2868] transition-colors hover:bg-[#efeaf9]"
+          className="grid size-8 cursor-pointer place-items-center rounded-full text-ac-text-strong transition-colors hover:bg-ac-hover"
         >
           <Plus size={16} />
         </button>
@@ -640,11 +648,11 @@ export default function Um6pCampusMap(props: Um6pCampusMapProps) {
           type="button"
           onClick={() => setZoom((z) => clampZoom(z - 0.45))}
           aria-label="Zoom out map"
-          className="grid size-8 cursor-pointer place-items-center rounded-full text-[#3a2868] transition-colors hover:bg-[#efeaf9]"
+          className="grid size-8 cursor-pointer place-items-center rounded-full text-ac-text-strong transition-colors hover:bg-ac-hover"
         >
           <Minus size={16} />
         </button>
-        <span className="px-1 text-[11px] font-medium text-[#68687c] tabular-nums">
+        <span className="px-1 text-[11px] font-medium text-ac-muted tabular-nums">
           z{zoom.toFixed(1)}
         </span>
         <button
@@ -658,7 +666,7 @@ export default function Um6pCampusMap(props: Um6pCampusMapProps) {
             )
           }}
           aria-label="Reset map view"
-          className="grid size-8 cursor-pointer place-items-center rounded-full text-[#3a2868] transition-colors hover:bg-[#efeaf9]"
+          className="grid size-8 cursor-pointer place-items-center rounded-full text-ac-text-strong transition-colors hover:bg-ac-hover"
         >
           <RotateCcw size={14} />
         </button>

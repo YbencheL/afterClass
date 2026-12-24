@@ -77,13 +77,15 @@ export default function MyEventsHeader({
     >
       <div
         className="order-1 flex w-full shrink-0 items-center
-       rounded-full bg-[#f9f9fe] p-1 sm:w-fit"
+       rounded-full border border-ac-border bg-ac-surface p-1 sm:w-fit"
       >
         <button
           type="button"
           onClick={() => onTabChange('created')}
           className={`flex-1 whitespace-nowrap cursor-pointer rounded-full px-4 py-2 text-sm transition-colors ${
-            activeTab === 'created' ? 'bg-[#ded7ef]' : 'bg-transparent'
+            activeTab === 'created'
+              ? 'bg-ac-secondary font-medium text-ac-text-strong'
+              : 'bg-transparent text-ac-muted hover:text-ac-text-strong'
           }`}
         >
           Created events
@@ -92,7 +94,9 @@ export default function MyEventsHeader({
           type="button"
           onClick={() => onTabChange('joined')}
           className={`flex-1 whitespace-nowrap cursor-pointer rounded-full px-4 py-2 text-sm transition-colors ${
-            activeTab === 'joined' ? 'bg-[#ded7ef]' : 'bg-transparent'
+            activeTab === 'joined'
+              ? 'bg-ac-secondary font-medium text-ac-text-strong'
+              : 'bg-transparent text-ac-muted hover:text-ac-text-strong'
           }`}
         >
           Joined events
@@ -101,7 +105,9 @@ export default function MyEventsHeader({
           type="button"
           onClick={() => onTabChange('saved')}
           className={`flex-1 whitespace-nowrap cursor-pointer rounded-full px-4 py-2 text-sm transition-colors ${
-            activeTab === 'saved' ? 'bg-[#ded7ef]' : 'bg-transparent'
+            activeTab === 'saved'
+              ? 'bg-ac-secondary font-medium text-ac-text-strong'
+              : 'bg-transparent text-ac-muted hover:text-ac-text-strong'
           }`}
         >
           Saved
@@ -111,7 +117,7 @@ export default function MyEventsHeader({
       <div
         aria-hidden="true"
         className="order-2 hidden h-8 w-px shrink-0
-    bg-[#B8B0C8] min-[1350px]:block"
+    bg-ac-border-strong min-[1350px]:block"
       />
       <div
         className="order-3 grid grid-cols-2 items-center
@@ -124,14 +130,14 @@ export default function MyEventsHeader({
           value={filters.date}
           options={dateOptions}
           onChange={(value) => updateFilter('date', value)}
-          buttonClassName="border-transparent bg-[#f9f9fe] shadow-none"
+          buttonClassName="border-ac-border bg-ac-surface text-ac-text shadow-none"
         />
 
         {/* Location filter */}
-        <div className="relative flex min-w-0 items-center rounded-full bg-[#f9f9fe]">
+        <div className="relative flex min-w-0 items-center rounded-full border border-ac-border bg-ac-surface">
           <MapPin
             size={16}
-            className="pointer-events-none absolute left-3.5 text-[#59555f]"
+            className="pointer-events-none absolute left-3.5 text-ac-muted"
           />
 
           <input
@@ -142,8 +148,8 @@ export default function MyEventsHeader({
             onChange={(e) => updateFilter('location', e.target.value)}
             aria-label="Filter by location"
             className="w-full min-w-0 rounded-full bg-transparent
-            py-2.5 pl-9 pr-3 text-xs outline-none
-            placeholder:text-ac-text sm:text-sm
+            py-2.5 pl-9 pr-3 text-xs text-ac-text outline-none
+            placeholder:text-ac-muted sm:text-sm
             min-[1350px]:w-40"
           />
         </div>
@@ -154,7 +160,7 @@ export default function MyEventsHeader({
           value={filters.category}
           options={categoryOptions}
           onChange={(value) => updateFilter('category', value)}
-          buttonClassName="border-transparent bg-[#f9f9fe] shadow-none"
+          buttonClassName="border-ac-border bg-ac-surface text-ac-text shadow-none"
         />
 
         <FilterDropdown
@@ -163,7 +169,7 @@ export default function MyEventsHeader({
           value={filters.status}
           options={activeTab === 'created' ? createdStatusOptions : joinedStatusOptions}
           onChange={(value) => updateFilter('status', value)}
-          buttonClassName="border-transparent bg-[#f9f9fe] shadow-none"
+          buttonClassName="border-ac-border bg-ac-surface text-ac-text shadow-none"
         />
 
         <button
@@ -174,7 +180,7 @@ export default function MyEventsHeader({
           disabled={!hasActiveFilters}
           className={`size-10 shrink-0 cursor-pointer
   items-center justify-center rounded-full
-  bg-[#f9f9fe] transition-colors hover:bg-[#ded7ef]
+  border border-ac-border bg-ac-surface text-ac-text transition-colors hover:bg-ac-secondary
   ${hasActiveFilters ? 'flex' : 'hidden min-[1350px]:invisible min-[1350px]:flex'}`}
         >
           <RotateCcw size={18} />
@@ -183,9 +189,9 @@ export default function MyEventsHeader({
       <Link
         to="/events/new"
         className={`order-2 w-full shrink-0 rounded-full
-        border border-[#cfc4e6] bg-[#dcd2ef]
-        px-5 py-3 text-center text-sm text-[#333333]
-        whitespace-nowrap transition-colors hover:bg-[#cfc4e6]
+        border border-ac-primary bg-ac-secondary
+        px-5 py-3 text-center text-sm font-medium text-ac-text-strong
+        whitespace-nowrap transition-colors hover:border-ac-primary-strong hover:bg-ac-primary-strong hover:text-ac-on-primary
         sm:w-auto min-[1350px]:order-4 min-[1350px]:ml-auto
         ${activeTab !== 'created' ? 'hidden sm:block sm:invisible' : ''}`}
       >

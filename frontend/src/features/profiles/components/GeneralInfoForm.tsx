@@ -2,7 +2,7 @@ import Textarea from '../../../shared/ui/Textarea'
 import type { LoginResponse } from '../../auth/types/auth.types'
 
 const inputClass =
-  'block h-14 w-full min-w-0 rounded-xl border border-[#d0d0d0] px-4 text-base xl:px-5 xl:text-2xl'
+  'block h-14 w-full min-w-0 rounded-xl border border-ac-border-strong px-4 text-base outline-none transition-colors focus:border-ac-primary-strong xl:px-5 xl:text-2xl'
 
 export default function GeneralInfoForm({
   user,
@@ -22,38 +22,38 @@ export default function GeneralInfoForm({
   onDisplayNameChange: (value: string) => void
 }) {
   return (
-    <section aria-labelledby="profile-info-title" className="border-b border-[#d0d0d0] pb-7">
+    <section aria-labelledby="profile-info-title" className="border-b border-ac-border pb-7">
       <h3
         id="profile-info-title"
-        className="mb-5 text-xl underline underline-offset-2 xl:mb-7 xl:text-[22px]"
+        className="mb-5 text-xl text-ac-text-strong underline underline-offset-2 xl:mb-7 xl:text-[22px]"
       >
         General info
       </h3>
       <div className="grid gap-x-6 gap-y-6 sm:grid-cols-[minmax(0,0.58fr)_minmax(0,1fr)]">
         <label className="min-w-0">
-          <span className="mb-1.5 block px-2 text-base xl:text-xl">Username</span>
+          <span className="mb-1.5 block px-2 text-base text-ac-text xl:text-xl">Username</span>
           <input
             type="text"
             name="username"
             autoComplete="username"
             value={username}
             onChange={(event) => onUsernameChange(event.target.value)}
-            className={`${inputClass} bg-white`}
+            className={`${inputClass} bg-ac-input text-ac-text`}
           />
         </label>
         <label className="min-w-0">
-          <span className="mb-1.5 block px-2 text-base xl:text-xl">Email</span>
+          <span className="mb-1.5 block px-2 text-base text-ac-text xl:text-xl">Email</span>
           <input
             type="email"
             name="email"
             value={user.email ?? ''}
             autoComplete="off"
             readOnly
-            className={`${inputClass} bg-[#f0f0f0] text-[#606060]`}
+            className={`${inputClass} bg-ac-hover text-ac-muted`}
           />
         </label>
         <label className="sm:col-span-2">
-          <span className="mb-1.5 block px-2 text-base xl:text-xl">Display name</span>
+          <span className="mb-1.5 block px-2 text-base text-ac-text xl:text-xl">Display name</span>
           <input
             type="text"
             name="display-name"
@@ -62,11 +62,11 @@ export default function GeneralInfoForm({
             minLength={2}
             maxLength={100}
             required
-            className={`${inputClass} bg-white`}
+            className={`${inputClass} bg-ac-input text-ac-text`}
           />
         </label>
         <label className="sm:col-span-2">
-          <span className="mb-1.5 block px-2 text-base xl:text-xl">Biography</span>
+          <span className="mb-1.5 block px-2 text-base text-ac-text xl:text-xl">Biography</span>
           <Textarea
             name="bio"
             value={bio}
@@ -74,7 +74,7 @@ export default function GeneralInfoForm({
             placeholder="Type something..."
             maxLength={500}
             rows={2}
-            className="block min-h-[92px] resize-none text-base placeholder:text-[#777] xl:text-xl"
+            className="block min-h-[92px] resize-none border-ac-border-strong text-base placeholder:text-ac-muted/80 xl:text-xl"
           />
         </label>
       </div>

@@ -190,8 +190,8 @@ export default function NotificationBell() {
         type="button"
         aria-label={`Notifications (${unreadCount} unread)`}
         className="relative grid size-11 shrink-0 cursor-pointer
-        place-items-center rounded-full bg-[#e3dcf7]
-        text-[#29282b] transition-colors hover:bg-[#dcd3f1]"
+        place-items-center rounded-full bg-ac-secondary
+        text-ac-text-strong transition-colors hover:bg-ac-secondary-hover"
       >
         <Bell size={21} />
 
@@ -199,7 +199,7 @@ export default function NotificationBell() {
           <span
             className="absolute -right-1 -top-1 flex h-5
           min-w-5 items-center justify-center rounded-full
-          border-2 border-white bg-[#D66D7C]
+          border-2 border-ac-surface-elevated bg-red-600
           px-1 text-[10px] font-medium text-white"
           >
             {unreadCount}

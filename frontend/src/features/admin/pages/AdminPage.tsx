@@ -172,29 +172,31 @@ export default function AdminPage() {
 
   return (
     <main className="w-full px-2 pt-28 pb-2">
-      <div className="rounded-3xl border border-[#E0D9EE] bg-ac-background p-4 sm:p-8">
+      <div className="rounded-3xl border border-ac-border bg-ac-background p-4 sm:p-8">
         {/* Header */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="rounded-2xl bg-[#D8CFEE] p-4">
-              <ShieldCheck size={30} className="text-[#81719F]" />
+            <div className="rounded-2xl bg-ac-secondary p-4">
+              <ShieldCheck size={30} className="text-ac-primary-strong" />
             </div>
 
             <div>
-              <h1 className="text-3xl text-[#222222]">Administration</h1>
+              <h1 className="text-3xl text-ac-text-strong">Administration</h1>
 
-              <p className="mt-1 text-sm text-[#777777]">
+              <p className="mt-1 text-sm text-ac-muted">
                 Manage users and review moderation reports.
               </p>
             </div>
           </div>
 
-          <div className="flex rounded-full bg-white p-1 shadow-xs">
+          <div className="flex rounded-full border border-ac-border bg-ac-surface-elevated p-1 shadow-xs">
             <button
               type="button"
               onClick={() => setActiveTab('users')}
               className={`cursor-pointer rounded-full px-5 py-2 text-sm font-medium transition-colors ${
-                activeTab === 'users' ? 'bg-[#ded7ef] text-[#35265b]' : 'text-[#59555f]'
+                activeTab === 'users'
+                  ? 'bg-ac-secondary text-ac-text-strong'
+                  : 'text-ac-muted hover:text-ac-text-strong'
               }`}
             >
               Users
@@ -203,7 +205,9 @@ export default function AdminPage() {
               type="button"
               onClick={() => setActiveTab('reports')}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2 text-sm font-medium transition-colors ${
-                activeTab === 'reports' ? 'bg-[#ded7ef] text-[#35265b]' : 'text-[#59555f]'
+                activeTab === 'reports'
+                  ? 'bg-ac-secondary text-ac-text-strong'
+                  : 'text-ac-muted hover:text-ac-text-strong'
               }`}
             >
               <Flag size={14} aria-hidden="true" />
@@ -220,10 +224,13 @@ export default function AdminPage() {
               { label: 'Regular users', value: regularUserCount },
               { label: 'Administrators', value: adminCount },
             ].map((stat) => (
-              <div key={stat.label} className="rounded-2xl bg-white p-5">
-                <p className="text-sm text-[#777777]">{stat.label}</p>
+              <div
+                key={stat.label}
+                className="rounded-2xl border border-ac-border bg-ac-surface-elevated p-5"
+              >
+                <p className="text-sm text-ac-muted">{stat.label}</p>
 
-                <p className="mt-2 text-3xl text-[#81719F]">{stat.value}</p>
+                <p className="mt-2 text-3xl text-ac-primary-strong">{stat.value}</p>
               </div>
             ))}
           </div>
@@ -231,19 +238,19 @@ export default function AdminPage() {
 
         {/* Users or Reports section */}
         {activeTab === 'users' ? (
-          <section className="rounded-2xl bg-white p-4 sm:p-6">
-            <h2 className="mb-6 text-xl text-[#222222]">Users management</h2>
+          <section className="rounded-2xl border border-ac-border bg-ac-surface-elevated p-4 sm:p-6">
+            <h2 className="mb-6 text-xl text-ac-text-strong">Users management</h2>
 
             {isLoading ? (
-              <p className="py-10 text-center text-[#777777]">Loading users...</p>
+              <p className="py-10 text-center text-ac-muted">Loading users...</p>
             ) : error ? (
               <div className="flex flex-col items-center gap-4 py-10">
-                <p className="text-center text-red-600">{error}</p>
+                <p className="text-center text-ac-danger">{error}</p>
 
                 <Button onClick={() => setRefreshKey((prev) => prev + 1)}>Try again</Button>
               </div>
             ) : users.length === 0 ? (
-              <p className="py-10 text-center text-[#777777]">No users found.</p>
+              <p className="py-10 text-center text-ac-muted">No users found.</p>
             ) : (
               <>
                 {deleteError && (
@@ -263,10 +270,10 @@ export default function AdminPage() {
             )}
           </section>
         ) : (
-          <section className="rounded-2xl bg-white p-4 sm:p-6">
+          <section className="rounded-2xl border border-ac-border bg-ac-surface-elevated p-4 sm:p-6">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-xl text-[#222222]">Moderation reports</h2>
-              <div className="flex gap-1.5 rounded-full bg-[#f5f3fc] p-1">
+              <h2 className="text-xl text-ac-text-strong">Moderation reports</h2>
+              <div className="flex gap-1.5 rounded-full border border-ac-border bg-ac-surface p-1">
                 {(['open', 'resolved', 'dismissed', 'all'] as const).map((status) => (
                   <button
                     key={status}
@@ -274,8 +281,8 @@ export default function AdminPage() {
                     onClick={() => setReportFilter(status)}
                     className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium capitalize transition-colors ${
                       reportFilter === status
-                        ? 'bg-[#ded7ef] text-[#35265b]'
-                        : 'text-[#68687c] hover:text-[#222222]'
+                        ? 'bg-ac-secondary text-ac-text-strong'
+                        : 'text-ac-muted hover:text-ac-text-strong'
                     }`}
                   >
                     {status}
@@ -285,34 +292,34 @@ export default function AdminPage() {
             </div>
 
             {isLoadingReports ? (
-              <p className="py-10 text-center text-[#777777]">Loading reports...</p>
+              <p className="py-10 text-center text-ac-muted">Loading reports...</p>
             ) : reports.length === 0 ? (
-              <p className="py-10 text-center text-[#777777]">No {reportFilter} reports.</p>
+              <p className="py-10 text-center text-ac-muted">No {reportFilter} reports.</p>
             ) : (
               <div className="space-y-3">
                 {reports.map((report) => (
                   <div
                     key={report.id}
-                    className="flex flex-col justify-between gap-3 rounded-2xl border border-[#ece6f7] bg-[#faf9fd] p-4 sm:flex-row sm:items-center"
+                    className="flex flex-col justify-between gap-3 rounded-2xl border border-ac-border bg-ac-surface p-4 sm:flex-row sm:items-center"
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="rounded-full bg-[#e8e1fa] px-2.5 py-0.5 font-medium capitalize text-[#4a3285]">
+                        <span className="rounded-full bg-ac-secondary px-2.5 py-0.5 font-medium capitalize text-ac-text-strong">
                           {report.target_type.replace('_', ' ')}
                         </span>
-                        <span className="rounded-full border border-[#dfd8f0] bg-white px-2.5 py-0.5 capitalize text-[#59555f]">
+                        <span className="rounded-full border border-ac-border-strong bg-ac-surface-elevated px-2.5 py-0.5 capitalize text-ac-muted">
                           {report.status}
                         </span>
-                        <span className="text-[#777777]">
+                        <span className="text-ac-muted">
                           by @{report.reporter.username} ·{' '}
                           {new Date(report.created_at).toLocaleDateString('en-GB')}
                         </span>
                       </div>
-                      <p className="text-sm font-medium text-[#222222]">{report.reason}</p>
+                      <p className="text-sm font-medium text-ac-text-strong">{report.reason}</p>
                       {report.details && (
-                        <p className="text-xs text-[#5c5a66]">{report.details}</p>
+                        <p className="text-xs text-ac-text">{report.details}</p>
                       )}
-                      <p className="font-mono text-[11px] text-[#777777]">
+                      <p className="font-mono text-[11px] text-ac-muted">
                         Target ID: {report.target_id}
                       </p>
                     </div>
@@ -323,7 +330,7 @@ export default function AdminPage() {
                           type="button"
                           disabled={updatingReportId === report.id}
                           onClick={() => void handleReportAction(report.id, 'resolved')}
-                          className="cursor-pointer rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+                          className="cursor-pointer rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-800 hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-800/60 dark:bg-emerald-950/45 dark:text-emerald-300 dark:hover:bg-emerald-950/75"
                         >
                           Resolve
                         </button>
@@ -331,7 +338,7 @@ export default function AdminPage() {
                           type="button"
                           disabled={updatingReportId === report.id}
                           onClick={() => void handleReportAction(report.id, 'dismissed')}
-                          className="cursor-pointer rounded-xl border border-[#dfd8f0] bg-white px-3.5 py-2 text-xs font-medium text-[#59555f] hover:bg-[#f2eefb] disabled:opacity-50"
+                          className="cursor-pointer rounded-xl border border-ac-border-strong bg-ac-surface-elevated px-3.5 py-2 text-xs font-medium text-ac-text hover:bg-ac-hover disabled:opacity-50"
                         >
                           Dismiss
                         </button>

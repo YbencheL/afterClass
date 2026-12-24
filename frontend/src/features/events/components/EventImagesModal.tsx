@@ -170,7 +170,7 @@ function EventImagesLightbox({
                 aria-current={isActive}
                 className={`relative h-14 w-20 shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 transition-all sm:h-16 sm:w-24 ${
                   isActive
-                    ? 'scale-105 border-[#c8b8f3] ring-2 ring-[#b7a5e4]/50'
+                    ? 'scale-105 border-ac-primary ring-2 ring-ac-primary/50'
                     : 'border-white/20 opacity-60 hover:opacity-100'
                 }`}
               >

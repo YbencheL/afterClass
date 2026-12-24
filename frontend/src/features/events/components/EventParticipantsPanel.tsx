@@ -87,9 +87,9 @@ export default function EventParticipantsPanel({
   return (
     <div
       className="flex min-h-0 min-w-0 flex-col overflow-hidden
-  rounded-4xl border-4 border-white bg-[#eeebf8]"
+  rounded-4xl border-4 border-ac-surface-elevated bg-ac-background"
     >
-      <div className="shrink-0 bg-[#F6F4FB] p-3">
+      <div className="shrink-0 bg-ac-surface p-3">
         {isCreator ? (
           <div className="grid grid-cols-2 gap-2">
             <button
@@ -97,14 +97,18 @@ export default function EventParticipantsPanel({
               onClick={() => setActiveTab('requests')}
               className={`flex cursor-pointer items-center
               justify-center flex-wrap gap-1 rounded-3xl px-2 py-3 text-sm
-               sm:gap-3 sm:py-5 sm:text-lg text-[#585858] transition-colors ${
-                 activeTab === 'requests' ? 'bg-[#E8E3F5] shadow-sm' : 'hover:bg-[#E8E3F5]/50'
+               sm:gap-3 sm:py-5 sm:text-lg transition-colors ${
+                 activeTab === 'requests'
+                   ? 'bg-ac-secondary font-medium text-ac-text-strong shadow-sm'
+                   : 'text-ac-muted hover:bg-ac-hover hover:text-ac-text'
                }`}
             >
               New requests
               <span
                 className={`rounded-full px-2 py-1 text-xs ${
-                  activeTab === 'requests' ? 'bg-[#F9F8FC]' : 'bg-[#E2DCF5]'
+                  activeTab === 'requests'
+                    ? 'bg-ac-surface-elevated text-ac-text-strong'
+                    : 'bg-ac-secondary text-ac-text'
                 }`}
               >
                 {isRequestsLoading ? '...' : requestsError ? '—' : pendingRequests.length}
@@ -116,23 +120,25 @@ export default function EventParticipantsPanel({
               onClick={() => setActiveTab('members')}
               className={`flex cursor-pointer items-center
               justify-center flex-wrap gap-1 rounded-3xl px-2 py-3 text-sm
-              sm:gap-3 sm:py-5 sm:text-lg text-[#585858] transition-colors ${
-                activeTab === 'members' ? 'bg-[#E8E3F5] shadow-sm' : 'hover:bg-[#E8E3F5]/50'
+              sm:gap-3 sm:py-5 sm:text-lg transition-colors ${
+                activeTab === 'members'
+                  ? 'bg-ac-secondary font-medium text-ac-text-strong shadow-sm'
+                  : 'text-ac-muted hover:bg-ac-hover hover:text-ac-text'
               }`}
             >
               Total members
-              <span className="rounded-full bg-[#E2DCF5] px-2 py-1 text-xs">
+              <span className="rounded-full bg-ac-secondary px-2 py-1 text-xs text-ac-text-strong">
                 {acceptedCount}/{neededPeople}
               </span>
             </button>
           </div>
         ) : (
           <div className="flex items-center gap-3 px-4 py-5">
-            <h2 className="text-base sm:text-xl text-[#585858]">Total members of the event</h2>
+            <h2 className="text-base sm:text-xl text-ac-text-strong">Total members of the event</h2>
 
             <span
               className="flex size-7 items-center
-        justify-center rounded-full bg-[#E2DCF5] text-sm"
+        justify-center rounded-full bg-ac-secondary text-sm text-ac-text-strong"
             >
               {acceptedCount}
             </span>
@@ -142,8 +148,8 @@ export default function EventParticipantsPanel({
       {actionError && (
         <div
           role="alert"
-          className="mx-4 mt-3 rounded-xl border border-red-200
-    bg-red-50 p-3 text-sm text-red-600"
+          className="mx-4 mt-3 rounded-xl border border-rose-300/70
+    bg-rose-50 p-3 text-sm text-ac-danger dark:border-rose-900/60 dark:bg-rose-950/40"
         >
           {actionError}
         </div>
@@ -151,21 +157,21 @@ export default function EventParticipantsPanel({
       <div
         className="hidden shrink-0
         grid-cols-[64px_minmax(0,1fr)_160px]
-        items-center gap-4 px-6 py-3 text-[#969696]
+        items-center gap-4 px-6 py-3 text-ac-muted
         sm:grid"
       >
         <span>Image</span>
         <span>Name</span>
         <span className="text-center">Decision</span>
       </div>
-      <div className="my-3 border-t border-[#D9D9D9]" />
+      <div className="my-3 border-t border-ac-border" />
 
       {isCreator && waitlistCount > 0 && (
-        <div className="mx-4 mb-3 flex items-center justify-between rounded-2xl border border-[#dcd4ef] bg-[#f6f3fd] px-4 py-2 text-xs text-[#4b3c6b]">
+        <div className="mx-4 mb-3 flex items-center justify-between rounded-2xl border border-ac-border-strong bg-ac-surface px-4 py-2 text-xs text-ac-text">
           <span>
             <strong>{waitlistCount}</strong> {waitlistCount === 1 ? 'person' : 'people'} on the waitlist
           </span>
-          <span className="text-[#6e64cc]">Auto-notified if a spot opens</span>
+          <span className="text-ac-primary-strong">Auto-notified if a spot opens</span>
         </div>
       )}
 
@@ -175,17 +181,17 @@ export default function EventParticipantsPanel({
           <div className="flex flex-col gap-3">
             {isRequestsLoading ? (
               <div className="flex justify-center py-16">
-                <LoadingSpinner size={32} className=" text-[#9281C4]" />
+                <LoadingSpinner size={32} className="text-ac-primary-strong" />
               </div>
             ) : requestsError ? (
-              <p className="py-16 text-center text-red-500">{requestsError}</p>
+              <p className="py-16 text-center text-ac-danger">{requestsError}</p>
             ) : pendingRequests.length === 0 ? (
               <div className="flex flex-col items-center gap-3 py-16">
-                <UserRound size={36} className="text-[#9281C4]" />
+                <UserRound size={36} className="text-ac-primary-strong" />
 
-                <p className="text-lg text-[#585858]">No pending requests</p>
+                <p className="text-lg text-ac-text-strong">No pending requests</p>
 
-                <p className="text-sm text-[#777777]">
+                <p className="text-sm text-ac-muted">
                   New participation requests will appear here.
                 </p>
               </div>
@@ -193,7 +199,7 @@ export default function EventParticipantsPanel({
               pendingRequests.map((request) => (
                 <div
                   key={request.id}
-                  className="grid grid-cols-1 items-center gap-2 rounded-2xl border border-[#ece7f7] bg-white p-2 shadow-xs transition-all hover:border-[#d8cef0] hover:bg-[#FAF9FD] sm:grid-cols-[minmax(0,1fr)_160px] sm:gap-4"
+                  className="grid grid-cols-1 items-center gap-2 rounded-2xl border border-ac-border bg-ac-surface-elevated p-2 shadow-xs transition-all hover:border-ac-border-strong hover:bg-ac-hover sm:grid-cols-[minmax(0,1fr)_160px] sm:gap-4"
                 >
                   {/* Image & Name */}
                   <button
@@ -205,10 +211,10 @@ export default function EventParticipantsPanel({
                       })
                     }
                     aria-label={`View ${request.applicant.display_name}'s profile`}
-                    className="group flex min-w-0 cursor-pointer items-center gap-2 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 sm:gap-4"
+                    className="group flex min-w-0 cursor-pointer items-center gap-2 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ac-primary-strong sm:gap-4"
                   >
                     <div className="flex shrink-0 items-center sm:w-16">
-                      <div className="relative w-fit rounded-full ring-2 ring-transparent transition-all group-hover:ring-[#cfc2f0]">
+                      <div className="relative w-fit rounded-full ring-2 ring-transparent transition-all group-hover:ring-ac-primary">
                         <Avatar
                           src={request.applicant.avatar_url}
                           name={request.applicant.display_name}
@@ -216,7 +222,7 @@ export default function EventParticipantsPanel({
                         />
                         <span
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-[#35265b]/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                          className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-ac-overlay text-white opacity-0 transition-opacity group-hover:opacity-100"
                         >
                           <Eye size={18} />
                         </span>
@@ -224,10 +230,10 @@ export default function EventParticipantsPanel({
                     </div>
 
                     <div className="flex min-w-0 flex-1 items-center gap-2">
-                      <span className="truncate text-sm font-medium text-[#222222] transition-colors group-hover:text-[#584189] sm:text-base">
+                      <span className="truncate text-sm font-medium text-ac-text-strong transition-colors group-hover:text-ac-primary-strong sm:text-base">
                         {request.applicant.display_name}
                       </span>
-                      <span className="hidden shrink-0 rounded-full bg-[#f0ebfb] px-2 py-0.5 text-[11px] font-medium text-[#6e67c5] opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
+                      <span className="hidden shrink-0 rounded-full bg-ac-secondary px-2 py-0.5 text-[11px] font-medium text-ac-primary-strong opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
                         View profile
                       </span>
                     </div>
@@ -243,9 +249,9 @@ export default function EventParticipantsPanel({
                         isCancellingEvent
                       }
                       onClick={() => onApplicationDecision(request.id, 'accept')}
-                      className="cursor-pointer rounded-xl border border-[#B3DEB7]
-                        bg-[#EFF8F0] flex-1 px-3 py-2 text-sm sm:flex-none sm:py-3 text-[#585858]
-                        transition-colors hover:bg-[#E5F5E6]
+                      className="cursor-pointer rounded-xl border border-emerald-300/80
+                        bg-emerald-50 flex-1 px-3 py-2 text-sm sm:flex-none sm:py-3 text-ac-success
+                        transition-colors hover:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/70
                         disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Accept
@@ -258,9 +264,9 @@ export default function EventParticipantsPanel({
                         isCancellingEvent
                       }
                       onClick={() => onApplicationDecision(request.id, 'reject')}
-                      className="cursor-pointer rounded-xl border border-[#F5B9C0]
-                        bg-[#FDF1F1] flex-1 px-3 py-2 text-sm sm:flex-none sm:py-3 text-[#585858]
-                        transition-colors hover:bg-[#FBE5E7]
+                      className="cursor-pointer rounded-xl border border-rose-300/80
+                        bg-rose-50 flex-1 px-3 py-2 text-sm sm:flex-none sm:py-3 text-ac-danger
+                        transition-colors hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:hover:bg-rose-950/70
                         disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Reject
@@ -278,7 +284,7 @@ export default function EventParticipantsPanel({
               return (
                 <div
                   key={member.id}
-                  className="grid grid-cols-1 items-center gap-2 rounded-2xl border border-[#ece7f7] bg-white p-2 shadow-xs transition-all hover:border-[#d8cef0] hover:bg-[#FAF9FD] sm:grid-cols-[minmax(0,1fr)_160px] sm:gap-4"
+                  className="grid grid-cols-1 items-center gap-2 rounded-2xl border border-ac-border bg-ac-surface-elevated p-2 shadow-xs transition-all hover:border-ac-border-strong hover:bg-ac-hover sm:grid-cols-[minmax(0,1fr)_160px] sm:gap-4"
                 >
                   {/* Image & Name */}
                   <button
@@ -290,10 +296,10 @@ export default function EventParticipantsPanel({
                       })
                     }
                     aria-label={`View ${member.display_name}'s profile`}
-                    className="group flex min-w-0 cursor-pointer items-center gap-2 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 sm:gap-4"
+                    className="group flex min-w-0 cursor-pointer items-center gap-2 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ac-primary-strong sm:gap-4"
                   >
                     <div className="flex shrink-0 items-center sm:w-16">
-                      <div className="relative w-fit rounded-full ring-2 ring-transparent transition-all group-hover:ring-[#cfc2f0]">
+                      <div className="relative w-fit rounded-full ring-2 ring-transparent transition-all group-hover:ring-ac-primary">
                         <Avatar
                           src={member.avatar_url}
                           name={member.display_name}
@@ -301,7 +307,7 @@ export default function EventParticipantsPanel({
                         />
                         <span
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-[#35265b]/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                          className="pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-ac-overlay text-white opacity-0 transition-opacity group-hover:opacity-100"
                         >
                           <Eye size={18} />
                         </span>
@@ -309,10 +315,10 @@ export default function EventParticipantsPanel({
                     </div>
 
                     <div className="flex min-w-0 flex-1 items-center gap-2">
-                      <span className="truncate text-sm font-medium text-[#222222] transition-colors group-hover:text-[#584189] sm:text-base">
+                      <span className="truncate text-sm font-medium text-ac-text-strong transition-colors group-hover:text-ac-primary-strong sm:text-base">
                         {member.display_name}
                       </span>
-                      <span className="hidden shrink-0 rounded-full bg-[#f0ebfb] px-2 py-0.5 text-[11px] font-medium text-[#6e67c5] opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
+                      <span className="hidden shrink-0 rounded-full bg-ac-secondary px-2 py-0.5 text-[11px] font-medium text-ac-primary-strong opacity-0 transition-opacity group-hover:opacity-100 sm:inline-block">
                         View profile
                       </span>
                     </div>
@@ -334,9 +340,9 @@ export default function EventParticipantsPanel({
                           )
                         }
                         onClick={() => handleKick(member)}
-                        className="cursor-pointer rounded-xl border border-[#F5B9C0]
-                    bg-[#FDF1F1] px-7 py-3 text-[#585858]
-                    transition-colors hover:bg-[#FBE5E7]
+                        className="cursor-pointer rounded-xl border border-rose-300/80
+                    bg-rose-50 px-7 py-3 text-ac-danger
+                    transition-colors hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:hover:bg-rose-950/70
                     disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         Kick
@@ -357,9 +363,9 @@ export default function EventParticipantsPanel({
                               isFriend ||
                               isRequested
                             }
-                            className="cursor-pointer rounded-full bg-[#E8E2F5]
-        px-4 py-2 text-sm transition-colors
-        hover:bg-[#DED7EF]
+                            className="cursor-pointer rounded-full bg-ac-secondary
+        px-4 py-2 text-sm text-ac-text-strong transition-colors
+        hover:bg-ac-secondary-hover
         disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             {isFriendsLoading
@@ -389,11 +395,11 @@ export default function EventParticipantsPanel({
                 className="flex flex-col items-center
           justify-center gap-3 py-16"
               >
-                <UserRound size={36} className="text-[#9281C4]" />
+                <UserRound size={36} className="text-ac-primary-strong" />
 
-                <p className="text-lg text-[#585858]">No members yet</p>
+                <p className="text-lg text-ac-text-strong">No members yet</p>
 
-                <p className="text-sm text-[#777777]">Accepted participants will appear here.</p>
+                <p className="text-sm text-ac-muted">Accepted participants will appear here.</p>
               </div>
             )}
           </div>

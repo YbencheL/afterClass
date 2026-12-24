@@ -35,7 +35,7 @@ export default function MessageList({
   if (messages.length === 0) {
     return (
       <div className="flex flex-1 items-center justify-center">
-        <p className="text-sm text-[#999999]">No messages yet. Start the conversation!</p>
+        <p className="text-sm text-ac-muted">No messages yet. Start the conversation!</p>
       </div>
     )
   }

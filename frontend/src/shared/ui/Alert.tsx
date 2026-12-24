@@ -12,19 +12,22 @@ type AlertProps = {
 const variants = {
   error: {
     icon: AlertCircle,
-    style: 'border-red-200 bg-red-50 text-ac-danger',
+    style:
+      'border-red-200 bg-red-50 text-ac-danger dark:border-red-800/60 dark:bg-red-950/45 dark:text-red-200',
   },
   success: {
     icon: CheckCircle,
-    style: 'border-green-200 bg-green-50 text-ac-success',
+    style:
+      'border-green-200 bg-green-50 text-ac-success dark:border-green-800/60 dark:bg-green-950/45 dark:text-green-200',
   },
   warning: {
     icon: TriangleAlert,
-    style: 'border-amber-200 bg-amber-50 text-ac-warning',
+    style:
+      'border-amber-200 bg-amber-50 text-ac-warning dark:border-amber-800/60 dark:bg-amber-950/45 dark:text-amber-200',
   },
   info: {
     icon: Info,
-    style: 'border-ac-primary bg-ac-secondary text-ac-text',
+    style: 'border-ac-border-strong bg-ac-secondary text-ac-text',
   },
 }
 

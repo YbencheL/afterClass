@@ -29,18 +29,18 @@ export default function NotificationsDropdown({
     <div
       className="absolute inset-x-3 top-full z-50 mt-2
       flex flex-col rounded-3xl border-2 border-ac-border
-      bg-[#F6F4FB] p-4 shadow-xl
+      bg-ac-surface p-4 shadow-xl
       md:left-auto md:right-0 md:mt-5 md:w-[380px]
       xl:-right-7"
     >
       <div className="mb-4 flex shrink-0 items-center justify-between gap-2">
-        <h2 className="text-xl text-ac-text">Notifications</h2>
+        <h2 className="text-xl text-ac-text-strong">Notifications</h2>
 
         <button
           type="button"
           onClick={onMarkAllAsRead}
           disabled={unreadCount === '0' || isMarkingRead || isLoading}
-          className="cursor-pointer text-xs text-[#9281C4]
+          className="cursor-pointer text-xs text-ac-primary-strong
       hover:underline disabled:cursor-not-allowed
       disabled:opacity-50"
         >
@@ -49,17 +49,17 @@ export default function NotificationsDropdown({
       </div>
 
       {actionError && (
-        <p role="alert" className="mb-3 text-sm text-red-500">
+        <p role="alert" className="mb-3 text-sm text-ac-danger">
           {actionError}
         </p>
       )}
 
       {isLoading ? (
         <div className="flex justify-center py-10">
-          <LoadingSpinner size={30} className=" text-[#9281C4]" />
+          <LoadingSpinner size={30} className="text-ac-primary-strong" />
         </div>
       ) : error ? (
-        <p className="py-5 text-center text-sm text-red-500">{error}</p>
+        <p className="py-5 text-center text-sm text-ac-danger">{error}</p>
       ) : notifications.length === 0 ? (
         <EmptyState icon={Bell} message="You have no notifications yet." />
       ) : (

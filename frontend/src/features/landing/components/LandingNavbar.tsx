@@ -26,8 +26,8 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
   const linkClass = (active: boolean) =>
     `rounded-full px-4 py-1.5 text-center text-sm font-medium transition-all duration-200 ${
       active
-        ? 'bg-linear-to-r from-[#e5ddf8] to-[#d7ccf5] text-[#371e6b] shadow-xs ring-1 ring-[#cbbced]/70'
-        : 'text-[#464252] hover:bg-violet-50/90 hover:text-[#2a2538]'
+        ? 'bg-linear-to-r from-ac-secondary to-ac-primary/65 text-ac-text-strong shadow-xs ring-1 ring-ac-border-strong/70'
+        : 'text-ac-text hover:bg-ac-hover hover:text-ac-text-strong'
     }`
 
   return (
@@ -36,15 +36,15 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
         aria-label="Main navigation"
         className="flex min-h-12 flex-wrap items-center
         justify-between gap-2 rounded-[32px]
-        border border-white/85 bg-white/88
-        px-3 py-2 shadow-[0_10px_30px_rgba(68,36,119,0.09)] backdrop-blur-xl sm:gap-3 sm:px-5 xl:px-7"
+        border border-ac-border bg-ac-surface-elevated/90
+        px-3 py-2 text-ac-text shadow-md backdrop-blur-xl sm:gap-3 sm:px-5 xl:px-7"
       >
-        <Link to="/" className="brand brand-font text-lg">
+        <Link to="/" className="brand brand-font text-lg text-ac-text-strong">
           afterClass
         </Link>
         <button
           type="button"
-          className="order-3 grid size-10 shrink-0 place-items-center rounded-full hover:bg-violet-100 xl:hidden"
+          className="order-3 grid size-10 shrink-0 cursor-pointer place-items-center rounded-full text-ac-text hover:bg-ac-hover xl:hidden"
           aria-label={isOpen ? 'Close navigation' : 'Open navigation'}
           aria-expanded={isOpen}
           aria-controls="landing-navigation"
@@ -163,16 +163,16 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
               to="/friends"
               className={`hidden items-center gap-2 rounded-full border-4 px-2 py-1 transition-colors xl:flex ${
                 pathname === '/friends'
-                  ? 'border-[#cfc2f0] bg-[#ece6fa]'
-                  : 'border-[#e9e3f8] bg-white hover:bg-[#f5f2fc]'
+                  ? 'border-ac-primary bg-ac-secondary text-ac-text-strong'
+                  : 'border-ac-border bg-ac-surface-elevated text-ac-text hover:bg-ac-hover'
               }`}
             >
               <div className="flex -space-x-2">
-                <span className="grid size-8 place-items-center rounded-full border-2 border-white bg-[#d7c9f2]">
+                <span className="grid size-8 place-items-center rounded-full border-2 border-ac-surface-elevated bg-ac-primary/70 text-ac-text-strong">
                   <UsersRound size={16} />
                 </span>
 
-                <span className="grid size-8 place-items-center rounded-full border-2 border-white bg-[#b3c5f0]">
+                <span className="grid size-8 place-items-center rounded-full border-2 border-ac-surface-elevated bg-ac-secondary text-ac-text-strong">
                   <UsersRound size={16} />
                 </span>
               </div>
@@ -181,7 +181,7 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
             </Link>
 
             {user.oauth_provider === 'guest' && (
-              <span className="hidden rounded-full border border-[#dfd8f0] bg-[#f4f1fc] px-2.5 py-1 text-xs font-medium text-[#584189] sm:inline-block">
+              <span className="hidden rounded-full border border-ac-border-strong bg-ac-secondary px-2.5 py-1 text-xs font-medium text-ac-text-strong sm:inline-block">
                 Guest
               </span>
             )}
@@ -194,7 +194,7 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
               aria-haspopup="dialog"
               className="cursor-pointer grid size-11 shrink-0
                 place-items-center overflow-hidden rounded-full
-                border-4 border-[#e9e3f8] bg-[#dcd4f0] transition-colors hover:border-[#cfc2f0]"
+                border-4 border-ac-border bg-ac-secondary transition-colors hover:border-ac-primary"
             >
               {showAvatar ? (
                 <img
@@ -204,7 +204,7 @@ export default function LandingNavbar({ onOpenProfile }: LandingNavbarProps) {
                   className="size-full object-cover"
                 />
               ) : (
-                <span className="text-lg font-medium text-[#59555f]">
+                <span className="text-lg font-medium text-ac-text-strong">
                   {user.display_name?.charAt(0).toUpperCase() || 'U'}
                 </span>
               )}

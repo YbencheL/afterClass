@@ -102,7 +102,7 @@ export default function EditUserModal({
   }
 
   const inputClass =
-    'w-full rounded-xl border border-[#E0D9EE] bg-[#F8F7FC] px-4 py-3 text-sm outline-none focus:border-[#9281C4] disabled:opacity-60'
+    'w-full rounded-xl border border-ac-border bg-ac-input px-4 py-3 text-sm text-ac-text outline-none focus:border-ac-primary-strong disabled:opacity-60'
 
   return (
     <dialog
@@ -118,12 +118,12 @@ export default function EditUserModal({
           onClose()
         }
       }}
-      className="custom-scrollbar m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-[550px] overflow-y-auto rounded-3xl bg-white p-0 backdrop:bg-black/40"
+      className="custom-scrollbar m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-[550px] overflow-y-auto rounded-3xl border border-ac-border bg-ac-surface-elevated p-0 text-ac-text shadow-xl backdrop:bg-ac-overlay backdrop:backdrop-blur-sm"
     >
       <form onSubmit={handleSubmit} className="p-5 sm:p-8">
         {/* Header */}
-        <div className="mb-6 flex items-center justify-between border-b border-[#E5DFF3] pb-5">
-          <h2 id="edit-user-title" className="text-2xl text-[#222222]">
+        <div className="mb-6 flex items-center justify-between border-b border-ac-border pb-5">
+          <h2 id="edit-user-title" className="text-2xl text-ac-text-strong">
             Edit user
           </h2>
 
@@ -132,22 +132,22 @@ export default function EditUserModal({
             aria-label="Close edit user"
             onClick={onClose}
             disabled={isSubmitting}
-            className="cursor-pointer rounded-full p-2 text-[#777777] transition-colors hover:bg-ac-background disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer rounded-full p-2 text-ac-muted transition-colors hover:bg-ac-hover hover:text-ac-text-strong disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X size={22} />
           </button>
         </div>
 
         {/* Account information */}
-        <div className="mb-6 rounded-xl bg-[#F5F3FC] p-4">
-          <p className="text-[#222222]">{user.display_name}</p>
+        <div className="mb-6 rounded-xl border border-ac-border bg-ac-surface p-4">
+          <p className="text-ac-text-strong">{user.display_name}</p>
 
-          <p className="break-all text-sm text-[#777777]">{user.email}</p>
+          <p className="break-all text-sm text-ac-muted">{user.email}</p>
         </div>
 
         {/* Editable fields */}
         <fieldset disabled={isSubmitting} className="flex flex-col gap-5">
-          <label className="flex flex-col gap-2 text-sm">
+          <label className="flex flex-col gap-2 text-sm text-ac-text">
             Username
             <input
               type="text"
@@ -161,7 +161,7 @@ export default function EditUserModal({
             />
           </label>
 
-          <label className="flex flex-col gap-2 text-sm">
+          <label className="flex flex-col gap-2 text-sm text-ac-text">
             Display name
             <input
               type="text"
@@ -175,7 +175,7 @@ export default function EditUserModal({
             />
           </label>
 
-          <label className="flex flex-col gap-2 text-sm">
+          <label className="flex flex-col gap-2 text-sm text-ac-text">
             Biography
             <Textarea
               value={bio}
@@ -186,10 +186,10 @@ export default function EditUserModal({
               rows={4}
               className="resize-none"
             />
-            <span className="text-right text-xs text-[#777777]">{bio.length}/500</span>
+            <span className="text-right text-xs text-ac-muted">{bio.length}/500</span>
           </label>
 
-          <label className="flex flex-col gap-2 text-sm">
+          <label className="flex flex-col gap-2 text-sm text-ac-text">
             Role
             <Select
               name="role"
@@ -201,12 +201,12 @@ export default function EditUserModal({
               <option value="admin">Administrator</option>
             </Select>
             {isOwnAccount && (
-              <span className="text-xs text-[#777777]">You cannot change your own role here.</span>
+              <span className="text-xs text-ac-muted">You cannot change your own role here.</span>
             )}
           </label>
 
           {!isOwnAccount && role !== user.role && (
-            <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+            <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/45 dark:text-amber-200">
               {role === 'admin'
                 ? 'This user will receive administrator permissions.'
                 : 'This user will lose administrator permissions.'}
@@ -222,12 +222,12 @@ export default function EditUserModal({
         )}
 
         {/* Footer */}
-        <div className="mt-6 flex justify-end gap-3 border-t border-[#E5DFF3] pt-5">
+        <div className="mt-6 flex justify-end gap-3 border-t border-ac-border pt-5">
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="cursor-pointer rounded-xl border border-[#E0D9EE] px-5 py-3 text-sm transition-colors hover:bg-[#F5F3FC] disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer rounded-xl border border-ac-border-strong px-5 py-3 text-sm text-ac-text transition-colors hover:bg-ac-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             Cancel
           </button>
@@ -235,7 +235,7 @@ export default function EditUserModal({
           <button
             type="submit"
             disabled={isSubmitting || !hasChanges}
-            className="cursor-pointer rounded-xl bg-[#D8CFEE] px-5 py-3 text-sm text-[#504A59] transition-colors hover:bg-[#C9BDE5] disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer rounded-xl bg-ac-primary-strong px-5 py-3 text-sm font-medium text-ac-on-primary transition-colors hover:bg-ac-primary-strong-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? 'Saving...' : 'Save changes'}
           </button>

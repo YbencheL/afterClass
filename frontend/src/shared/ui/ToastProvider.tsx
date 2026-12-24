@@ -10,15 +10,17 @@ type ToastItem = {
 
 const variantStyles: Record<ToastVariant, { wrapper: string; icon: typeof Info }> = {
   success: {
-    wrapper: 'border-green-200 bg-green-50 text-ac-success',
+    wrapper:
+      'border-green-200 bg-green-50 text-ac-success dark:border-green-800/60 dark:bg-green-950/85 dark:text-green-200',
     icon: CheckCircle,
   },
   error: {
-    wrapper: 'border-red-200 bg-red-50 text-ac-danger',
+    wrapper:
+      'border-red-200 bg-red-50 text-ac-danger dark:border-red-800/60 dark:bg-red-950/85 dark:text-red-200',
     icon: AlertCircle,
   },
   info: {
-    wrapper: 'border-ac-primary bg-ac-surface text-ac-text',
+    wrapper: 'border-ac-border-strong bg-ac-surface-elevated text-ac-text',
     icon: Info,
   },
 }

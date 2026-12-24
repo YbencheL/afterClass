@@ -84,7 +84,7 @@ function ReportModalContent({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ac-overlay p-4 backdrop-blur-sm"
       onClick={() => {
         if (!isSubmitting) onClose()
       }}
@@ -94,40 +94,42 @@ function ReportModalContent({
         aria-modal="true"
         aria-label="Submit report"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-3xl border-4 border-white bg-[#f2eefb] p-6 text-[#2d263d] shadow-2xl"
+        className="w-full max-w-md rounded-3xl border-4 border-ac-surface-elevated bg-ac-background p-6 text-ac-text shadow-2xl"
       >
         <div className="mb-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Flag size={18} className="text-[#a94c55]" />
-            <h2 className="text-xl font-medium">Report {targetType.replace('_', ' ')}</h2>
+            <Flag size={18} className="text-ac-danger" />
+            <h2 className="text-xl font-medium text-ac-text-strong">
+              Report {targetType.replace('_', ' ')}
+            </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
             aria-label="Close report dialog"
-            className="cursor-pointer rounded-full p-1.5 text-[#68687c] hover:bg-[#e3dcf7]"
+            className="cursor-pointer rounded-full p-1.5 text-ac-muted hover:bg-ac-hover hover:text-ac-text-strong"
           >
             <X size={20} />
           </button>
         </div>
 
         {targetLabel && (
-          <p className="mb-4 truncate rounded-xl bg-white px-3 py-2 text-xs text-[#5c5a66]">
+          <p className="mb-4 truncate rounded-xl border border-ac-border bg-ac-surface-elevated px-3 py-2 text-xs text-ac-muted">
             {targetLabel}
           </p>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="report-reason" className="block text-sm font-medium">
+            <label htmlFor="report-reason" className="block text-sm font-medium text-ac-text-strong">
               Reason
             </label>
             <select
               id="report-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full rounded-xl border border-[#dcd4ef] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#908AE0]"
+              className="w-full rounded-xl border border-ac-border bg-ac-input px-3 py-2.5 text-sm text-ac-text outline-none focus:border-ac-primary-strong"
             >
               {REASONS.map((item) => (
                 <option key={item} value={item}>
@@ -138,7 +140,7 @@ function ReportModalContent({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="report-details" className="block text-sm font-medium">
+            <label htmlFor="report-details" className="block text-sm font-medium text-ac-text-strong">
               Additional details (optional)
             </label>
             <textarea
@@ -148,7 +150,7 @@ function ReportModalContent({
               value={details}
               onChange={(e) => setDetails(e.target.value)}
               placeholder="Share any context that helps moderators review this..."
-              className="w-full resize-none rounded-xl border border-[#dcd4ef] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#908AE0]"
+              className="w-full resize-none rounded-xl border border-ac-border bg-ac-input px-3 py-2.5 text-sm text-ac-text placeholder:text-ac-muted outline-none focus:border-ac-primary-strong"
             />
           </div>
 
@@ -159,14 +161,14 @@ function ReportModalContent({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="cursor-pointer rounded-xl border border-[#d6d0e6] bg-white px-4 py-2 text-sm text-[#4f495f] hover:bg-[#f6f4fb]"
+              className="cursor-pointer rounded-xl border border-ac-border bg-ac-surface-elevated px-4 py-2 text-sm text-ac-text hover:bg-ac-hover"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="cursor-pointer rounded-xl bg-[#c95965] px-4 py-2 text-sm font-medium text-white hover:bg-[#b54b56] disabled:opacity-60"
+              className="cursor-pointer rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-60"
             >
               {isSubmitting ? 'Submitting...' : 'Submit report'}
             </button>

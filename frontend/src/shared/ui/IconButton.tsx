@@ -21,11 +21,11 @@ export default function IconButton({
       aria-label={label}
       title={title}
       className={`inline-flex size-9 cursor-pointer items-center justify-center rounded-full transition-colors
-        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600
+        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ac-primary-strong
         disabled:cursor-not-allowed disabled:opacity-50
         ${
           variant === 'danger'
-            ? 'text-ac-danger hover:bg-red-100'
+            ? 'text-ac-danger hover:bg-red-100 dark:hover:bg-red-950/55'
             : 'text-ac-text hover:bg-ac-secondary'
         } ${className}`}
     >

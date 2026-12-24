@@ -87,7 +87,7 @@ function CampusLocationPickerContent({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-3 backdrop-blur-sm sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ac-overlay p-3 backdrop-blur-sm sm:p-5"
       onClick={onClose}
     >
       <div
@@ -95,11 +95,11 @@ function CampusLocationPickerContent({
         aria-modal="true"
         aria-labelledby="campus-picker-title"
         onClick={(e) => e.stopPropagation()}
-        className="flex h-[88dvh] w-full max-w-[1000px] flex-col overflow-hidden rounded-4xl border-4 border-white bg-[#eeebf8] p-4 shadow-2xl sm:p-6"
+        className="flex h-[88dvh] w-full max-w-[1000px] flex-col overflow-hidden rounded-4xl border-4 border-ac-surface-elevated bg-ac-background p-4 shadow-2xl sm:p-6"
       >
         <div className="flex shrink-0 items-center justify-between gap-3">
           <div>
-            <h2 id="campus-picker-title" className="text-xl font-medium text-ac-text sm:text-2xl">
+            <h2 id="campus-picker-title" className="text-xl font-medium text-ac-text-strong sm:text-2xl">
               Pick location on UM6P Benguerir map
             </h2>
             <p className="mt-0.5 text-xs text-ac-muted sm:text-sm">
@@ -111,7 +111,7 @@ function CampusLocationPickerContent({
             type="button"
             onClick={onClose}
             aria-label="Close map picker"
-            className="cursor-pointer rounded-full p-2 text-[#59555f] transition-colors hover:bg-[#e0d9ee]"
+            className="cursor-pointer rounded-full p-2 text-ac-muted transition-colors hover:bg-ac-hover hover:text-ac-text-strong"
           >
             <X size={22} />
           </button>
@@ -131,8 +131,8 @@ function CampusLocationPickerContent({
                 }}
                 className={`shrink-0 cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                   active
-                    ? 'border-[#908AE0] bg-[#dcd4f4] text-[#442477]'
-                    : 'border-white bg-white/85 text-[#524d61] hover:bg-white'
+                    ? 'border-ac-primary-strong bg-ac-secondary text-ac-text-strong'
+                    : 'border-ac-border bg-ac-surface-elevated/90 text-ac-muted hover:bg-ac-surface-elevated hover:text-ac-text-strong'
                 }`}
               >
                 {landmark.shortName}
@@ -153,7 +153,7 @@ function CampusLocationPickerContent({
             <MapPin
               size={18}
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#908AE0]"
+              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ac-primary-strong"
             />
             <Input
               type="text"
@@ -162,7 +162,7 @@ function CampusLocationPickerContent({
               maxLength={200}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Click map to pick address"
-              className="bg-white py-2.5 pl-10 text-sm"
+              className="bg-ac-input py-2.5 pl-10 text-sm"
             />
           </div>
 

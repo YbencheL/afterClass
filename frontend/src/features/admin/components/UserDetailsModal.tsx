@@ -106,12 +106,12 @@ export default function UserDetailsModal({ userId, onClose }: UserDetailsModalPr
           onClose()
         }
       }}
-      className="custom-scrollbar m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-[650px] overflow-y-auto rounded-3xl bg-white p-0 backdrop:bg-black/40"
+      className="custom-scrollbar m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-[650px] overflow-y-auto rounded-3xl border border-ac-border bg-ac-surface-elevated p-0 text-ac-text shadow-xl backdrop:bg-ac-overlay backdrop:backdrop-blur-sm"
     >
       <div className="p-5 sm:p-8">
         {/* Header */}
-        <div className="mb-6 flex items-center justify-between border-b border-[#E5DFF3] pb-5">
-          <h2 id="user-details-title" className="text-2xl text-[#222222]">
+        <div className="mb-6 flex items-center justify-between border-b border-ac-border pb-5">
+          <h2 id="user-details-title" className="text-2xl text-ac-text-strong">
             User details
           </h2>
 
@@ -121,15 +121,15 @@ export default function UserDetailsModal({ userId, onClose }: UserDetailsModalPr
         </div>
 
         {isLoading ? (
-          <p className="py-12 text-center text-[#777777]">Loading user details...</p>
+          <p className="py-12 text-center text-ac-muted">Loading user details...</p>
         ) : error ? (
           <div className="flex flex-col items-center gap-4 py-10">
-            <p className="text-center text-red-600">{error}</p>
+            <p className="text-center text-ac-danger">{error}</p>
 
             <button
               type="button"
               onClick={() => setRefreshKey((prev) => prev + 1)}
-              className="cursor-pointer rounded-xl bg-[#D8CFEE] px-5 py-2 transition-colors hover:bg-[#C9BDE5]"
+              className="cursor-pointer rounded-xl bg-ac-secondary px-5 py-2 text-ac-text-strong transition-colors hover:bg-ac-secondary-hover"
             >
               Try again
             </button>
@@ -140,9 +140,9 @@ export default function UserDetailsModal({ userId, onClose }: UserDetailsModalPr
               <Avatar src={user.avatar_url} size="lg" />
 
               <div className="min-w-0">
-                <h3 className="break-words text-xl text-[#222222]">{user.display_name}</h3>
+                <h3 className="break-words text-xl text-ac-text-strong">{user.display_name}</h3>
 
-                <p className="break-all text-sm text-[#777777]">@{user.username}</p>
+                <p className="break-all text-sm text-ac-muted">@{user.username}</p>
 
                 <StatusBadge
                   variant={user.role === 'admin' ? 'primary' : 'neutral'}
@@ -155,18 +155,18 @@ export default function UserDetailsModal({ userId, onClose }: UserDetailsModalPr
 
             <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {userDetails.map((detail) => (
-                <div key={detail.label} className="rounded-xl bg-[#F8F7FC] p-4">
-                  <dt className="mb-1 text-xs text-[#777777]">{detail.label}</dt>
+                <div key={detail.label} className="rounded-xl border border-ac-border bg-ac-surface p-4">
+                  <dt className="mb-1 text-xs text-ac-muted">{detail.label}</dt>
 
-                  <dd className="break-all text-sm text-ac-text">{detail.value}</dd>
+                  <dd className="break-all text-sm text-ac-text-strong">{detail.value}</dd>
                 </div>
               ))}
             </dl>
 
-            <div className="mt-4 rounded-xl bg-[#F8F7FC] p-4">
-              <h4 className="mb-2 text-sm text-[#777777]">Biography</h4>
+            <div className="mt-4 rounded-xl border border-ac-border bg-ac-surface p-4">
+              <h4 className="mb-2 text-sm text-ac-muted">Biography</h4>
 
-              <p className="whitespace-pre-wrap break-words text-sm text-[#585858]">
+              <p className="whitespace-pre-wrap break-words text-sm text-ac-text">
                 {user.bio || 'No biography provided.'}
               </p>
             </div>
@@ -177,7 +177,7 @@ export default function UserDetailsModal({ userId, onClose }: UserDetailsModalPr
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-xl bg-[#D8CFEE] px-6 py-3 text-sm text-[#504A59] transition-colors hover:bg-[#C9BDE5]"
+            className="cursor-pointer rounded-xl bg-ac-secondary px-6 py-3 text-sm text-ac-text-strong transition-colors hover:bg-ac-secondary-hover"
           >
             Close
           </button>

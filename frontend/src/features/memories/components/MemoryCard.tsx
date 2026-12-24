@@ -79,12 +79,12 @@ export default function MemoryCard({
   }
 
   return (
-    <article className="flex w-full min-w-0 flex-col rounded-3xl border border-white/95 bg-white/95 p-2 text-zinc-900 ring-1 ring-[#e6dff5]/75 shadow-[0_6px_24px_rgba(53,38,91,0.08)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:ring-[#cfc2ee] hover:shadow-[0_20px_42px_rgba(88,65,137,0.16)]">
+    <article className="flex w-full min-w-0 flex-col rounded-3xl border border-ac-border bg-ac-surface-elevated p-2 text-ac-text shadow-[0_6px_24px_rgba(0,0,0,0.06)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-ac-border-strong hover:shadow-[0_20px_42px_rgba(0,0,0,0.14)]">
       {/* Cover image */}
       <button
         type="button"
         onClick={() => onOpenModal(memory, 'comments')}
-        className="relative aspect-[2.15/1] w-full cursor-pointer overflow-hidden rounded-2xl bg-[#ece7fa] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+        className="relative aspect-[2.15/1] w-full cursor-pointer overflow-hidden rounded-2xl bg-ac-secondary text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ac-primary-strong"
       >
         <img
           src={coverSrc}
@@ -94,10 +94,10 @@ export default function MemoryCard({
           className="size-full object-cover transition-transform duration-300 hover:scale-[1.03]"
         />
         <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2 text-xs">
-          <span className="rounded-full bg-white px-3 py-1 font-medium text-[#29282b] capitalize shadow-xs">
+          <span className="rounded-full bg-ac-surface-elevated/95 px-3 py-1 font-medium text-ac-text-strong capitalize shadow-xs backdrop-blur-xs">
             {memory.category}
           </span>
-          <span className="rounded-full bg-[#f3effc] px-3 py-1 font-medium text-[#584189] shadow-xs">
+          <span className="rounded-full bg-ac-secondary/95 px-3 py-1 font-medium text-ac-text-strong shadow-xs backdrop-blur-xs">
             Ended
           </span>
         </div>
@@ -105,7 +105,7 @@ export default function MemoryCard({
 
       {/* Body */}
       <div className="flex flex-1 flex-col px-2.5 pt-3 pb-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-600">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ac-muted">
           <span className="inline-flex items-center gap-1">
             <CalendarDays className="size-3.5 shrink-0" aria-hidden="true" />
             <time dateTime={memory.ends_at}>{dateFormat.format(new Date(memory.ends_at))}</time>
@@ -116,11 +116,11 @@ export default function MemoryCard({
           </span>
         </div>
 
-        <h2 className="mt-1.5 truncate text-lg font-medium text-[#222222] sm:text-xl">
+        <h2 className="mt-1.5 truncate text-lg font-medium text-ac-text-strong sm:text-xl">
           <button
             type="button"
             onClick={() => onOpenModal(memory, 'comments')}
-            className="max-w-full cursor-pointer truncate text-left transition-colors hover:text-[#584189]"
+            className="max-w-full cursor-pointer truncate text-left transition-colors hover:text-ac-primary-strong"
           >
             {memory.title}
           </button>
@@ -128,7 +128,7 @@ export default function MemoryCard({
 
         {/* Rating summary */}
         <div className="mt-1.5 flex items-center gap-2 text-xs">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#fef3c7] px-2.5 py-0.5 font-semibold text-[#92400e] tabular-nums">
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 font-semibold text-amber-900 tabular-nums dark:bg-amber-950/60 dark:text-amber-200">
             <Star size={12} fill="currentColor" aria-hidden="true" />
             {memory.average_rating !== null ? memory.average_rating.toFixed(1) : 'New'}
           </span>
@@ -140,10 +140,10 @@ export default function MemoryCard({
         </div>
 
         {/* Featured review snippet */}
-        <div className="mt-3 rounded-2xl border border-[#ece7f6] bg-[#f4f1fc] p-3">
+        <div className="mt-3 rounded-2xl border border-ac-border bg-ac-surface p-3">
           {review ? (
             <>
-              <p className="line-clamp-2 text-xs leading-relaxed text-[#3b3746]">
+              <p className="line-clamp-2 text-xs leading-relaxed text-ac-text">
                 {review.comment?.trim()
                   ? `“${review.comment.trim()}”`
                   : `Rated ${review.score}/5 stars.`}
@@ -156,11 +156,11 @@ export default function MemoryCard({
                     className="size-5 shrink-0 rounded-full object-cover"
                   />
                 ) : (
-                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#dfd7f4] text-[9px] font-semibold text-[#442477] uppercase">
+                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-ac-secondary text-[9px] font-semibold text-ac-text-strong uppercase">
                     {getInitials(review.rater.display_name || review.rater.username)}
                   </span>
                 )}
-                <p className="truncate text-[11px] font-medium text-[#524d61]">
+                <p className="truncate text-[11px] font-medium text-ac-muted">
                   {review.rater.display_name} · Attendee review
                 </p>
               </div>
@@ -176,14 +176,14 @@ export default function MemoryCard({
         {/* Community photos */}
         <div className="mt-3">
           <div className="mb-1.5 flex items-center justify-between text-xs">
-            <span className="font-medium text-[#4a4559]">
+            <span className="font-medium text-ac-text">
               Community photos{memory.photo_count > 0 ? ` (${memory.photo_count})` : ''}
             </span>
             {photos.length > 0 && (
               <button
                 type="button"
                 onClick={() => onOpenModal(memory, 'photos', activePhoto?.id)}
-                className="cursor-pointer text-[11px] font-medium text-[#6e67c5] hover:underline"
+                className="cursor-pointer text-[11px] font-medium text-ac-primary-strong hover:underline"
               >
                 View gallery
               </button>
@@ -200,12 +200,12 @@ export default function MemoryCard({
                 setActivePhotoIndex(0)
               }}
             >
-              <div className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#e7e0f6] bg-[#ece7fa] shadow-xs">
+              <div className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-ac-border bg-ac-secondary shadow-xs">
                 <button
                   type="button"
                   onClick={() => onOpenModal(memory, 'photos', activePhoto.id)}
                   aria-label={`Open full view of photo ${safePhotoIndex + 1} of ${photos.length}`}
-                  className="absolute inset-0 block size-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-violet-600"
+                  className="absolute inset-0 block size-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ac-primary-strong"
                 >
                   {photos.map((photo, index) => (
                     <img
@@ -246,7 +246,7 @@ export default function MemoryCard({
                         stepPhoto(-1)
                       }}
                       aria-label="Previous photo"
-                      className="absolute top-1/2 left-2 z-10 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-[#3a2868] shadow-md backdrop-blur-xs transition-all hover:scale-105 hover:bg-white sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
+                      className="absolute top-1/2 left-2 z-10 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-ac-surface-elevated/90 text-ac-text-strong shadow-md backdrop-blur-xs transition-all hover:scale-105 hover:bg-ac-surface-elevated sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
                     >
                       <ChevronLeft size={16} />
                     </button>
@@ -259,7 +259,7 @@ export default function MemoryCard({
                         stepPhoto(1)
                       }}
                       aria-label="Next photo"
-                      className="absolute top-1/2 right-2 z-10 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white/90 text-[#3a2868] shadow-md backdrop-blur-xs transition-all hover:scale-105 hover:bg-white sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
+                      className="absolute top-1/2 right-2 z-10 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-ac-surface-elevated/90 text-ac-text-strong shadow-md backdrop-blur-xs transition-all hover:scale-105 hover:bg-ac-surface-elevated sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
                     >
                       <ChevronRight size={16} />
                     </button>
@@ -323,7 +323,7 @@ export default function MemoryCard({
                         aria-label={`Show photo ${index + 1}`}
                         className={`relative h-10 w-14 shrink-0 cursor-pointer overflow-hidden rounded-lg border transition-all ${
                           isSelected
-                            ? 'border-[#6e67c5] ring-2 ring-[#b7a5e4]'
+                            ? 'border-ac-primary-strong ring-2 ring-ac-primary'
                             : 'border-transparent opacity-65 hover:opacity-100'
                         }`}
                       >
@@ -343,7 +343,7 @@ export default function MemoryCard({
             <button
               type="button"
               onClick={() => onOpenModal(memory, memory.can_post_photos ? 'photos' : 'comments')}
-              className="flex h-20 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-[#d9d0ee] bg-white/75 text-xs text-ac-muted transition-colors hover:border-[#b7a5e4] hover:bg-white"
+              className="flex h-20 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-ac-border-strong bg-ac-surface/75 text-xs text-ac-muted transition-colors hover:border-ac-primary hover:bg-ac-surface"
             >
               <Camera size={15} aria-hidden="true" />
               <span>
@@ -364,8 +364,8 @@ export default function MemoryCard({
               aria-label={memory.has_hearted ? 'Remove heart' : 'Heart this memory'}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 ${
                 memory.has_hearted
-                  ? 'border-rose-200 bg-rose-50 text-rose-600'
-                  : 'border-[#e4ddf5] bg-white text-[#524d61] hover:bg-[#f4f1fc]'
+                  ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300'
+                  : 'border-ac-border bg-ac-surface text-ac-text hover:bg-ac-hover'
               }`}
             >
               <Heart
@@ -380,7 +380,7 @@ export default function MemoryCard({
               type="button"
               onClick={() => onOpenModal(memory, 'comments')}
               aria-label={`View comments (${memory.comments_count})`}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e4ddf5] bg-white px-3 py-1.5 text-xs font-medium text-[#524d61] transition-colors hover:bg-[#f4f1fc]"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-ac-border bg-ac-surface px-3 py-1.5 text-xs font-medium text-ac-text transition-colors hover:bg-ac-hover"
             >
               <MessageCircle size={14} aria-hidden="true" />
               <span className="tabular-nums">{memory.comments_count}</span>
@@ -389,7 +389,7 @@ export default function MemoryCard({
 
           <Link
             to={`/events/${memory.id}`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#d6cbed] bg-[#e9e3f8] px-3.5 py-1.5 text-xs font-medium text-[#442477] transition-colors hover:bg-[#dcd2f2]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-ac-border-strong bg-ac-secondary px-3.5 py-1.5 text-xs font-medium text-ac-text-strong transition-colors hover:bg-ac-secondary-hover"
           >
             <span>View event</span>
             <ArrowRight size={13} aria-hidden="true" />
@@ -397,7 +397,7 @@ export default function MemoryCard({
         </div>
 
         {/* Attendee action bar */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#ece7f6] pt-2.5 text-[11px] text-ac-muted">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-ac-border pt-2.5 text-[11px] text-ac-muted">
           <span>
             {memory.viewer_attended
               ? 'You attended'
@@ -410,13 +410,13 @@ export default function MemoryCard({
                 <button
                   type="button"
                   onClick={() => onOpenModal(memory, 'rate')}
-                  className="inline-flex cursor-pointer items-center gap-1 font-medium text-[#584189] hover:underline"
+                  className="inline-flex cursor-pointer items-center gap-1 font-medium text-ac-primary-strong hover:underline"
                 >
                   <Star size={12} aria-hidden="true" />
                   Rate event
                 </button>
               ) : memory.has_rated ? (
-                <span className="inline-flex items-center gap-1 font-medium text-[#15803d]">
+                <span className="inline-flex items-center gap-1 font-medium text-ac-success">
                   <Check size={12} aria-hidden="true" />
                   Rated
                 </span>
@@ -426,7 +426,7 @@ export default function MemoryCard({
                 <button
                   type="button"
                   onClick={() => onOpenModal(memory, 'photos')}
-                  className="inline-flex cursor-pointer items-center gap-1 font-medium text-[#584189] hover:underline"
+                  className="inline-flex cursor-pointer items-center gap-1 font-medium text-ac-primary-strong hover:underline"
                 >
                   <Camera size={12} aria-hidden="true" />
                   Post photos

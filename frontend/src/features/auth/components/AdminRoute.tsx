@@ -8,16 +8,16 @@ export default function AdminRoute() {
   if (user?.role !== 'admin') {
     return (
       <div className="flex min-h-[90dvh] flex-col items-center justify-center gap-4 px-4 text-center">
-        <ShieldAlert size={56} className="text-[#A94C55]" />
+        <ShieldAlert size={56} className="text-ac-danger" />
 
-        <h1 className="text-3xl text-[#222222]">Access denied</h1>
+        <h1 className="text-3xl text-ac-text-strong">Access denied</h1>
 
-        <p className="text-[#777777]">You do not have permission to access this page.</p>
+        <p className="text-ac-muted">You do not have permission to access this page.</p>
 
         <Link
           to="/explore"
           replace
-          className="rounded-xl bg-[#D8CFEE] px-6 py-3 text-[#504a59] hover:bg-[#C9BDE5]"
+          className="rounded-xl bg-ac-secondary px-6 py-3 text-ac-text-strong transition-colors hover:bg-ac-secondary-hover"
         >
           Back to Explore
         </Link>
