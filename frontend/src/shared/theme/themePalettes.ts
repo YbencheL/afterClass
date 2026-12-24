@@ -170,15 +170,12 @@ function rgbToHsl(r: number, g: number, b: number): HslColor {
   }
 
   const s = l > 0.5 ? delta / (2 - max - min) : delta / (max + min)
-  let h = 0
-
-  if (max === rn) {
-    h = (gn - bn) / delta + (gn < bn ? 6 : 0)
-  } else if (max === gn) {
-    h = (bn - rn) / delta + 2
-  } else {
-    h = (rn - gn) / delta + 4
-  }
+  const h =
+    max === rn
+      ? (gn - bn) / delta + (gn < bn ? 6 : 0)
+      : max === gn
+        ? (bn - rn) / delta + 2
+        : (rn - gn) / delta + 4
 
   return {
     h: h * 60,
